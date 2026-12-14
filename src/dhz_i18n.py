@@ -6,7 +6,7 @@
 """
 import re
 
-LANG_DEFAULT = "zh"
+LANG_DEFAULT = "en"
 
 TEXT = {
     "zh": {

@@ -44,10 +44,14 @@
 - 修法：`_forbid_hit` 对 `by ` 前缀剥离后再比 forbid；`_artist_anchor` 增加 `art_forbid` 参数（`_design_once` / `_design_duo_once` 透传 `_constrain` 的 forbid），抽样前先过滤被禁画师；GUI 画师门列出全部画师（去掉 `[:30]`）。
 - 验证：`_probe_artist_forbid2.py` 300 seed × 2D/厚涂：禁前 30 个 → 禁项泄漏 0（未禁的画师仍可用）；禁全部画师 → 画师标签 0；不禁 → 2D / 厚涂照常带画师标签。exe `--selftest` exit 0。
 
+## 公开版默认值（2026-12-15）
+
+- 默认界面语言改为英文（`LANG_DEFAULT = "en"`）；默认字号 10（未保存过字号时）。自用档 0.54a 保持原样。
+
 ## 版本
 
 - `VER = ver0.54`（`dhz_gui2.py` / `dhz_i18n.py`）；新增 `DHZ-v054.spec`。
-- exe sha256：`4504F747F591BCEDD4BEBABA1FBF32D4EA4B5DE3DCCF57266DEA5A5D105F90E1`
+- exe sha256：`966FDD8E8A43DFA5036E28968705863F34AF1F4F8787FFE9D6F22EAE403A82A1`
 - `data/150_rules.json` sha256：`7018248FE74A53D9B99C819014F6095A38AB4441FD7AD8198CE8E32304EE2E48`
 
 ---
@@ -98,8 +102,12 @@ Only two P0 fixes (gender leak in male/male scenes); vocabulary structure unchan
 - Fix: `_forbid_hit` strips the `by ` prefix before comparing with forbid; `_artist_anchor` takes `art_forbid` (passed from `_constrain` through `_design_once` / `_design_duo_once`) and filters banned artists before sampling; the GUI artist gate now lists all artists (removed `[:30]`).
 - Verified: `_probe_artist_forbid2.py` 300 seeds × 2D/厚涂: forbid first 30 → 0 forbidden leaks (unbanned artists still usable); forbid all artists → 0 artist tags; no forbid → 2D / 厚涂 still show artist tags. exe `--selftest` exit 0.
 
+## Public build defaults (2026-12-15)
+
+- Default UI language is English (`LANG_DEFAULT = "en"`); default font size is 10 (when no font size has been saved). The 0.54a self-use build is unchanged.
+
 ## Versions
 
 - `VER = ver0.54` (`dhz_gui2.py` / `dhz_i18n.py`); new `DHZ-v054.spec`.
-- exe sha256: `4504F747F591BCEDD4BEBABA1FBF32D4EA4B5DE3DCCF57266DEA5A5D105F90E1`
+- exe sha256: `966FDD8E8A43DFA5036E28968705863F34AF1F4F8787FFE9D6F22EAE403A82A1`
 - `data/150_rules.json` sha256: `7018248FE74A53D9B99C819014F6095A38AB4441FD7AD8198CE8E32304EE2E48`

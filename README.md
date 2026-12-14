@@ -22,20 +22,20 @@ The public package ships with **no built-in artist tags**. The artist gate exist
 - 动作词、触手缠绕、液体词都按「场上有没有胸/外阴」过滤；cloaca 物种的男性改 `humanoid_penis`。
 - 画师门：tree 里禁止的画师在 2D / 厚涂下不再漏出（画师锚 `by <name>` 不再绕过 forbid；画师门列出全部画师）。
 - 补充：女体型门补 `top_heavy`；媒介门去掉重复的 rain/snow/fog 叶子；英文界面补齐 6 个场景分支与 3 个画质叶子的英文；作者配置改为只禁用 97 个物种。
-- 新增规则键 `pov_pair_by_role`。回归：ver0.51 探针 PASS，门禁 300 seed 违禁词 0。
+- 新增规则键 `pov_pair_by_role`。公开版默认：界面语言英文、默认字号 10。回归：ver0.51 探针 PASS，门禁 300 seed 违禁词 0。
 
-**English** — Gender gate now filters before sampling (solo gender weights, species gender hints, duo relation pool); forbidding futa also blocks herm/futanari/dickgirl, forbidding gynomorph also blocks gynomorph, and when only female-class genders remain, breast and pussy/vulva/vagina words are gated too. Male receiving POV now always writes `anal_penetration` + `male_penetrating_male` with `male pov`; POV pair tags follow the role (`pov_pair_by_role`). Action, tentacle-wrap and fluid pools are filtered by anatomy; cloaca-species males use `humanoid_penis`. Artist gate: forbidden artists no longer leak under 2D / 厚涂 (the `by <name>` anchor no longer bypasses forbid; the artist gate lists all artists). Also: female-body gate includes `top_heavy`, duplicate media leaves removed, English labels completed for 6 scene branches and 3 quality leaves, author preset now only bans 97 species. Full notes: `CHANGELOG_ver0.54.md`.
+**English** — Gender gate now filters before sampling (solo gender weights, species gender hints, duo relation pool); forbidding futa also blocks herm/futanari/dickgirl, forbidding gynomorph also blocks gynomorph, and when only female-class genders remain, breast and pussy/vulva/vagina words are gated too. Male receiving POV now always writes `anal_penetration` + `male_penetrating_male` with `male pov`; POV pair tags follow the role (`pov_pair_by_role`). Action, tentacle-wrap and fluid pools are filtered by anatomy; cloaca-species males use `humanoid_penis`. Artist gate: forbidden artists no longer leak under 2D / 厚涂 (the `by <name>` anchor no longer bypasses forbid; the artist gate lists all artists). Also: female-body gate includes `top_heavy`, duplicate media leaves removed, English labels completed for 6 scene branches and 3 quality leaves, author preset now only bans 97 species. Public build defaults: English UI, default font size 10. Full notes: `CHANGELOG_ver0.54.md`.
 
 ## 下载 / Download
 
-- `DHZ-ata-v0.54-win64.zip` · `18,583,835` B · SHA-256 `870E23D93F5AB0137D0E57E4F0C5E0C83399CCF11328A9B2566BEE194BF9F4A7`
-- Executable: `DHZ-ata-v0.54.exe` (1,412,392 B) · SHA-256 `4504F747F591BCEDD4BEBABA1FBF32D4EA4B5DE3DCCF57266DEA5A5D105F90E1`
+- `DHZ-ata-v0.54-win64.zip` · `18,583,499` B · SHA-256 `29FC39CC12C37304D5A948E5D5851E3D0179161357E5040E1F7B9BC39E12B299`
+- Executable: `DHZ-ata-v0.54.exe` (1,412,398 B) · SHA-256 `966FDD8E8A43DFA5036E28968705863F34AF1F4F8787FFE9D6F22EAE403A82A1`
 
 Unzip and run `DHZ-ata-v0.54.exe`. No Python installation required.
 
 ## 源码 / Source
 
-- `DHZ-ata-v0.54-source.zip` · `7,747,297` B · SHA-256 `79FF50C791A6D74D481A56029D2873C4238F9014055E3B03C4E0F51AE1264BBF`
+- `DHZ-ata-v0.54-source.zip` · `7,747,663` B · SHA-256 `D8240846EB7993452A24C926764943BB36DB59DD0AA6636B9D7D7E8606EFEF32`
 - Contains `src/`, `data/`, `corpus/`, `DHZ-v054.spec`, `requirements.txt`, `dhz.ico`, `LICENSE`, `NOTICE.md`, `USAGE.md`, `PACKAGE_INFO.txt`, `CHANGELOG_ver0.54.md`, `修复日志_CHANGELOG_ver0.54.md`, `测试说明_TESTING_ver0.54.txt`.
 
 ## 包结构 / Package layout
@@ -59,7 +59,7 @@ Verified data files:
 - `data/150_rules.json` — 80,582 B · SHA-256 `7018248FE74A53D9B99C819014F6095A38AB4441FD7AD8198CE8E32304EE2E48`
 - `data/168_scene_dlc.json` — 11,606 B · SHA-256 `0A892D407629156F5C9E486F75C5BDB1B718D10F9CC4277A4C6E9F98382CFB6C`
 
-Package total: `996` files · `41,633,012` B.
+Package total: `996` files · `41,633,060` B.
 
 ## 构建 / Build
 

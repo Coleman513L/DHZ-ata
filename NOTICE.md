@@ -37,7 +37,7 @@
 
 ## 4. 安全默认与开关
 
-- 启动默认：单人、随机不开、NSFW 分支不开、安全默认勾选、字号 12。
+- 启动默认：单人、随机不开、NSFW 分支不开、安全默认勾选、字号 10、界面语言英文。
 - `furry` 默认开；`人类` 默认关。人类门关闭时，human、人种/肤色/发型以及
   1boy/1girl/2boys/2girls 会从结果里剥掉；打开后直接强制 human，并禁用 anthro
   与普通真实动物物种（保留 demon / angel 等神话、拟态、半人半兽、幽灵、机器人、IP 角色）。
@@ -127,7 +127,7 @@ This file states the release boundaries and reminders; read it with `USAGE.md`.
 
 ## 4. Defaults and switches
 
-- Startup: solo, random off, NSFW branch off, Safe defaults checked, font 12.
+- Startup: solo, random off, NSFW branch off, Safe defaults checked, font 10, UI language English.
 - `furry` on; `Human` off. With Human off, `human`, race/skin/hair, and
   `1boy/1girl/2boys/2girls` are stripped from results. With Human on, generation is forced
   to `human`, and `anthro` plus ordinary real animals are blocked (demon/angel and other

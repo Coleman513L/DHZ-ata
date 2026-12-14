@@ -9,6 +9,7 @@
 - 动作词（touching/holding/grabbing）、触手缠绕、液体词都按「场上有没有胸/外阴」过滤；cloaca 物种的男性改 `humanoid_penis`。
 - 新增规则键 `pov_pair_by_role`。
 - **画师门**：tree 里禁止的画师在 2D/厚涂下不再漏出（画师锚 `by <name>` 不再绕过 forbid；画师门列出全部画师）。
+- 公开版默认值：界面默认英文、默认字号 10。
 
 ## 验证（中文）
 
@@ -18,9 +19,9 @@
 
 ## 哈希
 
-- `DHZ-ata-v0.54.exe` sha256：`4504F747F591BCEDD4BEBABA1FBF32D4EA4B5DE3DCCF57266DEA5A5D105F90E1`
+- `DHZ-ata-v0.54.exe` sha256：`966FDD8E8A43DFA5036E28968705863F34AF1F4F8787FFE9D6F22EAE403A82A1`
 - `data/150_rules.json` sha256：`7018248FE74A53D9B99C819014F6095A38AB4441FD7AD8198CE8E32304EE2E48`
-- `DHZ-ata-v0.54-win64.zip` sha256：`870E23D93F5AB0137D0E57E4F0C5E0C83399CCF11328A9B2566BEE194BF9F4A7`
+- `DHZ-ata-v0.54-win64.zip` sha256：`29FC39CC12C37304D5A948E5D5851E3D0179161357E5040E1F7B9BC39E12B299`
 
 ## Fixes (English)
 
@@ -29,6 +30,7 @@
 - Action words (touching/holding/grabbing), tentacle wrap and fluid pools are filtered by whether breasts/vulva are present; male cloaca species use `humanoid_penis`.
 - New rule key `pov_pair_by_role`.
 - **Artist gate**: artists forbidden in the tree no longer leak in 2D/厚涂 output (the `by <name>` anchor no longer bypasses forbid; the artist gate lists all artists).
+- Public build defaults: English UI by default, default font size 10.
 
 ## Verification (English)
 
@@ -38,6 +40,6 @@
 
 ## Hashes
 
-- `DHZ-ata-v0.54.exe` sha256: `4504F747F591BCEDD4BEBABA1FBF32D4EA4B5DE3DCCF57266DEA5A5D105F90E1`
+- `DHZ-ata-v0.54.exe` sha256: `966FDD8E8A43DFA5036E28968705863F34AF1F4F8787FFE9D6F22EAE403A82A1`
 - `data/150_rules.json` sha256: `7018248FE74A53D9B99C819014F6095A38AB4441FD7AD8198CE8E32304EE2E48`
-- `DHZ-ata-v0.54-win64.zip` sha256: `870E23D93F5AB0137D0E57E4F0C5E0C83399CCF11328A9B2566BEE194BF9F4A7`
+- `DHZ-ata-v0.54-win64.zip` sha256: `29FC39CC12C37304D5A948E5D5851E3D0179161357E5040E1F7B9BC39E12B299`

@@ -840,9 +840,9 @@ class App:
         self._pane_side = None
         self._cards = []
         try:
-            self.font_size = int(TS.load_setting("font_size_v04", 12))
+            self.font_size = int(TS.load_setting("font_size_v04", 10))
         except Exception:
-            self.font_size = 12
+            self.font_size = 10
         self.font_size = max(8, min(18, self.font_size))
         self._font_job = None
         self._font_targets = None
@@ -1904,7 +1904,7 @@ class App:
             meta = json.loads(Path(path).read_text(encoding="utf-8"))
         except Exception:
             meta = {}
-        lang = getattr(self, "lang", "zh")
+        lang = getattr(self, "lang", "en")
         label = str(meta.get("name_en" if lang == "en" else "name") or "").strip()
         label = label or str(meta.get("name") or "").strip() or note.split("：")[0] or os.path.splitext(os.path.basename(path))[0]
         if not self._ask(self.T("preset_btn"), self.T("preset_confirm") % label):
@@ -2160,7 +2160,7 @@ class App:
         results = self.results
         sel = self.selected
         mode = self.mode
-        fs = getattr(self, "font_size", 12)
+        fs = getattr(self, "font_size", 10)
         sf = bool(getattr(self, "safe_form", False))
         try:
             cnt = int(self.count_var.get())
