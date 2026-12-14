@@ -1,0 +1,127 @@
+DHZ-ata · Depth Hazard Zone automatic tag assembler
+=====================================================
+版本 ver0.54（发布档，2026-12-14） / Version ver0.54 (release build, 2026-12-14)
+离线提示词组装器：本地生成 e621 风格标签 prompt，不联网、不接 WebUI、不调用任何在线模型。
+Offline prompt assembler: builds e621-style tag prompts locally. No network, no WebUI, no online models.
+完整使用说明见 USAGE.md，边界与免责见 NOTICE.md（均为中英对照）。
+Full guide in USAGE.md; boundaries and disclaimer in NOTICE.md (both Chinese + English).
+
+启动 / Launch
+-------------
+中文：双击 DHZ-ata-v0.54.exe 打开图形界面。命令行（不弹窗）：
+English: Double-click DHZ-ata-v0.54.exe for the GUI. Command line (no window):
+
+  DHZ-ata-v0.54.exe --count 20 --seed 1
+  DHZ-ata-v0.54.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+  DHZ-ata-v0.54.exe --count 10 --mode duo --nsfw
+  DHZ-ata-v0.54.exe --selftest
+
+ver0.54 修复 / Fixes in ver0.54
+-------------------------------
+- 性别门（P0-A）：禁 female/gynomorph/futa 后不再出 female——抽性别前先按禁项过滤
+  （单人性别权重、物种性别提示、双人关系池三处）；forbid futa 连带 herm/futanari/dickgirl，
+  forbid gynomorph 连带 gynomorph；剩余性别全是 female 系时，breast 族与 pussy/vulva/vagina 族
+  一并进禁区。
+- 男男场景泄漏（P0-B）：male receiving POV 固定 anal_penetration，观者固定 male pov，
+  新增配对矩阵同时写 male_penetrating_male 等配对标签；动作词/触手缠绕/液体词按
+  「场上有没有胸/外阴」过滤；cloaca 物种的男性改 humanoid_penis。
+- 新规则键 pov_pair_by_role；不改词库结构。
+- Gender gate (P0-A): forbidding female/gynomorph/futa now really removes them — gender
+  pools are filtered before drawing (solo gender weights, species gender hint, duo relation
+  pool). `forbid futa` also bans herm/futanari/dickgirl; with only female-type genders left,
+  breast-family and pussy/vulva/vagina-family tags also become forbidden.
+- Male/male leak (P0-B): male receiving POV always uses anal_penetration and `male pov`;
+  a pair-tag matrix writes `male_penetrating_male` etc.; action/tentacle/fluid words check
+  whether breasts or vulva are present; male cloaca species use `humanoid_penis`.
+- New rule key `pov_pair_by_role`; vocabulary structure unchanged.
+- 详情 / Details: 修复日志_CHANGELOG_ver0.54.md
+
+ver0.53 / ver0.52 / ver0.5 / ver0.4 沿革（摘要）
+----------------------------------------------
+- ver0.53：场景 DLC 改室内/室外 50/50 分组；theme_weights 按室内外各半重排。
+- ver0.52：场景 DLC 19→25 类、scene_dlc_prob 0.65；C站 1237 条 prompt 补光线/机位/粒子池。
+- ver0.5：发布档画师标签清空（61 与 171 两表只留表头），左栏「画师」门为空槽位。
+- ver0.4：BREAK 分段开关、左栏标签编辑/增删改（叠加层存 %APPDATA%\DHZ\tag_tree.json）、
+  物种最小表单、免责声明按钮、启用状态单槽存档、furry/人类开关、液体/气体槽拆分等。
+- History summary (EN): v0.53 split scene DLC into indoor/outdoor 50/50 and rebalanced
+  theme weights; v0.52 expanded DLC to 25 classes (prob 0.65) and refreshed light/camera/
+  particle pools; v0.5 release cleared artist tags (empty artist gate); v0.4 added BREAK
+  toggle, left-panel tag editing (local overlay), species mini-form, save/load enable
+  state, furry/human toggles, fluid/gas split, etc.
+
+画幅建议 / Canvas suggestion
+---------------------------
+- 单人建议竖图 832 × 1216；双人建议横图 1216 × 832。
+  Solo: portrait 832 × 1216; duo: landscape 1216 × 832.
+
+边界 / Boundaries
+-----------------
+- 新增词默认权重 25（0-100，100=每次出现）；按所在门进入对应槽位。
+  New tags default weight 25 (0-100); they enter the slot of their gate.
+- 双人模式的新增词只进文本层改名/删除，不自动进双人随机池。
+  In duo mode custom tags only affect text rename/delete, not the duo random pool.
+- 发布档画师标签已清空；用户自行添加的标签由用户负责。
+  Release build ships no artist tags; user-added tags are the user's responsibility.
+
+界面 / Interface
+----------------
+- 顶栏：单人/双人、种子（随机勾选）、条数、NSFW 分支、BREAK 分段、生成、复制全部、
+  保存、语言（中/EN）、字号 A-/A+。
+  Top bar: solo/duo, seed (random checkbox), count, NSFW branch, BREAK toggle,
+  Generate, Copy all, Save, language (ZH/EN), font A-/A+.
+- 左栏：类别树（主题/物种/性别/体型/器官/服装/动作/机位/视角/景别/眼神/眼部/嘴部/表情/
+  气体/液体/场景/光/媒介/画质/画师），点词设 自动/必须/禁止。
+  Left: category tree; click a tag to set Auto/Must/Forbid.
+- 中栏：结果卡片列表（第 N 条 · seed，检查/复制本条）。
+  Middle: result cards (seed, inspect, copy).
+- 右栏：结构检查 / 参数（Probability 项可调，只作用于下次生成）。
+  Right: structure check / parameters (session-only edits).
+- 生成出的 prompt 始终是英文标签，不受界面语言影响。
+  Generated prompts are always English tags.
+
+参数 / Options
+--------------
+  --count N        生成条数（默认 10） / number of prompts (default 10)
+  --seed N         起始 seed；-1 = 随机起步 / start seed; -1 = random
+  --mode solo|duo  单人 / 双人 / solo or duo
+  --nsfw           走 NSFW 分支 / NSFW branch
+  --out PATH       输出 JSONL 路径 / output JSONL path
+  --selftest       自检，返回 0/1 / self-test, exit 0/1
+
+目录说明 / Files
+----------------
+  DHZ-ata-v0.54.exe   启动器 / launcher
+  _internal\          运行时与打包代码（不要删、不要单独搬走） / runtime, keep together
+  data\               规则与词库数据，可直接编辑（改完不用重打） / editable data:
+                        150_rules.json               主规则表 / main rules
+                        131_species_pool_v2.csv      物种、类群、体表、体色 / species pool
+                        139_base_tags.csv            按槽位的词池与强弱 / base tag pools
+                        168_scene_dlc.json           场景 DLC 分类库 / scene DLC
+                        184_species_taxonomy.csv     物种分类 / taxonomy
+                        61_artist_index.csv          画师索引 / artist index (header only)
+                        171_artist_gender_pool_20261212.csv  画师按性别分池 / artist pool (header only)
+  corpus\lexicon\lexicon_states.txt  词库状态 / lexicon state
+
+复制 / 移动 / Copy or move
+--------------------------
+整个文件夹一起搬即可，路径任意（含空格、中文都行），程序按 exe 所在目录找数据。
+不要只搬 exe——没有 _internal 起不来，没有 data\ 会缺规则。
+Move the whole folder; any path (spaces/CJK ok). Do not move the exe alone.
+不随文件夹复制（本机） / Not copied with the folder (local):
+  界面主题/字号/BREAK：%APPDATA%\DHZ\settings.json
+  左栏编辑叠加层 / overlay：%APPDATA%\DHZ\tag_tree.json
+  启动/崩溃日志 / logs：%LOCALAPPDATA%\DHZ\
+  命令行记录 / cli log：本目录 cli.log
+
+版本 / Version
+--------------
+2026-12-14 · ver0.54（修复，发布 / fix, release）
+  性别门与男男场景泄漏两个 P0；新规则键 pov_pair_by_role。见 修复日志_CHANGELOG_ver0.54.md。
+2026-12-13 · ver0.53（发布 / release）
+  DLC 室内外 50/50 分组；theme_weights 重排。
+2026-12-13 · ver0.52（发布 / release）
+  DLC 19→25 类；C站 1237 条 prompt 补光线/机位/粒子池。
+2026-12-13 · ver0.5（发布 / release）
+  画师标签清空，保留空槽位；附使用说明/注意事项。
+2026-12-13 · ver0.4（个人测试版 / personal test build）
+  标签编辑器与 BREAK 开关；保留 30 个画师标签。

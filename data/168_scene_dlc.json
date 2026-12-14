@@ -1,0 +1,614 @@
+{
+  "note": "168 场景 DLC 词库：DLC 词不查 posts（wiki/词库没有，模型认识）。每类 spaces/grounds/anchors 同组抽取，保证语义一致。env 为可选环境位。",
+  "env": [
+    "winter",
+    "summer",
+    "autumn",
+    "spring",
+    "overcast"
+  ],
+  "categories": {
+    "居住·卧室": {
+      "spaces": [
+        "bedroom",
+        "master bedroom",
+        "guest room",
+        "attic bedroom",
+        "hotel room"
+      ],
+      "grounds": [
+        "wood floor",
+        "carpet",
+        "tatami"
+      ],
+      "anchors": [
+        "window",
+        "bed curtains",
+        "nightstand",
+        "wardrobe"
+      ],
+      "fg": [
+        "curtains",
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "居住·起居": {
+      "spaces": [
+        "living room",
+        "den",
+        "study",
+        "lounge"
+      ],
+      "grounds": [
+        "wood floor",
+        "rug",
+        "carpet"
+      ],
+      "anchors": [
+        "sofa",
+        "fireplace",
+        "bookshelf",
+        "coffee table"
+      ],
+      "fg": [
+        "curtains",
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "居住·厨房": {
+      "spaces": [
+        "kitchen",
+        "dining room",
+        "pantry",
+        "breakfast nook"
+      ],
+      "grounds": [
+        "tile floor",
+        "linoleum",
+        "wood floor"
+      ],
+      "anchors": [
+        "kitchen island",
+        "counter",
+        "pantry shelf",
+        "window"
+      ],
+      "fg": [
+        "curtains",
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "居住·浴": {
+      "spaces": [
+        "bathroom",
+        "shower stall",
+        "washroom",
+        "spa bath"
+      ],
+      "grounds": [
+        "tile floor",
+        "wet tile",
+        "stone floor"
+      ],
+      "anchors": [
+        "bathtub",
+        "shower curtain",
+        "mirror",
+        "towel rack"
+      ],
+      "fg": [
+        "curtains",
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "庭院花园": {
+      "spaces": [
+        "garden",
+        "courtyard",
+        "backyard",
+        "greenhouse",
+        "pavilion"
+      ],
+      "grounds": [
+        "grass",
+        "gravel path",
+        "paving stones"
+      ],
+      "anchors": [
+        "flower bed",
+        "trellis",
+        "fountain",
+        "garden bench"
+      ],
+      "fg": [
+        "branch",
+        "vines",
+        "light spots"
+      ],
+      "indoor": false
+    },
+    "自然水": {
+      "spaces": [
+        "beach",
+        "lakeside",
+        "riverbank",
+        "waterfall",
+        "ocean shore"
+      ],
+      "grounds": [
+        "sand",
+        "pebbles",
+        "wet rocks"
+      ],
+      "anchors": [
+        "driftwood",
+        "pier",
+        "reeds",
+        "tide pool"
+      ],
+      "fg": [
+        "railing",
+        "vines",
+        "light spots"
+      ],
+      "indoor": false
+    },
+    "山林": {
+      "spaces": [
+        "forest",
+        "grove",
+        "mountain trail",
+        "cliff edge",
+        "meadow"
+      ],
+      "grounds": [
+        "moss",
+        "fallen leaves",
+        "rocky ground"
+      ],
+      "anchors": [
+        "pine tree",
+        "boulder",
+        "trail sign",
+        "stream"
+      ],
+      "fg": [
+        "branch",
+        "vines",
+        "light spots"
+      ],
+      "indoor": false
+    },
+    "温泉浴场": {
+      "spaces": [
+        "hot spring",
+        "onsen",
+        "bathhouse",
+        "spa pool"
+      ],
+      "grounds": [
+        "steaming water",
+        "stone floor",
+        "pebble floor"
+      ],
+      "anchors": [
+        "bamboo screen",
+        "wooden bucket",
+        "rock edge",
+        "steam vent"
+      ],
+      "fg": [
+        "light spots"
+      ],
+      "indoor": false
+    },
+    "废墟遗迹": {
+      "spaces": [
+        "ruins",
+        "abandoned building",
+        "overgrown temple",
+        "collapsed hall"
+      ],
+      "grounds": [
+        "rubble",
+        "cracked stone",
+        "dusty floor"
+      ],
+      "anchors": [
+        "broken pillar",
+        "vines",
+        "collapsed beam",
+        "mossy wall"
+      ],
+      "fg": [
+        "branch",
+        "vines",
+        "light spots"
+      ],
+      "indoor": false
+    },
+    "城市街道": {
+      "spaces": [
+        "street",
+        "alley",
+        "plaza",
+        "rooftop",
+        "bridge"
+      ],
+      "grounds": [
+        "asphalt",
+        "cobblestone",
+        "wet pavement"
+      ],
+      "anchors": [
+        "streetlamp",
+        "billboard",
+        "railing",
+        "traffic light"
+      ],
+      "fg": [
+        "railing",
+        "light spots"
+      ],
+      "indoor": false
+    },
+    "商业": {
+      "spaces": [
+        "cafe",
+        "bar",
+        "restaurant",
+        "bookshop",
+        "market stall",
+        "fish market"
+      ],
+      "grounds": [
+        "tile floor",
+        "wood floor",
+        "cobblestone"
+      ],
+      "anchors": [
+        "counter",
+        "booth",
+        "chalkboard",
+        "display shelf"
+      ],
+      "fg": [
+        "curtains",
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "公共室内": {
+      "spaces": [
+        "library",
+        "museum",
+        "gallery",
+        "theatre",
+        "train station"
+      ],
+      "grounds": [
+        "marble floor",
+        "polished wood",
+        "stone floor"
+      ],
+      "anchors": [
+        "bookshelf",
+        "painting",
+        "velvet seat",
+        "ticket counter"
+      ],
+      "fg": [
+        "curtains",
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "职场工业": {
+      "spaces": [
+        "office",
+        "factory floor",
+        "warehouse",
+        "laboratory",
+        "dungeon cell"
+      ],
+      "grounds": [
+        "concrete floor",
+        "metal grating",
+        "dirty floor"
+      ],
+      "anchors": [
+        "desk",
+        "control panel",
+        "crate stack",
+        "iron bars"
+      ],
+      "fg": [
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "校园机构": {
+      "spaces": [
+        "classroom",
+        "chapel",
+        "clinic",
+        "hospital ward"
+      ],
+      "grounds": [
+        "wood floor",
+        "tile floor",
+        "linoleum"
+      ],
+      "anchors": [
+        "desk row",
+        "blackboard",
+        "pew",
+        "hospital bed"
+      ],
+      "fg": [
+        "curtains",
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "交通载具": {
+      "spaces": [
+        "train interior",
+        "car interior",
+        "airship cabin"
+      ],
+      "grounds": [
+        "carpet",
+        "metal floor",
+        "wooden deck"
+      ],
+      "anchors": [
+        "window seat",
+        "safety rail",
+        "luggage rack",
+        "captain chair"
+      ],
+      "fg": [
+        "railing",
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "野外营地": {
+      "spaces": [
+        "campsite",
+        "log cabin",
+        "tent interior",
+        "ranger hut"
+      ],
+      "grounds": [
+        "dirt ground",
+        "wooden floor",
+        "pine needles"
+      ],
+      "anchors": [
+        "campfire",
+        "lantern",
+        "sleeping bag",
+        "camp chair"
+      ],
+      "fg": [
+        "branch",
+        "light spots"
+      ],
+      "indoor": false
+    },
+    "地下": {
+      "spaces": [
+        "cave",
+        "sewer",
+        "tunnel",
+        "mine shaft"
+      ],
+      "grounds": [
+        "wet stone",
+        "gravel",
+        "mud"
+      ],
+      "anchors": [
+        "stalactite",
+        "pipe",
+        "support beam",
+        "ladder"
+      ],
+      "fg": [
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "奇幻": {
+      "spaces": [
+        "castle hall",
+        "throne room",
+        "ritual chamber",
+        "crystal cavern",
+        "floating island"
+      ],
+      "grounds": [
+        "marble floor",
+        "glowing runes",
+        "cloud surface"
+      ],
+      "anchors": [
+        "throne",
+        "altar",
+        "crystal formation",
+        "brazier"
+      ],
+      "fg": [
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "天界异境": {
+      "spaces": [
+        "cloudscape",
+        "starfield",
+        "dreamscape",
+        "endless void"
+      ],
+      "grounds": [
+        "mist",
+        "starlight",
+        "cloud floor"
+      ],
+      "anchors": [
+        "gateway",
+        "floating pillars",
+        "constellation"
+      ],
+      "fg": [
+        "light spots"
+      ],
+      "indoor": false
+    },
+    "旅馆客房": {
+      "spaces": [
+        "hotel room",
+        "motel room",
+        "ryokan room",
+        "inn room"
+      ],
+      "grounds": [
+        "carpet",
+        "wood floor",
+        "tatami"
+      ],
+      "anchors": [
+        "window",
+        "nightstand",
+        "luggage",
+        "yukata"
+      ],
+      "fg": [
+        "curtains",
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "餐厅酒馆": {
+      "spaces": [
+        "restaurant",
+        "diner",
+        "izakaya",
+        "tavern",
+        "tea house"
+      ],
+      "grounds": [
+        "tile floor",
+        "wood floor"
+      ],
+      "anchors": [
+        "table",
+        "chairs",
+        "counter",
+        "menu"
+      ],
+      "fg": [
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "商店商场": {
+      "spaces": [
+        "shopping mall",
+        "convenience store",
+        "boutique",
+        "bookstore",
+        "supermarket"
+      ],
+      "grounds": [
+        "tile floor",
+        "linoleum"
+      ],
+      "anchors": [
+        "shelves",
+        "counter",
+        "sign"
+      ],
+      "fg": [
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "健身泳池": {
+      "spaces": [
+        "gym",
+        "indoor pool",
+        "locker room",
+        "yoga studio",
+        "dojo"
+      ],
+      "grounds": [
+        "rubber floor",
+        "tile floor",
+        "wood floor"
+      ],
+      "anchors": [
+        "lockers",
+        "mirror",
+        "bench"
+      ],
+      "fg": [
+        "light spots"
+      ],
+      "indoor": true
+    },
+    "桑拿浴室": {
+      "spaces": [
+        "sauna",
+        "steam room",
+        "onsen bath",
+        "bathhouse interior"
+      ],
+      "grounds": [
+        "tile floor",
+        "stone floor"
+      ],
+      "anchors": [
+        "lockers",
+        "stool",
+        "bucket"
+      ],
+      "fg": [
+        "steam"
+      ],
+      "indoor": true
+    },
+    "走廊楼梯": {
+      "spaces": [
+        "corridor",
+        "hallway",
+        "staircase",
+        "elevator hall"
+      ],
+      "grounds": [
+        "carpet",
+        "tile floor",
+        "marble floor"
+      ],
+      "anchors": [
+        "door",
+        "sconce",
+        "railing"
+      ],
+      "fg": [
+        "light spots"
+      ],
+      "indoor": true
+    }
+  },
+  "env_prob": 0.3,
+  "ground_prob": 0.75,
+  "anchor_prob": 0.85,
+  "dlc_scene_prob": 0.5
+}

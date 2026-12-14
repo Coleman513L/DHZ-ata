@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+DHZ-ata-v*-win64.zip
+DHZ-ata-v*-source.zip
