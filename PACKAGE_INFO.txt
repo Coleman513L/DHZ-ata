@@ -1,6 +1,6 @@
 DHZ-ata · Depth Hazard Zone automatic tag assembler
 =====================================================
-版本 ver0.54（发布档，2026-12-14） / Version ver0.54 (release build, 2026-12-14)
+版本 ver0.54（发布档，2026-12-14，2026-12-15 修复更新） / Version ver0.54 (release build, 2026-12-14, fix update 2026-12-15)
 离线提示词组装器：本地生成 e621 风格标签 prompt，不联网、不接 WebUI、不调用任何在线模型。
 Offline prompt assembler: builds e621-style tag prompts locally. No network, no WebUI, no online models.
 完整使用说明见 USAGE.md，边界与免责见 NOTICE.md（均为中英对照）。
@@ -34,6 +34,8 @@ ver0.54 修复 / Fixes in ver0.54
   a pair-tag matrix writes `male_penetrating_male` etc.; action/tentacle/fluid words check
   whether breasts or vulva are present; male cloaca species use `humanoid_penis`.
 - New rule key `pov_pair_by_role`; vocabulary structure unchanged.
+- 画风门（2026-12-15）：树里画风（2D 动画 / 厚涂 / 3D / 写实）的必须 / 禁止现在生效——选档只在允许池里抽，必须画风优先；四档全禁时省略画风段。
+- Style gate (2026-12-15): must / forbid on styles (2D 动画 / 厚涂 / 3D / 写实) in the tree now work — style is drawn from the allowed pool, must styles take priority, and with all four forbidden the style section is omitted.
 - 详情 / Details: 修复日志_CHANGELOG_ver0.54.md
 
 ver0.53 / ver0.52 / ver0.5 / ver0.4 沿革（摘要）
@@ -115,8 +117,8 @@ Move the whole folder; any path (spaces/CJK ok). Do not move the exe alone.
 
 版本 / Version
 --------------
-2026-12-14 · ver0.54（修复，发布 / fix, release）
-  性别门与男男场景泄漏两个 P0；新规则键 pov_pair_by_role。见 修复日志_CHANGELOG_ver0.54.md。
+2026-12-14 · ver0.54（修复，发布 / fix, release；2026-12-15 画风门修复更新 / style gate fix update）
+  性别门与男男场景泄漏两个 P0；新规则键 pov_pair_by_role；画风门 must/forbid 生效。见 修复日志_CHANGELOG_ver0.54.md。
 2026-12-13 · ver0.53（发布 / release）
   DLC 室内外 50/50 分组；theme_weights 重排。
 2026-12-13 · ver0.52（发布 / release）

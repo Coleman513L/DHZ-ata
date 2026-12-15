@@ -1375,7 +1375,8 @@ def _gas_conflict(scene, light, fg, media, scene_indoor):
 
 def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
                  form_must=None, theme_hint=None, theme_ban=None,
-                 human_forced=False, gender_allow=None, art_forbid=None):
+                 human_forced=False, gender_allow=None, art_forbid=None,
+                 style_allow=None, style_must=None):
     rng = random.Random(seed)
     theme_name = _pick_theme(rng)
     th = THEMES[theme_name]
@@ -2104,8 +2105,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         gas = _gas_words(rng, nsfw, cam, organs)
     if gas:
         fluids = list(fluids) + gas
-    _sw = {k: v for k, v in (P.get("style_weights") or {}).items() if k in A.STYLE_PAIRS}
-    style_key = _wpick(rng, _sw) or rng.choice(list(A.STYLE_PAIRS))
+    style_key = _pick_style(rng, style_must=style_must, style_allow=style_allow)
     # 形态附加词：taur/feral 必须把 quadruped 写进画面词。
     # 「形态」是标记槽、不进 SLOT_ORDER，所以附加词同时并进「物种」槽才会被渲染。
     _form_extra = list((P.get("form_extra_tags") or {}).get(form) or [])
@@ -2158,7 +2158,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         "景别": [shot],
         "表情": expr,
         "状态": state,
-        "画风": [style_key],
+        "画风": [style_key] if style_key else [],
         "画师": [_ar] if (_ar := _artist_anchor(rng, P, style_key, gender, art_forbid)) else [],
         "场景": scene,
         "光": light,
@@ -2338,7 +2338,8 @@ def duo_relation_keys():
 
 def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
                      form_must=None, theme_hint=None, theme_ban=None,
-                     gender_allow=None, art_forbid=None):
+                     gender_allow=None, art_forbid=None,
+                     style_allow=None, style_must=None):
     """双人：关系按 duo_relation_weights 抽，性别轴 female/male/gynomorph（不出 herm，无机位槽）。"""
     rng = random.Random(seed)
     theme_name = _pick_theme(rng)
@@ -2814,9 +2815,8 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
                  if w not in _drop2
                  and "penetration" not in w
                  and not w.endswith("penetrated")]
-    _sw = {k: v for k, v in (P.get("style_weights") or {}).items() if k in A.STYLE_PAIRS}
-    style_key = _wpick(rng, _sw) or rng.choice(list(A.STYLE_PAIRS))
-    style_pair = A.STYLE_PAIRS[style_key]
+    style_key = _pick_style(rng, style_must=style_must, style_allow=style_allow)
+    style_pair = A.STYLE_PAIRS.get(style_key)
     scene = [w for w in list(th["scene"]) if w not in _BAN_SCENE]
     scene_fg = None
     scene_dlc = False
@@ -2868,7 +2868,9 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
     _ar = _artist_anchor(rng, P, style_key, ga, art_forbid)
     if _ar:
         seg3.append(_ar)
-    seg3 += [",".join(style_pair), A.LIGHT_POSITION]
+    if style_pair:
+        seg3.append(",".join(style_pair))
+    seg3.append(A.LIGHT_POSITION)
     if media:
         seg3.append("[" + ", ".join(media) + ",::0.35]")
     tail, seen = [], set()
@@ -2899,7 +2901,7 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
         "互动": inter,
         "贯穿方": giver if nsfw else None,
         "受体": receiver if nsfw else None,
-        "画风": [style_key],
+        "画风": [style_key] if style_key else [],
         "场景": scene,
         "光": light,
         "限时": media,
@@ -3053,10 +3055,86 @@ def _repair_prompt(prompt, must, forbid, forbid_tokens=(), anatomy_ban=False):
     return "\n".join(lines), injected, removed
 
 
+def _style_alias_map():
+    """画风别名 → STYLE_PAIRS 键。
+
+    约束树里的叶子是中文标签（如「2D 动画」「厚涂」），而 prompt 里写的是
+    STYLE_PAIRS 的成对英文 token；键名与标签也不总相同（键 "2D"、标签 "2D 动画"）。
+    整词匹配只认 token，所以按别名统一归一到键。
+    """
+    out = {}
+    for k, pair in A.STYLE_PAIRS.items():
+        out[str(k).strip().lower()] = k
+        for t in pair:
+            out[str(t).strip().lower()] = k
+    for row in (P.get("style_pairs") or []):
+        if not (isinstance(row, (list, tuple)) and len(row) >= 2 and row[0]):
+            continue
+        label = str(row[0]).strip()
+        lk = label.lower()
+        key = None
+        if lk in out:
+            key = out[lk]
+        else:
+            pair = tuple(str(x).strip().lower() for x in (row[1] or []))
+            key = next((k for k, v in A.STYLE_PAIRS.items()
+                        if tuple(str(x).strip().lower() for x in v) == pair), None)
+            if key is None:
+                key = next((k for k in A.STYLE_PAIRS
+                            if lk.startswith(str(k).strip().lower())), None)
+        if key in A.STYLE_PAIRS:
+            out.setdefault(lk, key)
+    return out
+
+
+def _style_plan(must, forbid):
+    """把画风别名从 must 里剥离、把被禁画风的成对 token 并进 forbid。
+
+    返回 (must_without_style, forbid_with_style_tokens, style_allow, style_must)。
+    """
+    amap = _style_alias_map()
+
+    def _sk(x):
+        return amap.get(str(x).strip().lower())
+
+    must_styles = {_sk(x) for x in must} - {None}
+    forbid_styles = {_sk(x) for x in forbid} - {None}
+    must2 = {x for x in must if _sk(x) not in A.STYLE_PAIRS}
+    forbid2 = set(forbid)
+    for k in forbid_styles:
+        forbid2.update(A.STYLE_PAIRS.get(k) or ())
+    allow = [k for k in A.STYLE_PAIRS if k not in forbid_styles]
+    req = [k for k in allow if k in must_styles]
+    return must2, forbid2, allow, req
+
+
+def _pick_style(rng, style_must=None, style_allow=None):
+    """按约束选画风：只在允许池里挑；style_must 与允许池的交集优先。
+
+    没有候选（四档全禁）返回 ""，由调用方省略画风段。
+    """
+    allowed = [k for k in A.STYLE_PAIRS
+               if style_allow is None or k in style_allow]
+    if style_must:
+        req = [k for k in allowed if k in style_must]
+        if req:
+            allowed = req
+    if not allowed:
+        return ""
+    weights = {k: v for k, v in (P.get("style_weights") or {}).items()
+               if k in allowed}
+    chosen = _wpick(rng, weights)
+    if chosen is None:
+        chosen = rng.choice(allowed)
+    return chosen
+
+
 def _constrain(fn, seed, verbose, nsfw, constraints):
     must = set(constraints.get("must") or [])
     forbid = set(constraints.get("forbid") or [])
     ft = set(constraints.get("forbid_tokens") or ())
+    # 画风约束走选档阶段（树标签与 prompt token 不同名，整词匹配够不着）；2026-12-15 修。
+    must, forbid, _style_allow, _style_must = _style_plan(must, forbid)
     # ver0.54 P0-A：先把「还能出现哪些性别」算出来再下发——只做整词检查的话，
     # female 被禁了 futa/gynomorph 仍可能在抽签里胜出，输出里就带 herm 内容。
     _g_all = [g for g in (P.get("solo_gender_weights") or {}) if g]
@@ -3085,12 +3163,14 @@ def _constrain(fn, seed, verbose, nsfw, constraints):
                    form_deny=_fd, form_must=_fm,
                    theme_hint=_th, theme_ban=_tb,
                    human_forced=bool(constraints.get("human")),
-                   gender_allow=_allow, art_forbid=forbid)
+                   gender_allow=_allow, art_forbid=forbid,
+                   style_allow=_style_allow, style_must=_style_must)
         else:
             d = fn(s, verbose=verbose, nsfw=nsfw,
                    form_deny=_fd, form_must=_fm,
                    theme_hint=_th, theme_ban=_tb,
-                   gender_allow=_allow, art_forbid=forbid)
+                   gender_allow=_allow, art_forbid=forbid,
+                   style_allow=_style_allow, style_must=_style_must)
         toks = _tok(d.get("prompt") or "")
         miss = must - toks
         bad = {c for c in toks if _forbid_hit(c, forbid, ft, _anatomy_ban)}

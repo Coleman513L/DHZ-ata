@@ -1,5 +1,5 @@
 DHZ 组装器 ver0.54 测试说明
-2026-12-14（含当晚补充修复、2026-12-15 凌晨画师门修复）
+2026-12-14（含当晚补充修复、2026-12-15 凌晨画师门修复、2026-12-15 画风门修复）
 
 本轮修的是 male/male 场景下的性别泄漏（vaginal_penetration / female / herm 内容）。
 请重点用「双人模式 + 性别必选 male + 禁用 female/gynomorph/futa」这条组合随机跑：
@@ -18,6 +18,7 @@ DHZ 组装器 ver0.54 测试说明
 7. 媒介门不再有重复的 rain / snow / fog 叶子。
 8. 女体型门：女主体随机样本不再出现 top_heavy。
 9. 画师门：2D / 厚涂画风下，在 tree 里标「禁止」的画师标签不再出现在输出里；画师门列出全部画师。
+10. 画风门：在 tree 的「画质」门下把 2D 动画 / 厚涂 / 3D / 写实 标为「必须」或「禁止」——必须哪档只出哪档；禁哪档就一条都不出（例如禁厚涂 / 3D / 写实 → 全部是 2D 动画）；四档全禁时不写任何画风 token。单人和双人都要测。
 
 已知：
 - 男主体 receiving POV 一律走 anal（男+女观者会被画成 herm）。
@@ -26,7 +27,7 @@ DHZ 组装器 ver0.54 测试说明
 ---
 
 DHZ Assembler ver0.54 — Testing Notes (English)
-2026-12-14 (includes the evening supplemental fixes and the early-2026-12-15 artist gate fix)
+2026-12-14 (includes the evening supplemental fixes, the early-2026-12-15 artist gate fix and the 2026-12-15 style gate fix)
 
 This round fixes the gender leak in male/male scenes (vaginal_penetration / female / herm).
 Please focus on: duo mode + gender must male + forbid female/gynomorph/futa, random seed:
@@ -45,6 +46,7 @@ Supplemental round (2026-12-14 evening, same batch) — please also check:
 7. The media gate no longer shows duplicate rain / snow / fog leaves.
 8. Female body gate: female-subject random samples no longer show top_heavy.
 9. Artist gate: under 2D / 厚涂 styles, artist tags marked as forbidden in the tree no longer appear in the output; the artist gate lists all artists.
+10. Style gate: under the 画质 gate in the tree, mark 2D 动画 / 厚涂 / 3D / 写实 as Must or Forbid — must gives only that style; forbidden styles never appear (e.g. forbid 厚涂 / 3D / 写实 → all 2D 动画); when all four are forbidden no style tokens are written. Test both solo and duo.
 
 Known:
 - Male subject in receiving POV always uses anal (male + female viewer renders as herm).

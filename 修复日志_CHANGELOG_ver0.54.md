@@ -48,10 +48,16 @@
 
 - 默认界面语言改为英文（`LANG_DEFAULT = "en"`）；默认字号 10（未保存过字号时）。自用档 0.54a 保持原样。
 
+## 画风门修复（2026-12-15）
+
+- 根因：画风在 `_design_once` / `_design_duo_once` 里直接按 `style_weights` 抽，不看 constraints；树里的画风叶是中文标签（2D 动画 / 厚涂 / 3D / 写实），prompt 里写的是成对英文 token（`flat colors` / `anime coloring`、`impasto` / `painterly`、`3d (artwork)` / `3d animation`、`realistic` / `photorealism`），`_constrain` 的整词匹配对不上，树里标「必须 / 禁止」画风不生效。
+- 修法：新增 `_style_alias_map` / `_style_plan` / `_pick_style`；`_constrain` 先把画风别名从 must 里剥离、把被禁画风的成对 token 并进 forbid，再下发 `style_allow` / `style_must`；选档只在允许池里按 `style_weights` 抽，必须画风优先，四档全禁时省略画风段（不写画风 token）。键名（`2D`）、树标签（`2D 动画`）与英文 token 都认；`_forbid_hit` 仍作兜底。
+- 验证：单人 / 双人各 30 seed——must 2D 动画 → 30/30 2D；must 厚涂 → 30/30 厚涂；禁厚涂 / 3D / 写实 → 30/30 2D；禁 2D 动画 → 0 条含 2D；四档全禁 → 30/30 无画风段；被禁画风命中 0。自用档画师门行为不变（全禁画师 → 0 条带画师）。`dhz_selftest.py --suite all`：PASS 60 / FAIL 0 / WARN 1（既有 theme 空叶名）；重建 exe `--selftest` exit 0。
+
 ## 版本
 
 - `VER = ver0.54`（`dhz_gui2.py` / `dhz_i18n.py`）；新增 `DHZ-v054.spec`。
-- exe sha256：`966FDD8E8A43DFA5036E28968705863F34AF1F4F8787FFE9D6F22EAE403A82A1`
+- exe sha256：`A4E25150216EC5AB3AF54B87A944C6EF4D6A204EB304FCB765C3E3CA8E85BBF7`
 - `data/150_rules.json` sha256：`7018248FE74A53D9B99C819014F6095A38AB4441FD7AD8198CE8E32304EE2E48`
 
 ---
@@ -106,8 +112,14 @@ Only two P0 fixes (gender leak in male/male scenes); vocabulary structure unchan
 
 - Default UI language is English (`LANG_DEFAULT = "en"`); default font size is 10 (when no font size has been saved). The 0.54a self-use build is unchanged.
 
+## Style gate fix (2026-12-15)
+
+- Root cause: style was drawn directly from `style_weights` in `_design_once` / `_design_duo_once` without looking at constraints; the tree leaves use Chinese labels (2D 动画 / 厚涂 / 3D / 写实) while prompts carry the paired English tokens (`flat colors` / `anime coloring`, `impasto` / `painterly`, `3d (artwork)` / `3d animation`, `realistic` / `photorealism`). `_constrain`'s whole-token matching never matched, so must/forbid on style in the tree did nothing.
+- Fix: added `_style_alias_map` / `_style_plan` / `_pick_style`; `_constrain` first strips style aliases from must and folds forbidden styles' paired tokens into forbid, then passes `style_allow` / `style_must`; style is now picked from the allowed pool using `style_weights`, must styles take priority, and when all four are forbidden the style section is omitted (no style tokens). Key (`2D`), tree label (`2D 动画`) and English tokens are all recognised; `_forbid_hit` remains as a backstop.
+- Verified: 30 seeds each for solo / duo — must 2D 动画 → 30/30 2D; must 厚涂 → 30/30; forbid 厚涂/3D/写实 → 30/30 2D; forbid 2D 动画 → 0 with 2D; all four forbidden → 30/30 with no style section; forbidden-style hits 0. Self-use artist gate unchanged (forbid all artists → 0 artist tags). `dhz_selftest.py --suite all`: PASS 60 / FAIL 0 / WARN 1 (pre-existing theme empty-leaf name); rebuilt exe `--selftest` exit 0.
+
 ## Versions
 
 - `VER = ver0.54` (`dhz_gui2.py` / `dhz_i18n.py`); new `DHZ-v054.spec`.
-- exe sha256: `966FDD8E8A43DFA5036E28968705863F34AF1F4F8787FFE9D6F22EAE403A82A1`
+- exe sha256: `A4E25150216EC5AB3AF54B87A944C6EF4D6A204EB304FCB765C3E3CA8E85BBF7`
 - `data/150_rules.json` sha256: `7018248FE74A53D9B99C819014F6095A38AB4441FD7AD8198CE8E32304EE2E48`

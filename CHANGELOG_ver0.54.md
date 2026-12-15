@@ -1,6 +1,6 @@
 # v0.54
 
-2026-12-14
+2026-12-14（2026-12-15 画风门修复更新）
 
 ## 修复（中文）
 
@@ -9,6 +9,7 @@
 - 动作词（touching/holding/grabbing）、触手缠绕、液体词都按「场上有没有胸/外阴」过滤；cloaca 物种的男性改 `humanoid_penis`。
 - 新增规则键 `pov_pair_by_role`。
 - **画师门**：tree 里禁止的画师在 2D/厚涂下不再漏出（画师锚 `by <name>` 不再绕过 forbid；画师门列出全部画师）。
+- **画风门（2026-12-15）**：tree 里画风（2D 动画 / 厚涂 / 3D / 写实）的「必须 / 禁止」现在生效——选档只在允许池里抽，必须画风优先；四档全禁时省略画风段。
 - 公开版默认值：界面默认英文、默认字号 10。
 
 ## 验证（中文）
@@ -19,9 +20,9 @@
 
 ## 哈希
 
-- `DHZ-ata-v0.54.exe` sha256：`966FDD8E8A43DFA5036E28968705863F34AF1F4F8787FFE9D6F22EAE403A82A1`
+- `DHZ-ata-v0.54.exe` sha256：`A4E25150216EC5AB3AF54B87A944C6EF4D6A204EB304FCB765C3E3CA8E85BBF7`
 - `data/150_rules.json` sha256：`7018248FE74A53D9B99C819014F6095A38AB4441FD7AD8198CE8E32304EE2E48`
-- `DHZ-ata-v0.54-win64.zip` sha256：`29FC39CC12C37304D5A948E5D5851E3D0179161357E5040E1F7B9BC39E12B299`
+- `DHZ-ata-v0.54-win64.zip` sha256：`E2390939A0E966B1ED26959FC2A8025108D7E30B20CAF3BD612A1F0A6F79FA3D`
 
 ## Fixes (English)
 
@@ -30,6 +31,7 @@
 - Action words (touching/holding/grabbing), tentacle wrap and fluid pools are filtered by whether breasts/vulva are present; male cloaca species use `humanoid_penis`.
 - New rule key `pov_pair_by_role`.
 - **Artist gate**: artists forbidden in the tree no longer leak in 2D/厚涂 output (the `by <name>` anchor no longer bypasses forbid; the artist gate lists all artists).
+- **Style gate (2026-12-15)**: must / forbid on styles (2D 动画 / 厚涂 / 3D / 写实) in the tree now work — style is drawn from the allowed pool, must styles take priority, and with all four forbidden the style section is omitted.
 - Public build defaults: English UI by default, default font size 10.
 
 ## Verification (English)
@@ -40,6 +42,6 @@
 
 ## Hashes
 
-- `DHZ-ata-v0.54.exe` sha256: `966FDD8E8A43DFA5036E28968705863F34AF1F4F8787FFE9D6F22EAE403A82A1`
+- `DHZ-ata-v0.54.exe` sha256: `A4E25150216EC5AB3AF54B87A944C6EF4D6A204EB304FCB765C3E3CA8E85BBF7`
 - `data/150_rules.json` sha256: `7018248FE74A53D9B99C819014F6095A38AB4441FD7AD8198CE8E32304EE2E48`
-- `DHZ-ata-v0.54-win64.zip` sha256: `29FC39CC12C37304D5A948E5D5851E3D0179161357E5040E1F7B9BC39E12B299`
+- `DHZ-ata-v0.54-win64.zip` sha256: `E2390939A0E966B1ED26959FC2A8025108D7E30B20CAF3BD612A1F0A6F79FA3D`
