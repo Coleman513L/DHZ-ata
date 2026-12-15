@@ -10,6 +10,7 @@
 - 新增规则键 `pov_pair_by_role`。
 - **画师门**：tree 里禁止的画师在 2D/厚涂下不再漏出（画师锚 `by <name>` 不再绕过 forbid；画师门列出全部画师）。
 - **画风门（2026-12-15）**：tree 里画风（2D 动画 / 厚涂 / 3D / 写实）的「必须 / 禁止」现在生效——选档只在允许池里抽，必须画风优先；四档全禁时省略画风段。
+- **文档（2026-12-15）**：`NOTICE.md` 内容边界表述修正——含 `blood_from_mouth`、`bleeding` 等血液词（来自液体槽；`vore` 阶段词本身不带血液），不含明确的 `gore`、`cooking with furs`、`cooking with humanoids` 等。
 - 公开版默认值：界面默认英文、默认字号 10。
 
 ## 验证（中文）
@@ -22,7 +23,7 @@
 
 - `DHZ-ata-v0.54.exe` sha256：`A4E25150216EC5AB3AF54B87A944C6EF4D6A204EB304FCB765C3E3CA8E85BBF7`
 - `data/150_rules.json` sha256：`7018248FE74A53D9B99C819014F6095A38AB4441FD7AD8198CE8E32304EE2E48`
-- `DHZ-ata-v0.54-win64.zip` sha256：`E2390939A0E966B1ED26959FC2A8025108D7E30B20CAF3BD612A1F0A6F79FA3D`
+- `DHZ-ata-v0.54-win64.zip` sha256：`1D54EEFF5AF9AE61A64F315D9A5B017F686E8107FE7D35A8B50DBEA3BDA50793`
 
 ## Fixes (English)
 
@@ -32,6 +33,7 @@
 - New rule key `pov_pair_by_role`.
 - **Artist gate**: artists forbidden in the tree no longer leak in 2D/厚涂 output (the `by <name>` anchor no longer bypasses forbid; the artist gate lists all artists).
 - **Style gate (2026-12-15)**: must / forbid on styles (2D 动画 / 厚涂 / 3D / 写实) in the tree now work — style is drawn from the allowed pool, must styles take priority, and with all four forbidden the style section is omitted.
+- **Docs (2026-12-15)**: corrected the content-boundary wording in `NOTICE.md` — blood tags (`blood_from_mouth`, `bleeding`, etc.) are included via the liquid slot (vore stage tags themselves add no blood), while explicit `gore`, `cooking with furs`, `cooking with humanoids`, etc. are not.
 - Public build defaults: English UI by default, default font size 10.
 
 ## Verification (English)
@@ -44,4 +46,4 @@
 
 - `DHZ-ata-v0.54.exe` sha256: `A4E25150216EC5AB3AF54B87A944C6EF4D6A204EB304FCB765C3E3CA8E85BBF7`
 - `data/150_rules.json` sha256: `7018248FE74A53D9B99C819014F6095A38AB4441FD7AD8198CE8E32304EE2E48`
-- `DHZ-ata-v0.54-win64.zip` sha256: `E2390939A0E966B1ED26959FC2A8025108D7E30B20CAF3BD612A1F0A6F79FA3D`
+- `DHZ-ata-v0.54-win64.zip` sha256: `1D54EEFF5AF9AE61A64F315D9A5B017F686E8107FE7D35A8B50DBEA3BDA50793`

@@ -54,6 +54,10 @@
 - 修法：新增 `_style_alias_map` / `_style_plan` / `_pick_style`；`_constrain` 先把画风别名从 must 里剥离、把被禁画风的成对 token 并进 forbid，再下发 `style_allow` / `style_must`；选档只在允许池里按 `style_weights` 抽，必须画风优先，四档全禁时省略画风段（不写画风 token）。键名（`2D`）、树标签（`2D 动画`）与英文 token 都认；`_forbid_hit` 仍作兜底。
 - 验证：单人 / 双人各 30 seed——must 2D 动画 → 30/30 2D；must 厚涂 → 30/30 厚涂；禁厚涂 / 3D / 写实 → 30/30 2D；禁 2D 动画 → 0 条含 2D；四档全禁 → 30/30 无画风段；被禁画风命中 0。自用档画师门行为不变（全禁画师 → 0 条带画师）。`dhz_selftest.py --suite all`：PASS 60 / FAIL 0 / WARN 1（既有 theme 空叶名）；重建 exe `--selftest` exit 0。
 
+## 内容边界文档修正（2026-12-15）
+
+- `NOTICE.md` 第 3 节修正：工具含 `blood_from_mouth`、`bleeding` 等血液词（来自液体槽；`vore` 阶段词本身不带血液），不含明确的 `gore`、`cooking with furs`、`cooking with humanoids` 等。原表述误写成「vore 不含血液词」。
+
 ## 版本
 
 - `VER = ver0.54`（`dhz_gui2.py` / `dhz_i18n.py`）；新增 `DHZ-v054.spec`。
@@ -117,6 +121,10 @@ Only two P0 fixes (gender leak in male/male scenes); vocabulary structure unchan
 - Root cause: style was drawn directly from `style_weights` in `_design_once` / `_design_duo_once` without looking at constraints; the tree leaves use Chinese labels (2D 动画 / 厚涂 / 3D / 写实) while prompts carry the paired English tokens (`flat colors` / `anime coloring`, `impasto` / `painterly`, `3d (artwork)` / `3d animation`, `realistic` / `photorealism`). `_constrain`'s whole-token matching never matched, so must/forbid on style in the tree did nothing.
 - Fix: added `_style_alias_map` / `_style_plan` / `_pick_style`; `_constrain` first strips style aliases from must and folds forbidden styles' paired tokens into forbid, then passes `style_allow` / `style_must`; style is now picked from the allowed pool using `style_weights`, must styles take priority, and when all four are forbidden the style section is omitted (no style tokens). Key (`2D`), tree label (`2D 动画`) and English tokens are all recognised; `_forbid_hit` remains as a backstop.
 - Verified: 30 seeds each for solo / duo — must 2D 动画 → 30/30 2D; must 厚涂 → 30/30; forbid 厚涂/3D/写实 → 30/30 2D; forbid 2D 动画 → 0 with 2D; all four forbidden → 30/30 with no style section; forbidden-style hits 0. Self-use artist gate unchanged (forbid all artists → 0 artist tags). `dhz_selftest.py --suite all`: PASS 60 / FAIL 0 / WARN 1 (pre-existing theme empty-leaf name); rebuilt exe `--selftest` exit 0.
+
+## Content-boundary notice correction (2026-12-15)
+
+- `NOTICE.md` section 3 corrected: the tool includes blood tags such as `blood_from_mouth` and `bleeding` (from the liquid slot; vore stage tags themselves add no blood), but does not include explicit `gore`, `cooking with furs`, `cooking with humanoids`, etc. The previous wording wrongly said vore does not include blood tags.
 
 ## Versions
 

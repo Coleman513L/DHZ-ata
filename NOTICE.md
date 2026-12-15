@@ -24,8 +24,9 @@
 
 - 工具树里没有 `scat` / `feces` 等排泄物词条，这是刻意保留的空位；不要为了“补全”
   自己加回来再传播。
-- `vore` 走非 gore 路线：不含 `blood_from_mouth`、`bleeding` 等血液词；
-  `blood_from_xx` / `bleeding` 属于液体槽，不是 vore 阶段词。
+- 工具走非 gore 路线：含 `blood_from_mouth`、`bleeding` 等血液词（来自液体槽；
+  `vore` 阶段词本身不带血液），但不含明确的 `gore`、`cooking with furs`、
+  `cooking with humanoids` 等。
 - 液体槽：`urine` / `fart` / `cum` / `squirt` 是**动作**，不是液体或气体槽；
   液体/气体槽放的是 `clear_urine`、`urine_steam`、`glowing_cum`、`hyper_fart`、
   `fart_cloud` 这类配件/状态词。
@@ -113,8 +114,9 @@ This file states the release boundaries and reminders; read it with `USAGE.md`.
 
 - The tree deliberately has no `scat` / `feces` entries. Do not “complete” it and
   redistribute them.
-- `vore` is non-gore: it does not include `blood_from_mouth`, `bleeding`, etc.
-  `blood_from_xx` / `bleeding` belong to the liquid slot, not vore stages.
+- The tool follows a non-gore route: it includes blood tags such as `blood_from_mouth` and
+  `bleeding` (from the liquid slot; vore stage tags themselves add no blood), but it does
+  not include explicit `gore`, `cooking with furs`, `cooking with humanoids`, etc.
 - Liquid slot: `urine` / `fart` / `cum` / `squirt` are **actions**, not liquid/gas tags;
   the liquid/gas slots hold accessory/state tags such as `clear_urine`, `urine_steam`,
   `glowing_cum`, `hyper_fart`, `fart_cloud`.

@@ -36,6 +36,8 @@ ver0.54 修复 / Fixes in ver0.54
 - New rule key `pov_pair_by_role`; vocabulary structure unchanged.
 - 画风门（2026-12-15）：树里画风（2D 动画 / 厚涂 / 3D / 写实）的必须 / 禁止现在生效——选档只在允许池里抽，必须画风优先；四档全禁时省略画风段。
 - Style gate (2026-12-15): must / forbid on styles (2D 动画 / 厚涂 / 3D / 写实) in the tree now work — style is drawn from the allowed pool, must styles take priority, and with all four forbidden the style section is omitted.
+- 文档（2026-12-15）：NOTICE.md 内容边界表述修正——含血液词（来自液体槽；vore 阶段词本身不带血液），不含明确的 gore / cooking with furs / cooking with humanoids 等。
+- Docs (2026-12-15): corrected the content-boundary wording in NOTICE.md — blood tags are included via the liquid slot (vore stage tags themselves add no blood); explicit gore / cooking with furs / cooking with humanoids etc. are not.
 - 详情 / Details: 修复日志_CHANGELOG_ver0.54.md
 
 ver0.53 / ver0.52 / ver0.5 / ver0.4 沿革（摘要）

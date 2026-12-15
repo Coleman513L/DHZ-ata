@@ -22,21 +22,22 @@ The public package ships with **no built-in artist tags**. The artist gate exist
 - 动作词、触手缠绕、液体词都按「场上有没有胸/外阴」过滤；cloaca 物种的男性改 `humanoid_penis`。
 - 画师门：tree 里禁止的画师在 2D / 厚涂下不再漏出（画师锚 `by <name>` 不再绕过 forbid；画师门列出全部画师）。
 - 画风门：tree 里画风（2D 动画 / 厚涂 / 3D / 写实）的「必须 / 禁止」现在生效——选档只在允许池里抽，必须画风优先；四档全禁时省略画风段。
+- 文档：修正 `NOTICE.md` 内容边界表述——含 `blood_from_mouth`、`bleeding` 等血液词（来自液体槽），不含明确的 `gore`、`cooking with furs`、`cooking with humanoids` 等。
 - 补充：女体型门补 `top_heavy`；媒介门去掉重复的 rain/snow/fog 叶子；英文界面补齐 6 个场景分支与 3 个画质叶子的英文；作者配置改为只禁用 97 个物种。
 - 新增规则键 `pov_pair_by_role`。公开版默认：界面语言英文、默认字号 10。回归：ver0.51 探针 PASS，门禁 300 seed 违禁词 0。
 
-**English** — Gender gate now filters before sampling (solo gender weights, species gender hints, duo relation pool); forbidding futa also blocks herm/futanari/dickgirl, forbidding gynomorph also blocks gynomorph, and when only female-class genders remain, breast and pussy/vulva/vagina words are gated too. Male receiving POV now always writes `anal_penetration` + `male_penetrating_male` with `male pov`; POV pair tags follow the role (`pov_pair_by_role`). Action, tentacle-wrap and fluid pools are filtered by anatomy; cloaca-species males use `humanoid_penis`. Artist gate: forbidden artists no longer leak under 2D / 厚涂 (the `by <name>` anchor no longer bypasses forbid; the artist gate lists all artists). Style gate: must / forbid on styles (2D 动画 / 厚涂 / 3D / 写实) in the tree now work — style is drawn from the allowed pool, must styles take priority, and with all four forbidden the style section is omitted. Also: female-body gate includes `top_heavy`, duplicate media leaves removed, English labels completed for 6 scene branches and 3 quality leaves, author preset now only bans 97 species. Public build defaults: English UI, default font size 10. Full notes: `CHANGELOG_ver0.54.md`.
+**English** — Gender gate now filters before sampling (solo gender weights, species gender hints, duo relation pool); forbidding futa also blocks herm/futanari/dickgirl, forbidding gynomorph also blocks gynomorph, and when only female-class genders remain, breast and pussy/vulva/vagina words are gated too. Male receiving POV now always writes `anal_penetration` + `male_penetrating_male` with `male pov`; POV pair tags follow the role (`pov_pair_by_role`). Action, tentacle-wrap and fluid pools are filtered by anatomy; cloaca-species males use `humanoid_penis`. Artist gate: forbidden artists no longer leak under 2D / 厚涂 (the `by <name>` anchor no longer bypasses forbid; the artist gate lists all artists). Style gate: must / forbid on styles (2D 动画 / 厚涂 / 3D / 写实) in the tree now work — style is drawn from the allowed pool, must styles take priority, and with all four forbidden the style section is omitted. Docs: corrected the content-boundary wording in NOTICE.md (blood tags are included via the liquid slot; explicit gore / cooking with furs / cooking with humanoids etc. are not). Also: female-body gate includes `top_heavy`, duplicate media leaves removed, English labels completed for 6 scene branches and 3 quality leaves, author preset now only bans 97 species. Public build defaults: English UI, default font size 10. Full notes: `CHANGELOG_ver0.54.md`.
 
 ## 下载 / Download
 
-- `DHZ-ata-v0.54-win64.zip` · `18,586,799` B · SHA-256 `E2390939A0E966B1ED26959FC2A8025108D7E30B20CAF3BD612A1F0A6F79FA3D`
+- `DHZ-ata-v0.54-win64.zip` · `18,587,435` B · SHA-256 `1D54EEFF5AF9AE61A64F315D9A5B017F686E8107FE7D35A8B50DBEA3BDA50793`
 - Executable: `DHZ-ata-v0.54.exe` (1,413,887 B) · SHA-256 `A4E25150216EC5AB3AF54B87A944C6EF4D6A204EB304FCB765C3E3CA8E85BBF7`
 
 Unzip and run `DHZ-ata-v0.54.exe`. No Python installation required.
 
 ## 源码 / Source
 
-- `DHZ-ata-v0.54-source.zip` · `7,820,972` B · SHA-256 `5FF8853E9E8C0056DB630D1A492A3780F94C0D29B50D7E9A60D36B21E3ADF36F`
+- `DHZ-ata-v0.54-source.zip` · `7,821,908` B · SHA-256 `0580B8A540C8C0AAE1C51EBA4E2898A58EF9D5FD53EB459BCDC61840CF401573`
 - Contains `src/`, `data/`, `corpus/`, `DHZ-v054.spec`, `requirements.txt`, `dhz.ico`, `LICENSE`, `NOTICE.md`, `USAGE.md`, `PACKAGE_INFO.txt`, `CHANGELOG_ver0.54.md`, `修复日志_CHANGELOG_ver0.54.md`, `测试说明_TESTING_ver0.54.txt`.
 
 ## 包结构 / Package layout
@@ -60,7 +61,7 @@ Verified data files:
 - `data/150_rules.json` — 80,582 B · SHA-256 `7018248FE74A53D9B99C819014F6095A38AB4441FD7AD8198CE8E32304EE2E48`
 - `data/168_scene_dlc.json` — 11,606 B · SHA-256 `0A892D407629156F5C9E486F75C5BDB1B718D10F9CC4277A4C6E9F98382CFB6C`
 
-Package total: `996` files · `41,639,099` B.
+Package total: `996` files · `41,640,425` B.
 
 ## 构建 / Build
 
