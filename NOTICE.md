@@ -1,4 +1,4 @@
-# DHZ 组装器 ver0.54 注意事项
+# DHZ 组装器 ver0.55 注意事项
 
 本文件是发布档的边界与使用提醒，和 `USAGE.md` 配套。使用前请先读一遍。
 
@@ -57,11 +57,11 @@
 
 ## 6. 版本与备份
 
-- **ver0.54** 是发布档：画师清空、保留空槽位，附使用说明/注意事项。
+- **ver0.55** 是发布档：画师清空、保留空槽位，附使用说明/注意事项。
 - **ver0.4 个人档**（含 30 个画师标签、个人状态）只作本地备份，不随发布包分发；
   路径见 `版本备份\ver0.4_个人档_20261213`。
 - 不要把个人档的 `data` 或 `%APPDATA%\DHZ` 状态混进发布包；发布前用干净目录重打包。
-- 版本号在标题栏和 `PACKAGE_INFO.txt` 里；出问题时先确认自己开的是 v0.54 而不是旧包。
+- 版本号在标题栏和 `PACKAGE_INFO.txt` 里；出问题时先确认自己开的是 v0.55 而不是旧包。
 
 ## 7. 出图边界
 
@@ -86,7 +86,7 @@
 
 ---
 
-# DHZ Assembler v0.54 — Notices (English)
+# DHZ Assembler v0.55 — Notices (English)
 
 This file states the release boundaries and reminders; read it with `USAGE.md`.
 
@@ -150,12 +150,12 @@ This file states the release boundaries and reminders; read it with `USAGE.md`.
 
 ## 6. Versions and backup
 
-- **ver0.54** is the release: artist tags cleared, empty slots kept, with these docs.
+- **ver0.55** is the release: artist tags cleared, empty slots kept, with these docs.
 - **ver0.4 personal build** (30 artist tags and personal state) is a local backup only,
   not distributed with the release; see `版本备份\ver0.4_个人档_20261213`.
 - Do not mix personal `data` or `%APPDATA%\DHZ` state into the release; rebuild from a
   clean directory before publishing.
-- The version is in the title bar and `PACKAGE_INFO.txt`; confirm you opened v0.54, not an old build.
+- The version is in the title bar and `PACKAGE_INFO.txt`; confirm you opened v0.55, not an old build.
 
 ## 7. Generation boundaries
 

@@ -6,11 +6,13 @@
 """
 import re
 
+from dhz_leaf_zh import LEAF_ZH
+
 LANG_DEFAULT = "en"
 
 TEXT = {
     "zh": {
-        "app": "DHZ 组装器", "ver": "ver0.54",
+        "app": "DHZ 组装器", "ver": "ver0.55",
         "solo": "单人", "duo": "双人", "seeds": "种子", "rand": "随机",
         "count": "条数", "nsfw": "NSFW 分支", "generate": "生成",
         "copy_all": "复制全部", "save_jsonl": "保存",
@@ -22,7 +24,7 @@ TEXT = {
         "save_state": "保存此次启用", "load_state": "加载上次启用",
         "save_short": "保存启用", "load_short": "加载启用",
         "preset_btn": "预置档",
-        "preset_confirm": "加载预置档「%s」？\n当前启用状态会被覆盖。",
+        "preset_confirm": "加载预置档「%s」？\n预置档条目会覆盖同名状态，其余当前启用状态保留。",
         "preset_loaded": "已加载预置档「%s」：%d 条",
         "preset_none": "data\\presets 里没有预置档",
         "preset_fail": "预置档读取失败",
@@ -53,7 +55,7 @@ TEXT = {
         "mode": "模式", "seed_label": "种子", "style": "文风", "none_theme": "无（不加特殊主题）",
     },
     "en": {
-        "app": "DHZ Assembler", "ver": "ver0.54",
+        "app": "DHZ Assembler", "ver": "ver0.55",
         "solo": "Solo", "duo": "Duo", "seeds": "Seed", "rand": "Random",
         "count": "Count", "nsfw": "NSFW", "generate": "Generate",
         "copy_all": "Copy", "save_jsonl": "Save",
@@ -65,7 +67,7 @@ TEXT = {
         "save_state": "Save state", "load_state": "Load last",
         "save_short": "Save", "load_short": "Load",
         "preset_btn": "Preset",
-        "preset_confirm": "Load preset \"%s\"?\nThis overwrites the current gate state.",
+        "preset_confirm": "Load preset \"%s\"?\nPreset entries override matching gates; other current gate states are kept.",
         "preset_loaded": "Preset \"%s\" loaded: %d entries",
         "preset_none": "No presets in data\\presets",
         "preset_fail": "Failed to read the preset file",
@@ -116,6 +118,11 @@ TEXT["zh"].update({
     "ctx_add_tag": "在此添加标签", "ctx_add_branch": "在此添加分类",
     "ctx_add_species": "添加物种（最小表单）", "ctx_rename_branch": "重命名此分类",
     "ctx_delete_branch": "删除整个分类", "ctx_restore_gate": "恢复本门隐藏项",
+    "break_on": "BREAK 分段：开", "break_off": "BREAK 分段：关（ComfyUI）",
+    "furry_on": "furry 自动生成：开", "furry_off": "furry 自动生成：关",
+    "human_on": "人类：开", "human_off": "人类：关（默认）",
+    "guide_open_fail": "打不开说明文件：%s",
+    "guide_missing": "找不到 USAGE.md / NOTICE.md",
 })
 TEXT["en"].update({
     "all_words": "all words", "drag_sel": "drag self-check: %d selected",
@@ -137,12 +144,17 @@ TEXT["en"].update({
     "ctx_add_tag": "Add tag here", "ctx_add_branch": "Add branch here",
     "ctx_add_species": "Add species (minimal form)", "ctx_rename_branch": "Rename branch",
     "ctx_delete_branch": "Delete branch", "ctx_restore_gate": "Restore hidden in this gate",
+    "break_on": "BREAK segments: on", "break_off": "BREAK segments: off (ComfyUI)",
+    "furry_on": "One-click furry: on", "furry_off": "One-click furry: off",
+    "human_on": "Human: on", "human_off": "Human: off (default)",
+    "guide_open_fail": "Could not open the guide: %s",
+    "guide_missing": "USAGE.md / NOTICE.md not found",
 })
 
 GATE_EN = {
     "theme": "Theme", "species": "Species", "human": "Human", "gender": "Gender", "body": "Body",
     "organs": "Organs", "clothes": "Clothing", "action": "Actions", "camera": "Camera",
-    "view": "POV view", "shot": "Shot", "gaze": "Gaze", "eye": "Eyes",
+    "shot": "Shot", "camera_aux": "View angle", "gaze": "Gaze", "eye": "Eyes",
     "mouth": "Mouth", "expression": "Expression", "gas": "Gas", "fluids": "Fluids",
     "scene": "Scene", "light": "Light", "media": "Media", "quality": "Quality",
     "artist": "Artist",
@@ -150,6 +162,10 @@ GATE_EN = {
 
 # 常见子组名（树里的分组标题）；未收录的回退原文
 SUB_EN = {
+    "lgbt": "LGBT",
+    "serpentine": "Draconcopode",
+    "POV": "POV (all)", "角色": "Role", "观者性别": "Viewer gender",
+    "年龄": "Age", "主从": "Dominance", "配对": "Pairing", "细节": "Details",
     "体质基底": "Base build", "肌肉量": "Muscle", "脂肪量": "Fat", "体型档": "Silhouette",
     "形状": "Shape", "肌肉细节": "Muscle detail", "脂肪细节": "Fat detail",
     "胸": "Breasts", "乳首": "Nipples", "阴茎": "Penis", "球": "Balls", "肛": "Anus",
@@ -157,6 +173,10 @@ SUB_EN = {
     "连体": "Full-body", "外搭": "Outer", "配饰": "Accessory", "状态": "State",
     "自慰": "Masturbation", "玩具": "Toys", "展示": "Presenting",
     "双人·SFW": "Duo · SFW", "双人·NSFW": "Duo · NSFW",
+    "有袋": "Marsupials", "爬行/两栖": "Reptiles & amphibians",
+    "犬科": "Canidae", "马科": "Equidae", "鼬科": "Mustelidae",
+    "咖啡馆": "Cafe", "室内": "Indoor", "森林": "Forest",
+    "海边": "Seaside", "街拍": "Street", "雪山": "Snowy mountain",
     "生殖液体": "Genital fluids", "身体液体": "Bodily fluids",
     "表情·SFW": "Expression · SFW", "表情·NSFW": "Expression · NSFW",
     "人形生殖器": "Humanoid genitals", "动物生殖器": "Animal genitals",
@@ -165,6 +185,12 @@ SUB_EN = {
 
 PARAM_EN = {
     "solo_extra_weights": "Solo extra themes", "duo_theme_weights": "Duo extra themes",
+    "solo_lgbt_pride_prob": "Solo LGBT pride chance",
+    "lgbt_solo_tags": "LGBT solo identity tags",
+    "lgbt_duo_tags": "LGBT duo identity tags",
+    "lgbt_pride_tags": "LGBT pride tags",
+    "duo_pride_prob": "Duo pride chance",
+    "duo_pride_tags": "Duo pride tags",
     "duo_feral_size_word": "Duo feral size word",
     "duo_bestiality_core_tags": "Bestiality core tags",
     "duo_bestiality_relation_tag": "Bestiality relation tag (anthro)",
@@ -229,7 +255,8 @@ PARAM_EN = {
     "body_min_docs": "Body word min posts", "body_silhouette_weights": "Silhouette",
     "breast_branch_probs": "Breast branch chances", "breast_detail_weights": "Breast detail",
     "bsize_prob": "Waist/hip word chance", "butt_detail_weights": "Butt detail",
-    "camera": "Camera", "clothes_onepiece_prob": "One-piece chance",
+    "camera": "Camera", "camera_aux": "View angles", "camera_aux_prob": "View angle chance",
+    "clothes_onepiece_prob": "One-piece chance",
     "clothes_outer_prob": "Outerwear chance", "coat_map": "Coat map",
     "cock_vore_after_prob": "Cock vore after state", "default_min_docs": "Default min posts",
     "duo_a_extra_by_gender": "A-side extras by gender",
@@ -305,7 +332,7 @@ PARAM_EN = {
     "penis_feats_by_kind": "Penis detail by kind", "penis_feats_canine": "Penis detail · canine",
     "penis_feats_equine": "Penis detail · equine", "penis_feats_feline": "Penis detail · feline",
     "penis_feats_humanoid": "Penis detail · humanoid",
-    "personality_prob": "Personality chance", "personality_tags": "Personality pool",
+    "action_trait_prob": "Action trait chance", "action_trait_tags": "Action trait pool (action words)",
     "pov_body_anthro_prob": "POV body anthro chance", "pov_depth_prob": "POV depth chance",
     "pov_dom_prob": "POV dom chance", "pov_extra_act_prob": "POV extra act chance",
     "pov_hands_prob": "POV hands chance", "pov_prob": "POV chance",
@@ -313,6 +340,7 @@ PARAM_EN = {
     "pov_requires_nsfw": "POV requires NSFW", "pov_role_by_gender": "POV role by gender",
     "pov_sub_prob": "POV sub chance", "pov_viewer_gender": "POV viewer gender",
     "taur_pov_female_viewer_prob": "Taur POV female viewer chance",
+    "pov_gate_subbranches": "POV gate branches",
     "scale_up": "Scale-up", "scene_dlc_prob": "Scene DLC chance",
     "season_media_forbid": "Season media forbid", "slit_pupil_prob": "Slit pupil chance",
     "small_waist_prob": "Small waist chance", "solo_depth_prob": "Solo depth chance",
@@ -465,7 +493,7 @@ PARAM_EN.update({
 SPEC_EN = {
     "数量": "Count", "物种": "Species", "人类": "Human", "性别": "Gender", "年龄": "Age",
     "发/眼": "Hair / Eyes", "体型": "Build", "服装": "Clothing", "视线": "Gaze",
-    "动作": "Action", "机位": "Camera", "景别": "Shot", "表情": "Expression",
+    "动作": "Action", "机位": "Camera", "景别": "Shot", "辅助视角": "View angle", "表情": "Expression",
     "画风": "Style", "画师": "Artist", "场景": "Scene", "光": "Light",
     "光位": "Light position", "前景": "Foreground", "限时": "Timing", "形态": "Form",
     "气液": "Fluids", "贯穿方": "Giver", "受体": "Receiver", "关系": "Relation",
@@ -490,10 +518,99 @@ def gate_label(gkey, zh_name, lang):
     return zh_name
 
 
+# 中文界面物种树：184 分类表里直接用英文分类名的分支（科/属/作品/宝可梦世代），
+# 这里补中文显示名；只影响界面显示，树内 key 与搜索仍保留英文原名。
+SUB_ZH = {
+    "UNDERTALE": "传说之下",
+    "accipitrid": "鹰科", "agamid": "鬣蜥科", "ailurid": "小熊猫科",
+    "alligatorid": "短吻鳄科", "anatid": "鸭科", "arachnid": "蛛形纲",
+    "bovid": "牛科", "bovine": "牛亚科", "camelid": "骆驼科",
+    "canid": "犬科", "canis": "犬属", "caprine": "羊亚科",
+    "caviid": "豚鼠科", "ceratopsid": "角龙科", "cetacean": "鲸下目",
+    "coleoid": "鞘亚纲", "corvid": "鸦科", "crocodilian": "鳄目",
+    "dragon": "龙类", "dromaeosaurid": "驰龙科", "elateroid": "叩甲总科",
+    "elephantid": "象科", "equid": "马科", "equine": "马亚科",
+    "eulipotyphlan": "劳亚食虫目", "felid": "猫科", "felis": "猫属",
+    "generation_1_pokemon": "第一世代宝可梦", "generation_2_pokemon": "第二世代宝可梦",
+    "generation_3_pokemon": "第三世代宝可梦", "generation_4_pokemon": "第四世代宝可梦",
+    "generation_5_pokemon": "第五世代宝可梦", "generation_6_pokemon": "第六世代宝可梦",
+    "generation_7_pokemon": "第七世代宝可梦", "generation_8_pokemon": "第八世代宝可梦",
+    "generation_9_pokemon": "第九世代宝可梦", "generation_10_pokemon": "第十世代宝可梦",
+    "giraffid": "长颈鹿科", "homo": "人属", "leporid": "兔科",
+    "mephitid": "臭鼬科", "murid": "鼠科", "murine": "鼠亚科",
+    "mustelid": "鼬科", "musteline": "鼬亚科", "pantherine": "豹亚科",
+    "phasianid": "雉科", "procyonid": "浣熊科", "scarabaeid": "金龟科",
+    "sciurid": "松鼠科", "suid": "猪科", "suine": "猪亚科",
+    "tyrannosaurid": "暴龙科",
+}
+
+
+# 中文界面里直接挂在各类别门下的常见分类选项（主题/性别/机位/视角/景别/视线/
+# 眼部/气体/光照/媒介/画质）；只影响显示，树节点值与生成 prompt 仍用原始英文 tag。
+# 深层标签（物种、身体、动作等 prompt 词）保持英文，方便直接对照生成结果。
+CAT_ZH = {
+    "lgbt": "LGBT（同性主题）",
+    "POV": "POV 总开关",
+    "receiving_pov": "被进入视角（receiving_pov）",
+    "penetrating_pov": "贯穿方视角（penetrating_pov）",
+    "male_pov": "男性观者（male_pov）", "female_pov": "女性观者（female_pov）",
+    "young_pov": "年轻观者（young_pov）", "older_pov": "年长观者（older_pov）",
+    "dominant_pov": "支配方视角（dominant_pov）",
+    "submissive_pov": "服从方视角（submissive_pov）",
+    "pov_hands": "POV 手部（pov_hands）",
+    "human_on_anthro": "人类×兽人（human_on_anthro）",
+    "anthro_penetrating_human": "兽人进入人类（anthro_penetrating_human）",
+    "human_on_feral": "人类×野兽（human_on_feral）",
+    "feral_penetrating_human": "野兽进入人类（feral_penetrating_human）",
+    "tentacles": "触手", "vore": "吞食", "bdsm": "BDSM（束缚调教）",
+    "incest": "乱伦", "gigantic/hyper": "巨化/超巨",
+    "taur": "兽人马身（taur）", "feral": "野兽形态（feral）",
+    "serpentine": "Draconcopode（蛇形无腿）",
+    "female": "女性", "male": "男性", "gynomorph": "女相双性", "futa": "扶她（futa）",
+    "front_view": "正面视角", "from_side": "侧面视角", "rear_view": "背面视角",
+    "low-angle_view": "低角度仰视", "high-angle_view": "高角度俯视",
+    "worm's-eye_view": "虫眼视角（贴地仰视）", "bird's-eye_view": "鸟瞰视角",
+    "dutch_angle": "倾斜构图（荷兰角）", "foreshortening": "前缩透视",
+    "dynamic_angle": "动态角度", "cowboy_shot": "七分身镜头",
+    "from_above": "从上方俯视", "wide_shot": "远景镜头", "high_angle": "高角度机位",
+    "first_person_view": "第一人称视角", "front view": "正面视角",
+    "side view": "侧面视角", "rear view": "背面视角",
+    "human on anthro": "人类×兽人", "anthro on anthro": "兽人×兽人",
+    "cowboy shot": "七分身", "close up": "特写", "full body": "全身", "upper body": "上半身",
+    "looking at viewer": "看向观众", "looking back": "回头看",
+    "looking_down": "低头看", "looking_up": "抬头看", "looking_aside": "看向一侧",
+    "looking_at_another": "看向另一人", "looking_back_at_viewer": "回头看观众",
+    "glancing_back": "回眸", "looking_through_legs_at_viewer": "从腿间看向观众",
+    "eye_contact": "眼神交汇", "eye_roll": "翻白眼", "eyes_closed": "闭眼",
+    "half-closed_eyes": "半闭眼", "lidded_eyes": "眼睑低垂", "bedroom_eyes": "魅惑眼神",
+    "heart_eyes": "爱心眼", "glowing_eyes": "发光眼", "dilated_pupils": "瞳孔放大",
+    "tears": "眼泪", "crying": "哭泣",
+    "musk": "麝香", "odor": "体味", "pheromones": "信息素",
+    "hyper_fart": "超量放屁", "fart_cloud": "屁雾",
+    "backlighting": "逆光", "rim light": "轮廓光", "contre-jour": "强逆光（contre-jour）",
+    "window light": "窗光", "dappled sunlight": "斑驳日光",
+    "dramatic lighting": "戏剧化光照", "soft lighting": "柔光", "hard lighting": "硬光",
+    "raining": "下雨中", "snowing": "下雪中", "snowflake": "雪花", "fog": "雾",
+    "smoke": "烟", "steam": "蒸汽", "dust": "尘埃", "particles": "微粒",
+    "sparkles": "闪光粒子", "embers": "余烬/火星", "haze": "薄雾/霾",
+    "rain": "雨", "snow": "雪", "sleet": "雨夹雪", "3D": "3D（三维）",
+}
+
+
+def cat_label(name, lang, gkey=None):
+    """树的显示名（en 走 SUB_EN；zh 先 CAT_ZH 再 LEAF_ZH 全量叶子）。只改显示，不改生成 tag。"""
+    if lang == "en":
+        return SUB_EN.get(str(name), str(name))
+    s = str(name)
+    if s in CAT_ZH:
+        return CAT_ZH[s]
+    return LEAF_ZH.get(s, s)
+
+
 def sub_label(name, lang):
     if lang == "en":
         return SUB_EN.get(str(name), str(name))
-    return str(name)
+    return SUB_ZH.get(str(name), str(name))
 
 
 def param_label(key, lang, zh=None):

@@ -26,9 +26,17 @@
       "啮齿/兔",
       "虚构物种",
       "兽人通用",
-      "人类"
+      "人类",
+      "宝可梦",
+      "数码宝贝",
+      "神话/虚构",
+      "非兽类",
+      "其它",
+      "蝙蝠",
+      "灵长"
     ],
     "species_min_authors": 1,
+    "auto_species_min_posts": 500,
     "default_min_docs": 8,
     "feature_min_docs": 20,
     "feature_omit_prob": 0.3,
@@ -286,7 +294,10 @@
     "camera": {
       "front_view": 0.264,
       "from_side": 0.088,
-      "rear_view": 0.106,
+      "rear_view": 0.106
+    },
+    "camera_aux_prob": 0.492,
+    "camera_aux": {
       "low-angle_view": 0.088,
       "high-angle_view": 0.088,
       "worm's-eye_view": 0.044,
@@ -294,15 +305,14 @@
       "dutch_angle": 0.07,
       "foreshortening": 0.097,
       "dynamic_angle": 0.04,
-      "cowboy_shot": 0.03,
       "from_above": 0.02,
-      "wide_shot": 0.02,
       "high_angle": 0.01
     },
     "shot": [
       "cowboy shot",
       "close up",
       "full body",
+      "wide shot",
       "upper body"
     ],
     "surface_hues": [
@@ -617,7 +627,6 @@
       "waterfall",
       "desert",
       "bar",
-      "pool",
       "pine tree",
       "window",
       "table",
@@ -873,6 +882,36 @@
       "futa_futa": 0.01,
       "gynomorph_futa": 0.01
     },
+    "duo_pride_prob": {
+      "male_male": 0.45,
+      "female_female": 0.55,
+      "male_female": 0.0,
+      "default": 0.15
+    },
+    "duo_pride_tags": {
+      "male_male": {
+        "lgbt_pride": 0.3,
+        "lgbt_pride_month": 0.12,
+        "super_gay": 0.26,
+        "pride_colors": 0.16,
+        "pride_color_flag": 0.16
+      },
+      "female_female": {
+        "lesbian_pride_colors": 0.3,
+        "sapphic_pride_colors": 0.2,
+        "lgbt_pride": 0.2,
+        "lgbt_pride_month": 0.1,
+        "pride_colors": 0.1,
+        "pride_color_flag": 0.1
+      },
+      "default": {
+        "lgbt_pride": 0.4,
+        "lgbt_pride_month": 0.15,
+        "pride_colors": 0.2,
+        "pride_color_flag": 0.15,
+        "rainbow_pride_colors": 0.1
+      }
+    },
     "duo_size_words": {
       "male": "male",
       "female": "female",
@@ -920,7 +959,7 @@
     "pov_camera": "first_person_view",
     "pov_prob": 0.15,
     "duo_interspecies_tag": "anthro on anthro",
-    "pov_interspecies_tag": "human on anthro",
+    "pov_interspecies_tag": "human_on_anthro",
     "species_bulk": {
       "熊科": 3,
       "马科": 3,
@@ -1011,33 +1050,41 @@
     ],
     "futa_requires_nsfw": true,
     "pov_requires_nsfw": true,
-    "pov_pair_default": "human on anthro",
-    "pov_pair_anthro": "anthro on anthro",
+    "pov_pair_default": "human_on_anthro",
+    "pov_pair_anthro": "anthro_on_anthro",
     "pov_pair_by_role": {
-      "receiving pov": "anthro_penetrating_human",
-      "penetrating pov": "human on anthro"
+      "receiving_pov": "anthro_penetrating_human",
+      "penetrating_pov": "human_on_anthro"
     },
+    "pov_pair_by_role_feral": {
+      "receiving_pov": "feral_penetrating_human",
+      "penetrating_pov": "human_on_feral"
+    },
+    "pov_vulva_genders": [
+      "female",
+      "futa"
+    ],
     "pov_body_anthro_prob": 0.15,
     "pov_role_by_gender": {
-      "female": "penetrating pov",
-      "gynomorph": "penetrating pov",
-      "futa": "penetrating pov",
-      "male": "receiving pov"
+      "female": "penetrating_pov",
+      "gynomorph": "penetrating_pov",
+      "futa": "penetrating_pov",
+      "male": "receiving_pov"
     },
     "pov_hands_prob": 0.35,
     "pov_dom_prob": 0.2,
     "pov_sub_prob": 0.2,
     "pov_views": [
-      "front view",
-      "side view",
-      "rear view"
+      "front_view",
+      "side_view",
+      "rear_view"
     ],
     "pov_viewer_gender": {
-      "male pov": 0.75,
-      "female pov": 0.25
+      "male_pov": 0.75,
+      "female_pov": 0.25
     },
     "pov_extra_acts": [
-      "penis worship"
+      "penis_worship"
     ],
     "pov_extra_act_prob": 0.3,
     "pov_age_weight": {
@@ -1045,6 +1092,52 @@
       "older_pov": 0.1,
       "": 0.2
     },
+    "pov_gate_subbranches": [
+      [
+        "角色",
+        [
+          "receiving_pov",
+          "penetrating_pov"
+        ]
+      ],
+      [
+        "观者性别",
+        [
+          "male_pov",
+          "female_pov"
+        ]
+      ],
+      [
+        "年龄",
+        [
+          "young_pov",
+          "older_pov"
+        ]
+      ],
+      [
+        "主从",
+        [
+          "dominant_pov",
+          "submissive_pov"
+        ]
+      ],
+      [
+        "配对",
+        [
+          "human_on_anthro",
+          "anthro_penetrating_human",
+          "human_on_feral",
+          "feral_penetrating_human"
+        ]
+      ],
+      [
+        "细节",
+        [
+          "first_person_view",
+          "pov_hands"
+        ]
+      ]
+    ],
     "mouth_variants": {
       "open": [
         "open mouth"
@@ -1093,11 +1186,12 @@
     },
     "nsfw_tenting_prob": 0.3,
     "solo_extra_weights": {
-      "": 0.5,
-      "tentacles": 0.25,
-      "vore": 0.12,
-      "bdsm": 0.08,
-      "incest": 0.05
+      "": 0.4,
+      "tentacles": 0.22,
+      "vore": 0.1,
+      "bdsm": 0.07,
+      "incest": 0.05,
+      "lgbt": 0.16
     },
     "solo_bdsm_tags": {
       "bdsm": 0.5,
@@ -1126,6 +1220,71 @@
       "soft_vore",
       "cock_vore"
     ],
+    "lgbt_solo_tags": {
+      "female": {
+        "lesbian": 0.4,
+        "sapphic": 0.25,
+        "yuri": 0.15,
+        "butch_lesbian": 0.1,
+        "bisexual": 0.1
+      },
+      "male": {
+        "gay": 0.38,
+        "bara": 0.24,
+        "yaoi": 0.14,
+        "femboy": 0.12,
+        "bisexual": 0.12
+      },
+      "gynomorph": {
+        "bisexual": 0.35,
+        "pansexual": 0.25,
+        "sapphic": 0.25,
+        "lgbt": 0.15
+      },
+      "futa": {
+        "bisexual": 0.35,
+        "pansexual": 0.25,
+        "sapphic": 0.25,
+        "lgbt": 0.15
+      },
+      "default": {
+        "lgbt": 0.5,
+        "bisexual": 0.3,
+        "pansexual": 0.2
+      }
+    },
+    "lgbt_pride_tags": {
+      "lgbt_pride": 0.35,
+      "lgbt_pride_month": 0.15,
+      "pride_colors": 0.2,
+      "pride_color_flag": 0.15,
+      "rainbow_pride_colors": 0.15
+    },
+    "solo_lgbt_pride_prob": 0.3,
+    "duo_lgbt_tags": {
+      "male_male": {
+        "gay": 0.32,
+        "bara": 0.22,
+        "yaoi": 0.14,
+        "lgbt": 0.12,
+        "femboy": 0.08,
+        "bisexual": 0.12
+      },
+      "female_female": {
+        "lesbian": 0.34,
+        "sapphic": 0.22,
+        "yuri": 0.14,
+        "butch_lesbian": 0.1,
+        "lesbian_couple": 0.08,
+        "lgbt": 0.12
+      },
+      "default": {
+        "bisexual": 0.32,
+        "pansexual": 0.22,
+        "lgbt": 0.26,
+        "sapphic": 0.2
+      }
+    },
     "duo_roles": {
       "larger_dom": {
         "tail": [
@@ -1397,6 +1556,91 @@
       "龙",
       "爬行/两栖"
     ],
+    "tail_action_families": [
+      "canid",
+      "felid",
+      "猫科",
+      "犬科",
+      "bovid",
+      "牛/鹿科",
+      "牛科",
+      "鹿科",
+      "equid",
+      "马科",
+      "鬣狗科",
+      "猪/河马",
+      "猪科",
+      "suid",
+      "犀科",
+      "giraffid",
+      "长颈鹿科",
+      "camelid",
+      "河狸科",
+      "procyonid",
+      "mephitid",
+      "eulipotyphlan",
+      "鼹鼠科",
+      "豚鼠科",
+      "caviid",
+      "sciurid",
+      "murid",
+      "啮齿/兔",
+      "leporid",
+      "负鼠科",
+      "袋鼠科",
+      "袋狸科",
+      "ailurid",
+      "熊科",
+      "mustelid",
+      "鼬科",
+      "海豹科",
+      "elephantid",
+      "蝙蝠科",
+      "灵长类",
+      "架空种族",
+      "龙/鳞龙",
+      "dragon",
+      "龙族",
+      "龙裔小妖",
+      "独角兽",
+      "半人半兽",
+      "鳞类",
+      "蜥蜴亚目",
+      "壁虎科",
+      "蛇亚目",
+      "眼镜蛇科",
+      "crocodilian",
+      "alligatorid",
+      "龟科",
+      "蝾螈科",
+      "角龙科",
+      "ceratopsid",
+      "剑龙科",
+      "tyrannosaurid",
+      "暴龙科",
+      "dromaeosaurid",
+      "鸟类",
+      "corvid",
+      "accipitrid",
+      "anatid",
+      "phasianid",
+      "鸥科",
+      "鸮科",
+      "鹦鹉科",
+      "神话禽兽",
+      "鲨总目",
+      "cetacean",
+      "鲶科",
+      "怪物猎人",
+      "地狱犬",
+      "狐妖",
+      "异形",
+      "辐射"
+    ],
+    "tail_action_banned_cams": [
+      "front_view",
+      "first_person_view"
+    ],
     "hybrid_penis_prob": 0.1,
     "penis_feats_humanoid": {
       "foreskin": 0.3,
@@ -1505,10 +1749,10 @@
         "bimbo"
       ],
       "daddy": [
-        "daddy"
+        "daddy_kink"
       ],
       "mommy": [
-        "mommy"
+        "mommy_kink"
       ]
     },
     "identity_gender": {
@@ -1564,6 +1808,16 @@
       "vulva": "vulva",
       "anus": "anus"
     },
+    "duo_strapon_tags": [
+      "strapon",
+      "strapon_harness"
+    ],
+    "duo_strapon_site_tags": {
+      "vaginal": "strapon_in_vagina",
+      "anal": "strapon_in_ass",
+      "cloaca": "strapon_in_cloaca"
+    },
+    "duo_strapon_act_tag": "strapon_sex",
     "duo_penis_size_by_diff": {
       "1": {
         "big_penis": 0.5,
@@ -1597,11 +1851,12 @@
     "duo_extra_size_butt_prob": 0.25,
     "duo_extra_size_balls_prob": 0.3,
     "duo_theme_weights": {
-      "": 0.48,
-      "tentacles": 0.24,
-      "vore": 0.1,
-      "incest": 0.13,
-      "feral": 0.05
+      "": 0.34,
+      "tentacles": 0.2,
+      "vore": 0.09,
+      "incest": 0.11,
+      "feral": 0.04,
+      "lgbt": 0.22
     },
     "duo_relation_anal_tag": "penis_in_ass",
     "duo_relation_vaginal_tag": "penis_in_vagina",
@@ -1698,20 +1953,19 @@
       "eye_roll": 0.05,
       "scowl": 0.04,
       "pouting": 0.04,
-      "smug": 0.03
+      "smug": 0.095
     },
     "expression_prob": 0.7,
-    "personality_tags": {
+    "action_trait_tags": {
       "submissive": 0.28,
       "dominant": 0.18,
       "seductive": 0.14,
-      "smug": 0.12,
       "shy": 0.08,
       "playful": 0.08,
       "serious": 0.06,
       "confident": 0.06
     },
-    "personality_prob": 0.35,
+    "action_trait_prob": 0.35,
     "tentacle_sfw_features": {
       "back_tentacles": 0.24,
       "tentacle_tail": 0.14,
@@ -1740,6 +1994,14 @@
       "tentaclejob": 0.12,
       "tentacle_fellatio": 0.08
     },
+    "tentacle_type_weights": {
+      "goo_tentacles": 0.34,
+      "penis_tentacles": 0.33,
+      "tentacle_ovipositor": 0.33
+    },
+    "tentacle_ovipositor_tags": [
+      "oviposition"
+    ],
     "tentacle_nsfw_wrap": {
       "tentacle_around_waist": 0.25,
       "tentacle_around_leg": 0.25,
@@ -1793,7 +2055,7 @@
       "moonlight": 8,
       "neon_lights": 6,
       "candle": 4,
-      "lantern": 3,
+      "lantern": 1,
       "street_lamp": 3,
       "firelight": 2,
       "sunrise": 7,
@@ -1897,9 +2159,8 @@
       "genital_fluids"
     ],
     "fluid_umbrella_prob": 0.18,
-    "holding_prob": 0.28,
+    "holding_prob": 0.05,
     "holding_sfw": [
-      "holding_object",
       "holding_weapon",
       "holding_phone",
       "holding_cup",
@@ -1938,7 +2199,6 @@
     "effect_verbs": {
       "holding": {
         "sfw": [
-          "holding_object",
           "holding_weapon",
           "holding_phone",
           "holding_cup",
@@ -1972,7 +2232,6 @@
       },
       "grabbing": {
         "sfw": [
-          "grabbing_object",
           "grabbing_head",
           "grabbing_hand",
           "hand_on_shoulder",
@@ -2007,7 +2266,7 @@
         ]
       }
     },
-    "effect_verb_prob": 0.32,
+    "effect_verb_prob": 0.05,
     "effect_verb_weights": {
       "holding": 0.45,
       "grabbing": 0.3,
@@ -2054,6 +2313,14 @@
       "prone_bone_position": 0.15,
       "spoon_position": 0.15,
       "arch_position": 0.1
+    },
+    "duo_positions_legless": {
+      "coiling": 1.0
+    },
+    "duo_positions_taur_feral": {
+      "mounting": 0.4,
+      "belly_riding": 0.3,
+      "doggystyle": 0.3
     },
     "wet_weather_tags": [
       "rain",
@@ -2379,10 +2646,16 @@
     "moon_prob": 0.35,
     "species_gender_hint_prob": 1.0,
     "form_weights": {
-      "anthro": 0.85,
+      "anthro": 0.8,
       "feral": 0.05,
-      "taur": 0.1
+      "taur": 0.1,
+      "serpentine": 0.05
     },
+    "serpentine_species": [
+      "snake",
+      "cobra",
+      "naga"
+    ],
     "penis_animal_by_group": {
       "浣熊科": "raccoon_penis",
       "犬科": "canine_penis",
@@ -2405,7 +2678,10 @@
       "slightly_chubby": "slightly_chubby_feral",
       "overweight": "overweight_feral",
       "obese": "obese_feral",
-      "skinny": "skinny_feral"
+      "skinny": "skinny_feral",
+      "morbidly_obese": "morbidly_obese_feral",
+      "musclegut": "muscular_feral",
+      "stocky": "slightly_chubby_feral"
     },
     "feral_forbid_body": [
       "wide_hips",
@@ -2423,7 +2699,93 @@
       "thick_thighs",
       "narrow_hips",
       "top_heavy",
-      "broad_shoulders"
+      "broad_shoulders",
+      "curvy_figure",
+      "voluptuous",
+      "venus_figure",
+      "bottom_heavy",
+      "gigantic_pecs",
+      "bimbo",
+      "himbo"
+    ],
+    "feral_forbid_actions": [
+      "holding_object",
+      "holding_weapon",
+      "holding_phone",
+      "holding_cup",
+      "holding_food",
+      "holding_container",
+      "holding_beverage",
+      "holding_book",
+      "holding_leash",
+      "holding_sword",
+      "holding_gun",
+      "holding_spear",
+      "holding_staff",
+      "holding_umbrella",
+      "holding_flower",
+      "holding_tool",
+      "holding_camera",
+      "holding_bag",
+      "holding_penis",
+      "holding_breast",
+      "holding_butt",
+      "holding_leg",
+      "holding_balls",
+      "holding_sex_toy",
+      "holding_own_penis",
+      "holding_belly",
+      "holding_tail",
+      "holding_thigh",
+      "grabbing_object",
+      "grabbing_head",
+      "grabbing_hand",
+      "hand_on_shoulder",
+      "hand_on_arm",
+      "hand_on_neck",
+      "hand_on_breast",
+      "hand_on_butt",
+      "hand_on_thigh",
+      "hand_on_penis",
+      "hand_on_crotch",
+      "hand_on_tail",
+      "hand_on_belly",
+      "touching_face",
+      "touching_hair",
+      "touching_neck",
+      "touching_leg",
+      "touching_tail",
+      "touching_penis",
+      "touching_breast",
+      "touching_butt",
+      "touching_pussy",
+      "touching_balls",
+      "touching_own_chest",
+      "reaching",
+      "shrugging",
+      "leaning",
+      "leaning on table",
+      "dancing",
+      "all_fours",
+      "hands_behind_back",
+      "arms_behind_back",
+      "arms_crossed",
+      "crossed_arms",
+      "hand_on_hip",
+      "hands_on_hips",
+      "hand_on_own_cheek",
+      "waving",
+      "pointing",
+      "holding",
+      "grabbing",
+      "touching",
+      "kneeling",
+      "squatting",
+      "kneeling on bed"
+    ],
+    "feral_ing_fallback_actions": [
+      "smiling",
+      "stretching"
     ],
     "taur_build_map": {
       "muscular": "muscular_taur",
@@ -2547,6 +2909,7 @@
     },
     "duo_cloacal_site_tag": "cloacal_penetration",
     "duo_relation_cloacal_tag": "penis_in_cloaca",
+    "duo_cloacalingus_tag": "cloacalingus",
     "duo_no_size_penis_kinds": [
       "cloaca",
       "hemipenes"
@@ -3159,8 +3522,8 @@
       "mouth_play": 0.08
     },
     "pov_receiving_viewer_weights": {
-      "female pov": 0.75,
-      "male pov": 0.25
+      "female_pov": 0.75,
+      "male_pov": 0.25
     },
     "taur_pov_back_views": [
       "rear_view",
@@ -3173,8 +3536,20 @@
       ],
       "feral": [
         "quadruped"
+      ],
+      "serpentine": [
+        "legless",
+        "naga"
       ]
     },
+    "feral_no_quadruped_groups": [
+      "海洋",
+      "鸟类",
+      "虫/蛛"
+    ],
+    "feral_bipedal_groups": [
+      "鸟类"
+    ],
     "mouth_sfw_extra_prob": 0.1,
     "mouth_sfw_extra_weights": {
       "biting_lip": 0.38,
@@ -3330,7 +3705,48 @@
       "ancestor_and_descendant": 0.05,
       "parent_and_child": 0.08,
       "sibling": 0.07
-    }
+    },
+    "feral_no_quadruped_families": [
+      "海洋",
+      "鲨总目",
+      "cetacean",
+      "海豹科",
+      "鲶科",
+      "海星纲",
+      "coleoid",
+      "软体动物",
+      "环节动物",
+      "鸟类",
+      "鹦鹉科",
+      "鸮科",
+      "phasianid",
+      "corvid",
+      "accipitrid",
+      "anatid",
+      "鸥科",
+      "虫/蛛",
+      "蝶类",
+      "elateroid",
+      "萤科",
+      "鞘翅目",
+      "螳螂目",
+      "scarabaeid",
+      "蛾类",
+      "昆虫纲",
+      "arachnid",
+      "蜜蜂科",
+      "节肢动物"
+    ],
+    "feral_bipedal_families": [
+      "鸟类",
+      "鹦鹉科",
+      "鸮科",
+      "phasianid",
+      "corvid",
+      "accipitrid",
+      "anatid",
+      "鸥科"
+    ]
   },
   "aliases": {
     "fat": "overweight",

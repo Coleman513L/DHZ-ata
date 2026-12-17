@@ -1,86 +1,97 @@
-# DHZ assembler
+# DHZ-ata · Depth Hazard Zone 自动标签组装器 / automatic tag assembler
 
-**ver 0.54** · Windows x64 · 离线提示词组装器 / offline prompt assembler
+**ver0.55** · 2026-12-18 · 发布档 / release build
 
-DHZ 组装器为兽人 / furry 角色画拼装随机或半受控的 SDXL 提示词。本地工具：不需要账号、不上传数据、不联网。
+离线运行的提示词组装器：本地把游戏式的门 / 标签抽签组装成 e621 风格的英文 prompt，不联网、不调用模型。选好左栏的类别树，点生成，复制即可拿去图像生成器使用。
 
-适配通用的 Illustrious 与 NoobAI 系底模。光线、机位、场景这些变量是受控的——换同一份提示词到不同底模，能相对清楚地看出各底模自己的优势区间。
+An offline prompt assembler: a local gate/tag lottery that builds e621-style English prompts — no network, no models. Pick states on the left tree, hit Generate, copy the result into your image generator.
 
-公开包不内置画师标签：画师门保留为空槽，需要时可在左侧树里自行添加。
+> 使用前请阅读 [NOTICE.md](NOTICE.md) 的内容边界与免责声明；安装、移动、默认值见 [USAGE.md](USAGE.md)；详细修复见 [修复日志_CHANGELOG_ver0.55.md](修复日志_CHANGELOG_ver0.55.md)。
+> Read [NOTICE.md](NOTICE.md) for boundaries and disclaimer before use; see [USAGE.md](USAGE.md) for setup and defaults; full fix details are in [修复日志_CHANGELOG_ver0.55.md](修复日志_CHANGELOG_ver0.55.md).
 
-DHZ assembler builds random or semi-controlled SDXL prompts for furry / anthro character art. Local tool: no account, no telemetry, no network service.
-
-Works with general Illustrious and NoobAI checkpoints. Light, camera and scene variables are controlled, so the same prompt across different base models shows fairly clearly where each model is strong.
-
-The public package ships with **no built-in artist tags**. The artist gate exists as an empty slot; add your own tags through the GUI tree if you want.
-
-## 0.54
+## ver0.55 更新摘要 / Highlights
 
 **中文**
-- 性别门：禁 `female`/`gynomorph`/`futa` 时性别在抽签前就过滤（单人性别权重、物种性别提示、双人关系池三处）；`forbid futa` 连带 `herm`/`futanari`/`dickgirl`，`forbid gynomorph` 连带 `gynomorph`；剩余性别全为 female 系时 breast 族与 pussy/vulva/vagina 族一并进禁区。
-- 男男场景：male receiving POV 固定 `anal_penetration`，观者固定 `male pov`，新增配对矩阵同时写 `male_penetrating_male` 等配对标签；POV 配对方向按角色取（receiving = `anthro_penetrating_human`）。
-- 动作词、触手缠绕、液体词都按「场上有没有胸/外阴」过滤；cloaca 物种的男性改 `humanoid_penis`。
-- 画师门：tree 里禁止的画师在 2D / 厚涂下不再漏出（画师锚 `by <name>` 不再绕过 forbid；画师门列出全部画师）。
-- 画风门：tree 里画风（2D 动画 / 厚涂 / 3D / 写实）的「必须 / 禁止」现在生效——选档只在允许池里抽，必须画风优先；四档全禁时省略画风段。
-- 文档：修正 `NOTICE.md` 内容边界表述——含 `blood_from_mouth`、`bleeding` 等血液词（来自液体槽），不含明确的 `gore`、`cooking with furs`、`cooking with humanoids` 等。
-- 补充：女体型门补 `top_heavy`；媒介门去掉重复的 rain/snow/fog 叶子；英文界面补齐 6 个场景分支与 3 个画质叶子的英文；作者配置改为只禁用 97 个物种。
-- 新增规则键 `pov_pair_by_role`。公开版默认：界面语言英文、默认字号 10。回归：ver0.51 探针 PASS，门禁 300 seed 违禁词 0。
+- 界面：22 门，新增「辅助视角」门（9 个角度词从机位移出）；机位只保留 `front_view` / `from_side` / `rear_view`；景别加 `wide shot`；中文界面覆盖 22 门、分支、1195 个深层叶子与参数（只改显示，prompt 仍英文原 tag）；主题叶 `serpentine` 显示名改为 `Draconcopode`。
+- 主题与规则：新增 `lgbt` 主题（默认开：单人 16% / 双人 22%）；`seductive` / `playful` / `shy` / `serious` / `confident` / `submissive` / `dominant` 7 个词只归动作槽，删除「性格」槽；全局槽序固定为 数量 → 物种 → 特征 → 发/眼 → 性别 → 年龄 → 体型 → 服装 → 器官 → POV → 动作 → 表情 → 视线 → 机位 → 景别 → 辅助视角 → 状态 → 气液。
+- POV：POV 门并入主题门；POV 视线只留 `looking at viewer` / `looking_aside` / `eye_contact`，solo 禁 `looking_at_another`；`first_person_view` 移入 POV 开头；legless POV 不输出配对词，禁 `coiling` 与触手缠绕类。
+- 形态与物种：serpentine 只允许 `snake` / `cobra` / `naga`（带 `draconcopode` 锚与 naga 的 `snake` 基础种）；写实画风禁用 legless；legless 禁全部 butt 相关、保留 hips；cloaca 角色全程禁 anus/anal 词并改用 cloaca 词；非人形态体型词去性别后缀。
+- 物种数据：自动随机物种池只纳入 posts ≥ 500 的可用物种（`auto_species_min_posts: 500`，`extra_species` 豁免）并修复新类群分组（池 404 条）；物种叶「必须 / 禁止」真正接入抽取（solo/duo）；移除 13 个 IP 种族，`deathclaw` 归鳞类；猪/昆虫/节肢/软体只留 17 个分支槽位骨架；写入 `common_hippopotamus`；现 131 = 653 行、184 = 654 行。
+- 效果词：手部物品动作压到约 5%（`effect_verb_prob` 0.32 → 0.05，覆盖 holding / grabbing / touching 等）；BDSM 禁止时服装配饰池排除 harness 类。
 
-**English** — Gender gate now filters before sampling (solo gender weights, species gender hints, duo relation pool); forbidding futa also blocks herm/futanari/dickgirl, forbidding gynomorph also blocks gynomorph, and when only female-class genders remain, breast and pussy/vulva/vagina words are gated too. Male receiving POV now always writes `anal_penetration` + `male_penetrating_male` with `male pov`; POV pair tags follow the role (`pov_pair_by_role`). Action, tentacle-wrap and fluid pools are filtered by anatomy; cloaca-species males use `humanoid_penis`. Artist gate: forbidden artists no longer leak under 2D / 厚涂 (the `by <name>` anchor no longer bypasses forbid; the artist gate lists all artists). Style gate: must / forbid on styles (2D 动画 / 厚涂 / 3D / 写实) in the tree now work — style is drawn from the allowed pool, must styles take priority, and with all four forbidden the style section is omitted. Docs: corrected the content-boundary wording in NOTICE.md (blood tags are included via the liquid slot; explicit gore / cooking with furs / cooking with humanoids etc. are not). Also: female-body gate includes `top_heavy`, duplicate media leaves removed, English labels completed for 6 scene branches and 3 quality leaves, author preset now only bans 97 species. Public build defaults: English UI, default font size 10. Full notes: `CHANGELOG_ver0.54.md`.
+**English**
+- UI: 22 gates; new auxiliary-view gate (9 angle tags moved out of camera); camera keeps only `front_view` / `from_side` / `rear_view`; `wide shot` added to shot size; Chinese UI covers all 22 gates, branches, 1,195 leaves and parameter labels (display only; prompts stay English tags); theme leaf `serpentine` displays as `Draconcopode`.
+- Themes & rules: new `lgbt` theme (on by default: 16% solo / 22% duo); the seven words `seductive` / `playful` / `shy` / `serious` / `confident` / `submissive` / `dominant` appear only in the action slot and the personality slot is removed; fixed global slot order: count → species → features → hair/eyes → gender → age → build → clothing → organs → POV → actions → expression → gaze → camera → shot → auxiliary view → state → fluids/gas.
+- POV: POV gate merged into the theme gate; POV gaze only `looking at viewer` / `looking_aside` / `eye_contact`, solo forbids `looking_at_another`; `first_person_view` leads POV; legless POV omits pair tags and forbids `coiling` and tentacle-wrap tags.
+- Forms & species: serpentine allows only `snake` / `cobra` / `naga` (with `draconcopode` anchor and `snake` base for naga); realistic style disables legless; legless forbids every butt-related tag but keeps hips; cloaca characters forbid all anus/anal tags and use cloaca tags; non-human build tags lose gender suffixes.
+- Species data: auto species pool only includes usable rows with posts ≥ 500 (`auto_species_min_posts: 500`, `extra_species` exempt) with fixed group mapping (pool = 404); species-leaf must/forbid now constrains generation (solo/duo); 13 IP species removed, `deathclaw` moved to scalie; pig/insect/arthropod/mollusk keep 17 blank branch skeletons; `common_hippopotamus` added; 131 = 653 rows, 184 = 654 rows.
+- Effect verbs: hand-held item actions cut to about 5% (`effect_verb_prob` 0.32 → 0.05, covering holding / grabbing / touching etc.); clothing accessory pool excludes harness when BDSM is forbidden.
 
-## 下载 / Download
+## 下载 / Downloads
 
-- `DHZ-ata-v0.54-win64.zip` · `18,587,435` B · SHA-256 `1D54EEFF5AF9AE61A64F315D9A5B017F686E8107FE7D35A8B50DBEA3BDA50793`
-- Executable: `DHZ-ata-v0.54.exe` (1,413,887 B) · SHA-256 `A4E25150216EC5AB3AF54B87A944C6EF4D6A204EB304FCB765C3E3CA8E85BBF7`
+| 文件 / File | SHA-256 | 大小 / Size |
+|---|---|---:|
+| `DHZ-ata-v0.55-win64.zip` | `EA10E2C9FF3F554982B5A1F156B099E3DD83A9264C0F6A94B64898BBF010EE70` | 18,257,374 B |
+| `DHZ-ata-v0.55.exe`（包内 / inside zip） | `5108B90965D968BB280FDD1923D00211014EBF1A1CBF6682880646C65872AD70` | 1,466,789 B |
+| `DHZ-ata-v0.55-source.zip` | `3A2C2AC83CA22DBAC67E4928B1D8CDE1E938D13820D768C7AB1A2E0C14C55B9A` | 7,922,973 B |
 
-Unzip and run `DHZ-ata-v0.54.exe`. No Python installation required.
+解压 `DHZ-ata-v0.55-win64.zip` 后双击 `DHZ-ata-v0.55.exe`；整个文件夹一起移动，不要只搬 exe。
+
+Unzip `DHZ-ata-v0.55-win64.zip` and run `DHZ-ata-v0.55.exe`; move the whole folder, never the exe alone.
 
 ## 源码 / Source
 
-- `DHZ-ata-v0.54-source.zip` · `7,821,908` B · SHA-256 `0580B8A540C8C0AAE1C51EBA4E2898A58EF9D5FD53EB459BCDC61840CF401573`
-- Contains `src/`, `data/`, `corpus/`, `DHZ-v054.spec`, `requirements.txt`, `dhz.ico`, `LICENSE`, `NOTICE.md`, `USAGE.md`, `PACKAGE_INFO.txt`, `CHANGELOG_ver0.54.md`, `修复日志_CHANGELOG_ver0.54.md`, `测试说明_TESTING_ver0.54.txt`.
+`DHZ-ata-v0.55-source.zip` 内含（41 files）：
+
+- `src/`：`assemble_random.py`、`assemble.py`、`check_prompt.py`、`dhz_cli.py`、`dhz_gui2.py`、`dhz_i18n.py`、`dhz_leaf_zh.py`、`dhz_paths.py`、`rules_loader.py`、`tag_sources.py`
+- `data/`：131 / 139 / 150 / 168 / 169 / 184 / 185、`gui_params.json`、`presets/preset_author.json`、`61_artist_index.csv`、`171_artist_gender_pool_20261212.csv`
+- `corpus/lexicon/lexicon_states.txt`
+- 文档：`USAGE.md`、`NOTICE.md`、`PACKAGE_INFO.txt`、`测试说明_TESTING_ver0.55.txt`、`CHANGELOG_ver0.55.md`、`修复日志_CHANGELOG_ver0.55.md`、`LICENSE`
+- 构建：`DHZ-v055.spec`、`dhz.ico`、`requirements.txt`
 
 ## 包结构 / Package layout
 
-```text
-DHZ-ata-ver0.54/
-  DHZ-ata-v0.54.exe
-  _internal/
-  data/
+```
+DHZ-ata-ver0.55/
+  DHZ-ata-v0.55.exe      启动器 / launcher
+  _internal/             运行时与打包代码（不要删、不要单独搬走）/ runtime, keep together
+  data/                  规则与词库 / rules & vocab data
   corpus/lexicon/lexicon_states.txt
-  USAGE.md
-  NOTICE.md
-  PACKAGE_INFO.txt
-  LICENSE
-  测试说明_TESTING_ver0.54.txt
-  修复日志_CHANGELOG_ver0.54.md
+  USAGE.md · NOTICE.md · PACKAGE_INFO.txt · LICENSE
+  测试说明_TESTING_ver0.55.txt · CHANGELOG_ver0.55.md · 修复日志_CHANGELOG_ver0.55.md
 ```
 
-Verified data files:
+## Verified data files
 
-- `data/150_rules.json` — 80,582 B · SHA-256 `7018248FE74A53D9B99C819014F6095A38AB4441FD7AD8198CE8E32304EE2E48`
-- `data/168_scene_dlc.json` — 11,606 B · SHA-256 `0A892D407629156F5C9E486F75C5BDB1B718D10F9CC4277A4C6E9F98382CFB6C`
+| 文件 / File | SHA-256 | 大小 / Size |
+|---|---|---:|
+| `data/131_species_pool_v2.csv` | `840115059F90A456526BA626579A47B6AB8B1738E9BEA9B7DB84F0156440027D` | 40,975 B |
+| `data/150_rules.json` | `B645402672A6E129FAE7F0F931291CFEC8A600719359049510FFE199FDDFFC45` | 93,309 B |
+| `data/168_scene_dlc.json` | `BB784B4F7923889E42C333716FBBFD51E65336508E299B9F8F42D187F1E2565D` | 11,583 B |
+| `data/169_background_classes.json` | `67D410FA1113310130BD5DBC70B85ABC8FE6825789E7497098026B8E3747C1E5` | 10,989 B |
+| `data/184_species_taxonomy.csv` | `CDC3DDF9B3AFB5D53A8BBD93821B80147D5E5003B27CAA51775639D9D45E950B` | 45,830 B |
+| `data/185_species_blank_branches.json` | `5DDCA86358309D7DE3536828FA5F5CF33C848307132D736C49073CE26BF904FA` | 1,788 B |
+| `data/presets/preset_author.json` | `194399631DD7BEF60E2F95A47743CD0F254A2980F3E4EB04B49319ED71049802` | 6,945 B |
+| `data/61_artist_index.csv`（仅表头 / header only） | `1677713AE54D0EF38DEA2D1C32F1AFC439664BA435343E136EBBE2F5C311770A` | 57 B |
+| `data/171_artist_gender_pool_20261212.csv`（仅表头 / header only） | `B40FCA4882E1C9A95B3B2EEA073E64F99B94F81B76D21C98CBD2BAB8B7C6A891` | 27 B |
+| `corpus/lexicon/lexicon_states.txt` | `C800CE5A1E907CECE377592A73463D736811E6B641EA5906A24B51CDAB82B38A` | 17,410,584 B |
 
-Package total: `996` files · `41,640,425` B.
+**Package total**：package = 999 files / 41,783,901 B（压缩包 18,257,374 B）；source = 41 files / 18,644,963 B（压缩包 7,922,973 B）。
 
 ## 构建 / Build
 
-```text
-python -m PyInstaller --noconfirm --clean DHZ-v054.spec
-```
+- Python 3.10+；依赖见 `requirements.txt`（仅 PyInstaller 打包所需，运行不需要 Python）。
+- 从 source 根目录运行 `pyinstaller --noconfirm --clean DHZ-v055.spec`，产物在 `dist/DHZ-ata-v0.55/`。
 
-Python 3.10 + PyInstaller 6.22.3. PyInstaller on Python 3.14 does not ship tcl/Tk data and the frozen GUI fails to start — use 3.10.
+## 测试 / Tests
 
-## 测试 / Test
+- `DHZ-ata-v0.55.exe --selftest` 退出码 0；GUI 启动冒烟正常，标题 `DHZ Assembler · ver0.55`。
+- 源码默认自测：PASS 86 / FAIL 0 / WARN 0 / SKIP 0；扩展 `--full`（隔离本机画师 overlay）：PASS 87 / FAIL 0 / WARN 0 / SKIP 0；门套件：PASS 27 / FAIL 0。
+- 回归：SFW 1200 + NSFW 1200（0 ERROR / 1 WARN）、双人 SFW+NSFW 各 400。
+- 详见 `测试说明_TESTING_ver0.55.txt`。
 
-```text
-DHZ-ata-v0.54.exe --selftest
-```
+## 许可 / License
 
-Exit code `0`. Source tree is also covered by 200–3000 seed probes for layout, theme and scene distributions.
+MIT。见 [LICENSE](LICENSE)。公开版不含任何模型、图片或画师标签；用户自行添加的标签由用户负责。详见 [NOTICE.md](NOTICE.md)。
 
-## 许可与免责 / License and disclaimer
-
-MIT. 本工具按「现状」提供，不附带任何明示或默示担保；不承诺技术支持或维护。生成结果、以及使用结果是否符合你所在地区与平台的内容政策，由使用者自行检查、自行负责。
-
-MIT. Provided **AS IS**, without warranty of any kind, express or implied. No support or maintenance is promised. Users are responsible for checking generated output and for whether it complies with local laws and content policies.
+MIT. See [LICENSE](LICENSE). The public release bundles no models, images or artist tags; user-added tags are the user's responsibility. See [NOTICE.md](NOTICE.md).

@@ -14,7 +14,8 @@
         "master bedroom",
         "guest room",
         "attic bedroom",
-        "hotel room"
+        "hotel room",
+        "tent interior"
       ],
       "grounds": [
         "wood floor",
@@ -110,7 +111,6 @@
         "garden",
         "courtyard",
         "backyard",
-        "greenhouse",
         "pavilion"
       ],
       "grounds": [
@@ -187,7 +187,6 @@
       "spaces": [
         "hot spring",
         "onsen",
-        "bathhouse",
         "spa pool"
       ],
       "grounds": [
@@ -237,7 +236,10 @@
         "alley",
         "plaza",
         "rooftop",
-        "bridge"
+        "bridge",
+        "market stall",
+        "fish market",
+        "train station"
       ],
       "grounds": [
         "asphalt",
@@ -261,9 +263,7 @@
         "cafe",
         "bar",
         "restaurant",
-        "bookshop",
-        "market stall",
-        "fish market"
+        "bookshop"
       ],
       "grounds": [
         "tile floor",
@@ -288,7 +288,7 @@
         "museum",
         "gallery",
         "theatre",
-        "train station"
+        "greenhouse"
       ],
       "grounds": [
         "marble floor",
@@ -382,7 +382,6 @@
       "spaces": [
         "campsite",
         "log cabin",
-        "tent interior",
         "ranger hut"
       ],
       "grounds": [
@@ -430,8 +429,7 @@
         "castle hall",
         "throne room",
         "ritual chamber",
-        "crystal cavern",
-        "floating island"
+        "crystal cavern"
       ],
       "grounds": [
         "marble floor",
@@ -464,7 +462,8 @@
       "anchors": [
         "gateway",
         "floating pillars",
-        "constellation"
+        "constellation",
+        "floating island"
       ],
       "fg": [
         "light spots"
@@ -567,8 +566,8 @@
       "spaces": [
         "sauna",
         "steam room",
-        "onsen bath",
-        "bathhouse interior"
+        "bathhouse interior",
+        "bathhouse"
       ],
       "grounds": [
         "tile floor",

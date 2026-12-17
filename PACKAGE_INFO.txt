@@ -1,6 +1,6 @@
 DHZ-ata · Depth Hazard Zone automatic tag assembler
 =====================================================
-版本 ver0.54（发布档，2026-12-14，2026-12-15 修复更新） / Version ver0.54 (release build, 2026-12-14, fix update 2026-12-15)
+版本 ver0.55（发布档，2026-12-18） / Version ver0.55 (release build, 2026-12-18)
 离线提示词组装器：本地生成 e621 风格标签 prompt，不联网、不接 WebUI、不调用任何在线模型。
 Offline prompt assembler: builds e621-style tag prompts locally. No network, no WebUI, no online models.
 完整使用说明见 USAGE.md，边界与免责见 NOTICE.md（均为中英对照）。
@@ -8,50 +8,40 @@ Full guide in USAGE.md; boundaries and disclaimer in NOTICE.md (both Chinese + E
 
 启动 / Launch
 -------------
-中文：双击 DHZ-ata-v0.54.exe 打开图形界面。命令行（不弹窗）：
-English: Double-click DHZ-ata-v0.54.exe for the GUI. Command line (no window):
+中文：双击 DHZ-ata-v0.55.exe 打开图形界面。命令行（不弹窗）：
+English: Double-click DHZ-ata-v0.55.exe for the GUI. Command line (no window):
 
-  DHZ-ata-v0.54.exe --count 20 --seed 1
-  DHZ-ata-v0.54.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-  DHZ-ata-v0.54.exe --count 10 --mode duo --nsfw
-  DHZ-ata-v0.54.exe --selftest
+  DHZ-ata-v0.55.exe --count 20 --seed 1
+  DHZ-ata-v0.55.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+  DHZ-ata-v0.55.exe --count 10 --mode duo --nsfw
+  DHZ-ata-v0.55.exe --selftest
 
-ver0.54 修复 / Fixes in ver0.54
+ver0.55 更新摘要 / Highlights in ver0.55
+----------------------------------------
+- 界面与交互（22 门）：新增「辅助视角」门（9 个角度词从机位移出）；机位只剩 front_view / from_side / rear_view；景别新增 `wide shot`；中文界面覆盖 22 门、分支、1195 个深层叶子与参数分组（只改显示，prompt 仍英文原 tag）；主题门 `serpentine` 显示名改为 `Draconcopode`。
+  UI (22 gates): new auxiliary-view gate (9 angle tags moved out of camera); camera keeps only front_view / from_side / rear_view; `wide shot` joins shot size; Chinese UI covers all gates/leaves/params (display only; prompts stay English tags); theme leaf `serpentine` displays as `Draconcopode`.
+- 主题与内容规则：新增 `lgbt` 主题（默认开启：单人 16% / 双人 22%）；7 个动作/状态词（`seductive` / `playful` / `shy` / `serious` / `confident` / `submissive` / `dominant`）统一归动作槽，移除「性格」槽；槽序为 数量→物种→特征→发/眼→性别→年龄→体型→服装→器官→POV→动作→表情→视线→机位→景别→辅助视角→状态→气液；`submissive` / `dominant` 等不再出现在体型前。
+  Themes & content rules: new `lgbt` theme (on by default: 16% solo / 22% duo); the seven action/state words (`seductive` / `playful` / `shy` / `serious` / `confident` / `submissive` / `dominant`) live only in the action slot and the personality slot is removed; slot order: count → species → features → hair/eyes → gender → age → build → clothing → organs → POV → actions → expression → gaze → camera → shot → auxiliary view → state → fluids/gas.
+- POV：POV 门并入主题门（总开关 + 角色/观者性别/年龄/主从细支）；视线只留 `looking at viewer` / `looking_aside` / `eye_contact`，solo 禁 `looking_at_another`；`first_person_view` 移入 POV 槽首位；POV 前后顺序与动作槽尾固定；legless 不输出配对词、禁 `coiling` / 触手缠绕类。
+  POV: POV gate merged into the theme gate (master switch + role/viewer-gender/age/dominance branches); POV gaze limited to `looking at viewer` / `looking_aside` / `eye_contact`; solo forbids `looking_at_another`; `first_person_view` leads the POV slot; fixed head/tail order; legless POV omits pair tags and forbids `coiling` / tentacle-wrap tags.
+- 形态规则：serpentine 只允许 `snake` / `cobra` / `naga`（并补 `draconcopode` 锚与 naga 的 `snake` 基础种）；写实画风禁用 legless；legless 禁全部 butt 相关（器官/动作/道具）但保留 hips；cloaca 角色全程禁 `anus` / `anal` 词并改用 cloaca 词；非人形态的体型词去性别后缀（`muscular_female` → `muscular` 等）。
+  Form rules: serpentine allows only `snake` / `cobra` / `naga` (with `draconcopode` anchor and `snake` base for naga); realistic style disables legless; legless forbids every butt-related tag but keeps hips; cloaca characters forbid all anus/anal tags and use cloaca tags; non-human build tags lose gender suffixes (`muscular_female` → `muscular` etc.).
+- 物种与数据：自动随机物种池仅纳入 `131_species_pool_v2.csv` 中 posts ≥ 500 的可用物种（`auto_species_min_posts: 500`，`extra_species` 豁免）+ 新类群分组修复（自动池 404 条）；物种叶「必须 / 禁止」真正接入抽取（solo/duo）；移除 13 个 IP 种族，`deathclaw` 归鳞类；猪/昆虫/节肢/软体仅保留分支槽位（`185_species_blank_branches.json`，17 个空分支）；补 `common_hippopotamus`（131=653 行 / 184=654 行）；现 131 = 653 行、184 = 654 行。
+  Species & data: the auto species pool only includes usable `131_species_pool_v2.csv` rows with posts ≥ 500 (`auto_species_min_posts: 500`, `extra_species` exempt) plus fixed groups (auto pool 404); species-leaf must/forbid now constrains generation; 13 IP species removed, `deathclaw` moved to scalie; pig/insect/arthropod/mollusk keep structure-only branches (`185_species_blank_branches.json`, 17 blank branches); added `common_hippopotamus` (131 = 653 rows / 184 = 654 rows).
+- 效果词：手部物品动作统一压到约 5%（`effect_verb_prob` 0.32 → 0.05，覆盖 holding / grabbing / touching 等全部效果动词族）；BDSM 禁止时配饰池排除 harness 子类。
+  Effect verbs: hand-held item actions cut to about 5% overall (`effect_verb_prob` 0.32 → 0.05, covering holding / grabbing / touching families); harness accessories excluded when BDSM is forbidden.
+- 详情 / Details: CHANGELOG_ver0.55.md、修复日志_CHANGELOG_ver0.55.md。
+
+沿革（摘要） / History summary
 -------------------------------
-- 性别门（P0-A）：禁 female/gynomorph/futa 后不再出 female——抽性别前先按禁项过滤
-  （单人性别权重、物种性别提示、双人关系池三处）；forbid futa 连带 herm/futanari/dickgirl，
-  forbid gynomorph 连带 gynomorph；剩余性别全是 female 系时，breast 族与 pussy/vulva/vagina 族
-  一并进禁区。
-- 男男场景泄漏（P0-B）：male receiving POV 固定 anal_penetration，观者固定 male pov，
-  新增配对矩阵同时写 male_penetrating_male 等配对标签；动作词/触手缠绕/液体词按
-  「场上有没有胸/外阴」过滤；cloaca 物种的男性改 humanoid_penis。
-- 新规则键 pov_pair_by_role；不改词库结构。
-- Gender gate (P0-A): forbidding female/gynomorph/futa now really removes them — gender
-  pools are filtered before drawing (solo gender weights, species gender hint, duo relation
-  pool). `forbid futa` also bans herm/futanari/dickgirl; with only female-type genders left,
-  breast-family and pussy/vulva/vagina-family tags also become forbidden.
-- Male/male leak (P0-B): male receiving POV always uses anal_penetration and `male pov`;
-  a pair-tag matrix writes `male_penetrating_male` etc.; action/tentacle/fluid words check
-  whether breasts or vulva are present; male cloaca species use `humanoid_penis`.
-- New rule key `pov_pair_by_role`; vocabulary structure unchanged.
-- 画风门（2026-12-15）：树里画风（2D 动画 / 厚涂 / 3D / 写实）的必须 / 禁止现在生效——选档只在允许池里抽，必须画风优先；四档全禁时省略画风段。
-- Style gate (2026-12-15): must / forbid on styles (2D 动画 / 厚涂 / 3D / 写实) in the tree now work — style is drawn from the allowed pool, must styles take priority, and with all four forbidden the style section is omitted.
-- 文档（2026-12-15）：NOTICE.md 内容边界表述修正——含血液词（来自液体槽；vore 阶段词本身不带血液），不含明确的 gore / cooking with furs / cooking with humanoids 等。
-- Docs (2026-12-15): corrected the content-boundary wording in NOTICE.md — blood tags are included via the liquid slot (vore stage tags themselves add no blood); explicit gore / cooking with furs / cooking with humanoids etc. are not.
-- 详情 / Details: 修复日志_CHANGELOG_ver0.54.md
-
-ver0.53 / ver0.52 / ver0.5 / ver0.4 沿革（摘要）
-----------------------------------------------
-- ver0.53：场景 DLC 改室内/室外 50/50 分组；theme_weights 按室内外各半重排。
-- ver0.52：场景 DLC 19→25 类、scene_dlc_prob 0.65；C站 1237 条 prompt 补光线/机位/粒子池。
+- ver0.54（2026-12-14/15）：性别门与男男场景泄漏两个 P0；画风门 must/forbid 生效；pov_pair_by_role；NOTICE 边界表述修正。
+- ver0.53：场景 DLC 室内/室外 50/50 分组；theme_weights 重排。
+- ver0.52：场景 DLC 19→25 类；C站 1237 条 prompt 补光线/机位/粒子池。
 - ver0.5：发布档画师标签清空（61 与 171 两表只留表头），左栏「画师」门为空槽位。
-- ver0.4：BREAK 分段开关、左栏标签编辑/增删改（叠加层存 %APPDATA%\DHZ\tag_tree.json）、
-  物种最小表单、免责声明按钮、启用状态单槽存档、furry/人类开关、液体/气体槽拆分等。
-- History summary (EN): v0.53 split scene DLC into indoor/outdoor 50/50 and rebalanced
-  theme weights; v0.52 expanded DLC to 25 classes (prob 0.65) and refreshed light/camera/
-  particle pools; v0.5 release cleared artist tags (empty artist gate); v0.4 added BREAK
-  toggle, left-panel tag editing (local overlay), species mini-form, save/load enable
-  state, furry/human toggles, fluid/gas split, etc.
+- ver0.54: gender gate & male/male leak P0 fixes; style gate must/forbid; new `pov_pair_by_role`; NOTICE boundary wording fix.
+- ver0.53: scene DLC split indoor/outdoor 50/50; theme weights rebalanced.
+- ver0.52: scene DLC 19→25 classes; refreshed light/camera/particle pools.
+- ver0.5: release build cleared artist tags (header-only CSV); empty artist gate.
 
 画幅建议 / Canvas suggestion
 ---------------------------
@@ -69,13 +59,10 @@ ver0.53 / ver0.52 / ver0.5 / ver0.4 沿革（摘要）
 
 界面 / Interface
 ----------------
-- 顶栏：单人/双人、种子（随机勾选）、条数、NSFW 分支、BREAK 分段、生成、复制全部、
-  保存、语言（中/EN）、字号 A-/A+。
-  Top bar: solo/duo, seed (random checkbox), count, NSFW branch, BREAK toggle,
-  Generate, Copy all, Save, language (ZH/EN), font A-/A+.
-- 左栏：类别树（主题/物种/性别/体型/器官/服装/动作/机位/视角/景别/眼神/眼部/嘴部/表情/
-  气体/液体/场景/光/媒介/画质/画师），点词设 自动/必须/禁止。
-  Left: category tree; click a tag to set Auto/Must/Forbid.
+- 顶栏：单人/双人、种子（随机勾选）、条数、NSFW 分支、BREAK 分段、生成、复制全部、保存、语言（中/EN）、字号 A-/A+。
+  Top bar: solo/duo, seed (random checkbox), count, NSFW branch, BREAK toggle, Generate, Copy all, Save, language (ZH/EN), font A-/A+.
+- 左栏：22 门类别树（主题 / 物种 / 人类 / 性别 / 体型 / 器官 / 服装 / 动作 / 机位 / 视角 / 辅助视角 / 景别 / 眼神 / 眼部 / 嘴部 / 表情 / 气体 / 液体 / 场景 / 光 / 媒介 / 画质 / 画师），点词设 自动/必须/禁止。
+  Left: 22-gate category tree; click a tag to set Auto/Must/Forbid.
 - 中栏：结果卡片列表（第 N 条 · seed，检查/复制本条）。
   Middle: result cards (seed, inspect, copy).
 - 右栏：结构检查 / 参数（Probability 项可调，只作用于下次生成）。
@@ -94,14 +81,16 @@ ver0.53 / ver0.52 / ver0.5 / ver0.4 沿革（摘要）
 
 目录说明 / Files
 ----------------
-  DHZ-ata-v0.54.exe   启动器 / launcher
+  DHZ-ata-v0.55.exe   启动器 / launcher
   _internal\          运行时与打包代码（不要删、不要单独搬走） / runtime, keep together
   data\               规则与词库数据，可直接编辑（改完不用重打） / editable data:
                         150_rules.json               主规则表 / main rules
                         131_species_pool_v2.csv      物种、类群、体表、体色 / species pool
                         139_base_tags.csv            按槽位的词池与强弱 / base tag pools
                         168_scene_dlc.json           场景 DLC 分类库 / scene DLC
+                        169_background_classes.json  背景物件室内/室外分类 / background classes
                         184_species_taxonomy.csv     物种分类 / taxonomy
+                        185_species_blank_branches.json  空分支骨架 / blank branch skeletons
                         61_artist_index.csv          画师索引 / artist index (header only)
                         171_artist_gender_pool_20261212.csv  画师按性别分池 / artist pool (header only)
   corpus\lexicon\lexicon_states.txt  词库状态 / lexicon state
@@ -119,13 +108,9 @@ Move the whole folder; any path (spaces/CJK ok). Do not move the exe alone.
 
 版本 / Version
 --------------
-2026-12-14 · ver0.54（修复，发布 / fix, release；2026-12-15 画风门修复更新 / style gate fix update）
-  性别门与男男场景泄漏两个 P0；新规则键 pov_pair_by_role；画风门 must/forbid 生效。见 修复日志_CHANGELOG_ver0.54.md。
-2026-12-13 · ver0.53（发布 / release）
-  DLC 室内外 50/50 分组；theme_weights 重排。
-2026-12-13 · ver0.52（发布 / release）
-  DLC 19→25 类；C站 1237 条 prompt 补光线/机位/粒子池。
-2026-12-13 · ver0.5（发布 / release）
-  画师标签清空，保留空槽位；附使用说明/注意事项。
-2026-12-13 · ver0.4（个人测试版 / personal test build）
-  标签编辑器与 BREAK 开关；保留 30 个画师标签。
+2026-12-18 · ver0.55（发布档 / release）
+  自 ver0.54 起的累计更新 1–38 条；详见 修复日志_CHANGELOG_ver0.55.md / CHANGELOG_ver0.55.md。
+2026-12-14/15 · ver0.54（发布 / release）
+  性别门与男男场景泄漏修复；画风门 must/forbid 生效；pov_pair_by_role。
+2026-12-13 · ver0.53 / ver0.52 / ver0.5（发布 / release）
+  DLC 室内外分组；25 类场景 DLC；画师标签清空。

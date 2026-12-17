@@ -1,4 +1,4 @@
-# DHZ 组装器 ver0.54 使用说明（发布档）
+# DHZ 组装器 ver0.55 使用说明（发布档）
 
 DHZ 组装器是一个**离线**的 e621 风格提示词组装工具：本地读 `data\` 里的规则和词池，
 按左栏选择抽词、拼 prompt。不联网、不调用模型、不上传任何数据。
@@ -10,15 +10,15 @@ DHZ 组装器是一个**离线**的 e621 风格提示词组装工具：本地读
 
 ## 1. 启动
 
-双击 `DHZ-ata-v0.54.exe`。首次启动会读 exe 同目录的 `data\`，不会自动联网。
+双击 `DHZ-ata-v0.55.exe`。首次启动会读 exe 同目录的 `data\`，不会自动联网。
 
 命令行（不弹窗）：
 
 ```text
-DHZ-ata-v0.54.exe --count 20 --seed 1
-DHZ-ata-v0.54.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-DHZ-ata-v0.54.exe --count 10 --mode duo --nsfw
-DHZ-ata-v0.54.exe --selftest
+DHZ-ata-v0.55.exe --count 20 --seed 1
+DHZ-ata-v0.55.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+DHZ-ata-v0.55.exe --count 10 --mode duo --nsfw
+DHZ-ata-v0.55.exe --selftest
 ```
 
 - `--seed -1` 表示随机起步；`--count` 默认 10；`--mode solo|duo`。
@@ -109,7 +109,7 @@ furry/分类桥接；手动写进左栏的 furry 词仍保留。
 ## 7. 数据与文件
 
 ```text
-DHZ-ata-v0.54.exe        启动器
+DHZ-ata-v0.55.exe        启动器
 _internal\              运行时（不要删、不要单独搬走）
 data\                   规则与词池，可直接编辑（改完不用重打）
   150_rules.json
@@ -142,7 +142,7 @@ corpus\lexicon\lexicon_states.txt
 
 ---
 
-# DHZ Assembler v0.54 — User Guide (English)
+# DHZ Assembler v0.55 — User Guide (English)
 
 DHZ Assembler is an offline e621-style prompt builder. It reads the local rules and tag
 pools in `data\` and assembles prompts from your left-tree choices. It does not connect to
@@ -153,15 +153,15 @@ add your own if needed. The package contains no images, models, or artist works.
 
 ## 1. Launch
 
-Double-click `DHZ-ata-v0.54.exe`. On first launch it reads `data\` next to the exe.
+Double-click `DHZ-ata-v0.55.exe`. On first launch it reads `data\` next to the exe.
 
 CLI examples:
 
 ```text
-DHZ-ata-v0.54.exe --count 20 --seed 1
-DHZ-ata-v0.54.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-DHZ-ata-v0.54.exe --count 10 --mode duo --nsfw
-DHZ-ata-v0.54.exe --selftest
+DHZ-ata-v0.55.exe --count 20 --seed 1
+DHZ-ata-v0.55.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+DHZ-ata-v0.55.exe --count 10 --mode duo --nsfw
+DHZ-ata-v0.55.exe --selftest
 ```
 
 `--seed -1` starts randomly; `--count` defaults to 10; `--mode solo|duo`.
@@ -267,7 +267,7 @@ and no `furry`; human off gives normal `anthro,furry,dog,...`, with no `human` a
 ## 7. Files
 
 ```text
-DHZ-ata-v0.54.exe        launcher
+DHZ-ata-v0.55.exe        launcher
 _internal\              runtime (do not delete or move separately)
 data\                   rules and pools, editable without rebuilding
 corpus\lexicon\lexicon_states.txt

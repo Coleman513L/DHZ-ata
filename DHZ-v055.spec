@@ -5,7 +5,7 @@ a = Analysis(
     pathex=['src'],
     binaries=[],
     datas=[],
-    hiddenimports=['assemble_random', 'assemble', 'check_prompt', 'rules_loader', 'dhz_i18n', 'tag_sources'],
+    hiddenimports=['assemble_random', 'assemble', 'check_prompt', 'rules_loader', 'dhz_i18n', 'tag_sources', 'dhz_leaf_zh'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -20,7 +20,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='DHZ-ata-v0.54',
+    name='DHZ-ata-v0.55',
     icon=r'I:\Deepseek DHZ\学习\build\dhz.ico',
     debug=False,
     bootloader_ignore_signals=False,
@@ -40,7 +40,15 @@ coll = COLLECT(
     strip=False,
     upx=True,
     upx_exclude=[],
-    name='DHZ-ata-v0.54',
+    name='DHZ-ata-v0.55',
 )
+
+
+
+
+
+
+
+
 
 

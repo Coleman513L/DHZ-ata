@@ -14,6 +14,7 @@ import re
 import sys
 import time
 import tkinter as tk
+import tkinter.font as tkfont
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from pathlib import Path
 
@@ -23,10 +24,10 @@ sys.path.insert(0, str(ROOT / "src"))
 import assemble_random as A  # noqa: E402
 import tag_sources as TS
 import dhz_paths as DP  # noqa: E402
-from dhz_i18n import tr, gate_label, sub_label, param_label, spec_label, LANG_DEFAULT  # noqa: E402
+from dhz_i18n import tr, gate_label, sub_label, cat_label, param_label, spec_label, LANG_DEFAULT  # noqa: E402
 
 APP = "DHZ 组装器"
-VER = "ver0.54"
+VER = "ver0.55"
 
 DISCLAIMER = ("本工具仅为提示词分类与拼装工具，不内置任何画师标签，也不包含任何图片或模型。"
               "左栏全部词条可由使用者自行添加、改名、删除；使用者录入的内容、生成的提示词及由此产生的图片，"
@@ -93,6 +94,17 @@ def _sum_posts(nodes):
     return tot
 
 
+def _blank_species_branches():
+    """猪/昆虫/节肢类/软体类只保留分支与细支槽位，不预置具体物种 tag。"""
+    p = ROOT / "data" / "185_species_blank_branches.json"
+    try:
+        raw = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    br = raw.get("branches") if isinstance(raw, dict) else None
+    return br if isinstance(br, dict) else {}
+
+
 def _build_species_tree(rows):
     tree = {}
     for men, ke, shu, sp, posts in rows:
@@ -104,6 +116,15 @@ def _build_species_tree(rows):
         if men == '上位词':
             continue
         tree.setdefault(men, {}).setdefault(ke, {}).setdefault(shu, []).append((posts, sp))
+    # 空分支骨架：保留门/科/属（细支槽位），不预置叶子；用户可右键添加标签。
+    for men, kes in _blank_species_branches().items():
+        if not isinstance(kes, dict):
+            continue
+        for ke, shus in kes.items():
+            ke_map = tree.setdefault(men, {}).setdefault(ke, {})
+            if isinstance(shus, list):
+                for shu in shus:
+                    ke_map.setdefault(str(shu), [])
     out = []
     for men, kes in tree.items():
         ke_nodes = []
@@ -148,7 +169,19 @@ def build_gates():
     # 品味批量开关：放进主题门，选中后点「必须/禁止」即整组生效。
     # gigantic/hyper 批量作用于体型/器官里含这两个词的叶子；taur/feral 是形态开关，且互斥。
     # goo 已并入 tentacles、bestiality 已并入 feral，不再单列。
-    theme_children += [("gigantic/hyper", 0), ("taur", 0), ("feral", 0)]
+    theme_children += [("gigantic/hyper", 0), ("taur", 0), ("feral", 0), ("serpentine", 0)]
+    # POV 门移进顶部门类（主题）里，并展开细支（receiving_pov 等）。
+    _pov_rows = [("POV", 0)]
+    for _bn, _tags in (P.get("pov_gate_subbranches") or []):
+        _rows, _seen = [], set()
+        for _t in (_tags or []):
+            _t = str(_t)
+            if _t and _t not in _seen:
+                _seen.add(_t)
+                _rows.append((_t, 0))
+        if _rows:
+            _pov_rows.append((str(_bn), _rows))
+    theme_children.append(("POV", _pov_rows if len(_pov_rows) > 1 else 0))
     artist_rows = []
     try:
         with open(ROOT / "data" / "171_artist_gender_pool_20261212.csv", encoding="utf-8-sig", newline="") as f:
@@ -284,10 +317,8 @@ def build_gates():
                                       "duo_imminent_tags", "duo_imminent_extras")])),
         ]),
         ("机位", "camera", _uniq([(w, 0) for w in dkeys("camera")])),
-        ("视角", "view", _uniq([(w, 0) for w in ([P.get("pov_camera")] if P.get("pov_camera") else [])
-                               + ckeys("pov_views", "pov_pair_default", "pov_pair_anthro",
-                                       "pov_interspecies_tag")])),
         ("景别", "shot", _uniq([(w, 0) for w in ckeys("shot")])),
+        ("辅助视角", "camera_aux", _uniq([(w, 0) for w in dkeys("camera_aux")])),
         ("眼神", "gaze", _uniq([(w, 0) for w in dkeys("gaze_tags") if w != "eye_contact"])),
         ("眼部", "eye", _uniq([(w, 0) for w in ckeys("eye_tags")])),
         ("嘴部", "mouth", [
@@ -345,6 +376,12 @@ def _rank(key):
 
 PARAM_GROUP = {
     "solo_extra_weights": "单人额外主题",
+    "solo_lgbt_pride_prob": "单人 LGBT 骄傲旗概率",
+    "lgbt_solo_tags": "LGBT 单人身份/取向词",
+    "lgbt_duo_tags": "LGBT 双人身份/取向词",
+    "lgbt_pride_tags": "LGBT 骄傲旗词",
+    "duo_pride_prob": "双人骄傲旗概率",
+    "duo_pride_tags": "双人骄傲旗词",
     "solo_bdsm_tags": "BDSM 核心词",
     "solo_bdsm_posture_tags": "BDSM 姿态词",
     "solo_bdsm_posture_prob": "BDSM 姿态概率",
@@ -448,6 +485,8 @@ PARAM_GROUP = {
     "bsize_prob": "腰腹胯出词概率",
     "butt_detail_weights": "臀部细支",
     "camera": "机位",
+    "camera_aux": "辅助视角",
+    "camera_aux_prob": "辅助视角概率",
     "clothes_onepiece_prob": "连体衣概率",
     "clothes_outer_prob": "外套概率",
     "coat_map": "外套映射",
@@ -579,8 +618,8 @@ PARAM_GROUP = {
     "penis_feats_equine": "阴茎细支·马科",
     "penis_feats_feline": "阴茎细支·猫科",
     "penis_feats_humanoid": "阴茎细支·人形",
-    "personality_prob": "性格概率",
-    "personality_tags": "性格池",
+    "action_trait_prob": "动作特质概率",
+    "action_trait_tags": "动作特质池（动作词）",
     "pov_body_anthro_prob": "POV 身体 anthro 概率",
     "pov_depth_prob": "POV 深度概率",
     "pov_dom_prob": "POV 主从概率",
@@ -593,6 +632,7 @@ PARAM_GROUP = {
     "pov_sub_prob": "POV 顺从概率",
     "taur_pov_female_viewer_prob": "taur POV 女观者概率",
     "pov_viewer_gender": "POV 观者性别",
+    "pov_gate_subbranches": "POV 门细支",
     "scale_up": "大件联动抬档",
     "scene_dlc_prob": "场景 DLC 概率",
     "season_media_forbid": "季节媒介禁用",
@@ -621,6 +661,14 @@ PARAM_GROUP = {
     "tentacle_sfw_features": "触手 SFW 特征",
     "tentacle_wrap_prob": "触手缠绕概率",
     "vulva_branch_probs": "外阴细支概率",
+    "cloaca_vulva_weights": "泄殖腔外阴细支权重",
+    "duo_incest_relation_tags": "双人乱伦关系词",
+    "duo_positions_legless": "双人无腿体位",
+    "duo_positions_taur_feral": "双人 taur/feral 体位",
+    "duo_pride_prob": "双人骄傲旗概率",
+    "media_word_weights": "媒介词权重",
+    "tentacle_type_weights": "触手类型权重",
+    "theme_weights": "主题权重",
 }
 
 
@@ -867,7 +915,7 @@ class App:
             return base
         if sub == "":
             return "%s · %s" % (base, "默认" if self.lang == "zh" else "default")
-        return "%s · %s" % (base, sub)
+        return "%s · %s" % (base, cat_label(str(sub), self.lang))
 
     def gname(self, gkey, zh):
         return gate_label(gkey, zh, self.lang)
@@ -896,7 +944,7 @@ class App:
             st = ttk.Style(self.root)
             st.theme_use("clam")
             st.configure("Treeview", background=t["panel"], fieldbackground=t["panel"],
-                         foreground=t["txt"], borderwidth=0, rowheight=24)
+                         foreground=t["txt"], borderwidth=0, rowheight=self._tree_rowheight())
             st.map("Treeview", background=[("selected", "#2f6fd0")],
                    foreground=[("selected", "#ffffff")])
             st.configure("TScrollbar", troughcolor=t["panel"], background=t["panel2"],
@@ -918,7 +966,26 @@ class App:
     def _disp(self, gkey, name):
         if gkey == "theme" and name == "":
             return self.T("none_theme")
-        return sub_label(str(name), self.lang)
+        return cat_label(str(name), self.lang, gkey)
+
+    def _tree_rowheight(self, fs=None):
+        """按实际字体行高算 Treeview 行高，避免高 DPI 下字母下半截（g/p/y）被裁。"""
+        fs = fs or getattr(self, "font_size", 10) or 10
+        try:
+            f1 = tkfont.Font(root=self.root, family="Microsoft YaHei", size=fs)
+            f2 = tkfont.Font(root=self.root, family="Microsoft YaHei", size=fs, weight="bold")
+            ls = max(f1.metrics("linespace"), f2.metrics("linespace"))
+        except Exception:
+            ls = fs + 10
+        return max(24, ls + 10)
+
+    def _fit_tree_col(self, event=None):
+        try:
+            w = int(getattr(event, "width", 0) or self.tree.winfo_width())
+            if w > 20:
+                self.tree.column("#0", width=max(80, w - 4))
+        except Exception:
+            pass
 
     def _btn(self, parent, text, cmd, bg=None, fg=None, padx=10, bold=False, fs=None):
         t = self.theme
@@ -1156,7 +1223,8 @@ class App:
         tf = tk.Frame(self.left, bg=t["panel"])
         tf.pack(fill="both", expand=True, padx=6, pady=6)
         self.tree = ttk.Treeview(tf, show="tree", selectmode="extended")
-        self.tree.column("#0", width=312, stretch=True)
+        self.tree.column("#0", width=300, minwidth=80, stretch=False)
+        self.tree.bind("<Configure>", self._fit_tree_col, add="+")
         sb = ttk.Scrollbar(tf, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=sb.set)
         self.tree.pack(side="left", fill="both", expand=True)
@@ -1334,7 +1402,8 @@ class App:
     # ---------------- tree ----------------
     def _fill_tree(self):
         t = self.theme
-        self.tree.tag_configure("gate", foreground="#ffffff", font=("Microsoft YaHei", 10, "bold"))
+        self.tree.tag_configure("gate", foreground="#ffffff",
+                                font=("Microsoft YaHei", self.font_size, "bold"))
         self.tree.tag_configure("auto", foreground=t["dim"])
         self.tree.tag_configure("req", foreground=t["blue"])
         self.tree.tag_configure("forb", foreground=t["red"])
@@ -1351,6 +1420,17 @@ class App:
             self.nodes[gid] = ("gate", gkey, gname, len(children))
             self.node_paths[gid] = (gkey,)
             self._add_children(gid, gkey, children, (gkey,))
+        # 记录全量节点顺序，供搜索过滤在隐藏后恢复（detach 会断开 get_children 查找）。
+        _all, _parents = [], {}
+        def _collect(iid):
+            _all.append(iid)
+            for _ch in self.tree.get_children(iid):
+                _parents[_ch] = iid
+                _collect(_ch)
+        for _gid in self.tree.get_children(""):
+            _parents[_gid] = ""
+            _collect(_gid)
+        self._tree_all, self._tree_parents = _all, _parents
         # 关键联动说明放在首位
         self.tree.selection_set(self.tree.get_children()[0])
         self._on_select()
@@ -1376,18 +1456,46 @@ class App:
         q = self.search.get().strip().lower()
         if q == self.T("search_hint").lower():
             q = ""
-        for gid in self.tree.get_children():
-            hit = 0
-            for cid in self.tree.get_children(gid):
-                _, gkey, cname, _v = self.nodes.get(cid, ("", "", "", 0))
-                vis = (not q) or (q in str(cname).lower()) or (q in self.sname(cname).lower()) or (q in self._disp(gkey, cname).lower())
-                if vis:
-                    self.tree.reattach(cid, gid, "end") if self.tree.parent(cid) != gid else None
-                    hit += 1
+        all_ids = getattr(self, "_tree_all", [])
+        parents = getattr(self, "_tree_parents", {})
+        if not all_ids:
+            return
+        kids = {}
+        for iid in all_ids:
+            p = parents.get(iid, "")
+            if p:
+                kids.setdefault(p, []).append(iid)
+        keep = {}
+        if not q:
+            keep = {iid: True for iid in all_ids}
+        else:
+            for iid in reversed(all_ids):
+                kind, gkey, name, _v = self.nodes.get(iid, ("", "", "", 0))
+                own = False
+                if kind == "gate":
+                    own = (q in self.gname(gkey, name).lower()) or (q in str(name).lower())
+                elif kind == "sub":
+                    own = (q in str(name).lower()) or (q in self.sname(name).lower())
                 else:
-                    self.tree.detach(cid)
-            if q and hit:
-                self.tree.item(gid, open=True)
+                    own = ((q in str(name).lower()) or (q in self.sname(name).lower())
+                           or (q in self._disp(gkey, name).lower()))
+                keep[iid] = own or any(keep.get(c) for c in kids.get(iid, ()))
+        # 全部先摘除，再按原顺序重挂保留的节点，避免 detach 后丢子节点。
+        for iid in all_ids:
+            self.tree.detach(iid)
+        for iid in all_ids:
+            if not keep.get(iid):
+                continue
+            parent = parents.get(iid, "")
+            if parent and not keep.get(parent):
+                continue
+            self.tree.reattach(iid, parent, "end")
+            if q and (iid == parent):
+                pass
+        if q:
+            for iid in all_ids:
+                if keep.get(iid) and kids.get(iid):
+                    self.tree.item(iid, open=True)
 
     def collapse_all(self):
         for gid in self.tree.get_children():
@@ -1810,8 +1918,8 @@ class App:
 
     # 品味批量开关：这些名字只作用于一组叶子/引擎形态，
     # 不进 must/forbid 词表，避免把组名当标签写进提示词。
-    TASTE_KEYS = {"gigantic/hyper", "taur", "feral"}
-    SAFE_TOKENS = {"taur", "feral", "vore", "tentacle", "tentacles", "goo",
+    TASTE_KEYS = {"gigantic/hyper", "taur", "feral", "serpentine"}
+    SAFE_TOKENS = {"taur", "feral", "serpentine", "vore", "tentacle", "tentacles", "goo",
                    "bdsm", "bondage", "collar", "leash", "cuff", "bound",
                    "incest", "incestuous", "mommy", "daddy",
                    "gigantic", "hyper", "bestiality"}
@@ -1837,7 +1945,7 @@ class App:
         # 顶层主题（gigantic/hyper、taur、feral、bestiality）在安全默认下也标记为禁止。
         # gigantic/hyper 的成员叶子已由 _safe_hit 逐个禁；组项本身含 "/" 不会被命中，这里补标。
         for iid, (kind, gkey, name, _val) in list(self.nodes.items()):
-            if kind == "leaf" and name in ("gigantic/hyper", "taur", "feral", "bestiality"):
+            if kind == "leaf" and name in ("gigantic/hyper", "taur", "feral", "serpentine", "bestiality"):
                 self.state[(gkey, name)] = "forb"
                 self._mark(iid, kind, name, "forb")
                 n += 1
@@ -1871,8 +1979,9 @@ class App:
             return
         self._apply_states(states, saved_at)
 
-    def _apply_states(self, states, saved_at=""):
-        self._reset_all_states()
+    def _apply_states(self, states, saved_at="", merge=False):
+        if not merge:
+            self._reset_all_states()
         hit = skip = 0
         for (gkey, name), st in states.items():
             iid = self._leaf_iid(gkey, name)
@@ -1882,7 +1991,8 @@ class App:
             self.state[(gkey, name)] = st
             self._mark(iid, "leaf", name, st)
             hit += 1
-        self.safe_form = False
+        if not merge:
+            self.safe_form = False
         msg = self.T("loaded_state") % (hit, skip)
         if saved_at:
             msg += " · " + saved_at
@@ -1909,7 +2019,8 @@ class App:
         label = label or str(meta.get("name") or "").strip() or note.split("：")[0] or os.path.splitext(os.path.basename(path))[0]
         if not self._ask(self.T("preset_btn"), self.T("preset_confirm") % label):
             return
-        self._apply_states(states, "")
+        # 预置档只叠加自身条目（作者档=97 物种禁），不抹掉用户已选的人类人数/人种等状态。
+        self._apply_states(states, "", merge=True)
         self.status.configure(text=self.T("preset_loaded") % (label, len(states)))
 
     # ---------------- actions ----------------
@@ -1917,19 +2028,19 @@ class App:
         self.break_on = bool(self.break_var.get())
         A.set_break(self.break_on)
         TS.save_setting("break", self.break_on)
-        self.status.configure(text=("BREAK 分段：开" if self.break_on else "BREAK 分段：关（ComfyUI）"))
+        self.status.configure(text=self.T("break_on" if self.break_on else "break_off"))
 
     def _on_furry(self):
         self.furry_on = bool(self.furry_var.get())
         A.set_furry_enabled(self.furry_on)
         TS.save_setting("furry", self.furry_on)
-        self.status.configure(text=("furry 自动生成：开" if self.furry_on else "furry 自动生成：关"))
+        self.status.configure(text=self.T("furry_on" if self.furry_on else "furry_off"))
 
     def _on_human(self):
         self.human_on = bool(self.human_var.get())
         A.set_human_enabled(self.human_on)
         TS.save_setting("human", self.human_on)
-        self.status.configure(text=("人类：开" if self.human_on else "人类：关（默认）"))
+        self.status.configure(text=self.T("human_on" if self.human_on else "human_off"))
 
     def _open_guide(self):
         """原「免责声明」按钮改为打开使用说明。
@@ -1944,9 +2055,9 @@ class App:
                     os.startfile(p)  # type: ignore[attr-defined]
                     return
                 except OSError as exc:
-                    self.status.configure(text="打不开说明文件：%s" % exc)
+                    self.status.configure(text=self.T("guide_open_fail") % exc)
                     return
-        self.status.configure(text="找不到 USAGE.md / NOTICE.md")
+        self.status.configure(text=self.T("guide_missing"))
 
     def _switch_mode(self):
         self.mode = self.mode_var.get()
@@ -1960,7 +2071,10 @@ class App:
         fs = self.font_size
         try:
             st = ttk.Style(self.root)
-            st.configure("Treeview", font=("Microsoft YaHei", fs), rowheight=fs + 13)
+            st.configure("Treeview", font=("Microsoft YaHei", fs), rowheight=self._tree_rowheight(fs))
+            if getattr(self, "tree", None) is not None:
+                self.tree.tag_configure("gate", foreground="#ffffff",
+                                        font=("Microsoft YaHei", fs, "bold"))
         except Exception:
             pass
         if hasattr(self, "insp"):
@@ -2027,6 +2141,10 @@ class App:
         # 品味组名不进词表；组成员已各自进 must/forb。
         must = [w for w in must if w not in self.TASTE_KEYS]
         forb = [w for w in forb if w not in self.TASTE_KEYS]
+        # POV 总开关走引擎约束，不能当作普通 token 注入/删除。
+        _pov_state = self.state.get(("theme", "POV"), "auto")
+        must = [w for w in must if w != "POV"]
+        forb = [w for w in forb if w != "POV"]
         cons = {"must": must, "forbid": forb} if (must or forb) else None
         if not self.human_on:
             # 人类总开关关时，即使树上门被点成必须，也不让 human/人种词被硬注入。
@@ -2044,21 +2162,16 @@ class App:
             forb = sorted(set(forb) | {"anthro"})
             cons["must"] = must
             cons["forbid"] = forb
-        # taur/feral 开关走引擎形态约束（必须=强制该形态，禁止=form_deny）。
+        # taur/feral/serpentine 开关走引擎形态约束（必须=强制该形态，禁止=form_deny）。
         _taste = {w: st for (gk, w), st in self.state.items() if w in self.TASTE_KEYS}
-        _fm, _fd = [], []
-        for _tk in ("taur", "feral"):
-            if _taste.get(_tk) == "req":
-                _fm.append(_tk)
-            elif _taste.get(_tk) == "forb":
-                _fd.append(_tk)
-        # feral / taur 互斥——必须一个就自动禁另一个
-        if "feral" in _fm and "taur" in _fm:
-            _fm.remove("feral")
-        if "feral" in _fm:
-            _fd.append("taur")
-        elif "taur" in _fm:
-            _fd.append("feral")
+        _forms = ("serpentine", "taur", "feral")
+        _fm = [t for t in _forms if _taste.get(t) == "req"]
+        _fd = [t for t in _forms if _taste.get(t) == "forb"]
+        # 形态互斥（serpentine 优先并必须禁 taur）
+        if _fm:
+            _keep = _fm[0]
+            _fm = [_keep]
+            _fd = sorted(set(_fd) | (set(_forms) - {_keep}))
         if _fm or _fd:
             cons = dict(cons or {})
             if _fm:
@@ -2079,11 +2192,14 @@ class App:
                 cons["form_deny"] = sorted(set(cons.get("form_deny") or []) | {"taur", "feral"})
         if getattr(self, "safe_form", False):
             cons = dict(cons or {})
-            cons["form_deny"] = ["taur", "feral"]
-            cons["forbid_tokens"] = ["taur", "feral", "vore", "tentacle", "tentacles", "goo",
+            cons["form_deny"] = ["taur", "feral", "serpentine"]
+            cons["forbid_tokens"] = ["taur", "feral", "serpentine", "vore", "tentacle", "tentacles", "goo",
                                      "bdsm", "bondage", "collar", "leash", "cuff", "bound",
                                      "incest", "incestuous", "mommy", "daddy",
                                      "gigantic", "hyper", "bestiality"]
+        if _pov_state in ("req", "forb"):
+            cons = dict(cons or {})
+            cons["pov"] = (_pov_state == "req")
         out = []
         modes = []
         A.set_furry_enabled(self.furry_on)

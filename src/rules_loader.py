@@ -157,6 +157,9 @@ def lexicon_state(tag):
         return "M"
     if t in wiki_known():
         return "W"
+    # XX_(species) 物种限定词：基词已知即按已知词放行（避免新物种写法被⑨词库误报）
+    if t.endswith("_(species)") and (t[:-10] in e or t[:-10] in d):
+        return "W"
     return "-"
 
 

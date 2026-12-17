@@ -23,7 +23,7 @@ DEFAULT_WEIGHT = 25
 # 门 → 装配 spec 槽。None 表示结构词，不参与随机注入。
 GATE_SLOT = {
     "body": "体型", "organs": "器官", "clothes": "服装", "action": "动作",
-    "camera": "机位", "shot": "景别", "gaze": "视线", "view": "POV",
+    "camera": "机位", "shot": "景别", "camera_aux": "辅助视角", "gaze": "视线",
     "eye": "发/眼", "mouth": "表情", "expression": "表情",
     "gas": "气液", "fluids": "气液",
     "scene": "场景", "light": "光", "media": "限时",

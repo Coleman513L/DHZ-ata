@@ -1,0 +1,95 @@
+{
+  "_note": "用户 m10639：猪/昆虫/节肢类/软体类只保留分支与细支槽位，不预置具体物种 tag；用户可在左栏右键自定义添加。",
+  "branches": {
+    "真实动物": {
+      "节肢动物": [
+        "未细分"
+      ],
+      "萤科": [
+        "未细分"
+      ],
+      "昆虫纲": [
+        "未细分"
+      ],
+      "arachnid": [
+        "未细分"
+      ],
+      "coleoid": [
+        "未细分"
+      ],
+      "elateroid": [
+        "未细分"
+      ],
+      "scarabaeid": [
+        "未细分"
+      ],
+      "suid": [
+        "suine"
+      ],
+      "猪科": [
+        "未细分"
+      ],
+      "软体动物": [
+        "未细分"
+      ],
+      "蜜蜂科": [
+        "未细分"
+      ],
+      "蛾类": [
+        "未细分"
+      ],
+      "蝶类": [
+        "未细分"
+      ],
+      "鞘翅目": [
+        "未细分"
+      ],
+      "螳螂目": [
+        "未细分"
+      ],
+      "猪/河马": [
+        "未细分"
+      ],
+      "虫/蛛": [
+        "未细分"
+      ]
+    }
+  },
+  "removed_species": [
+    "anthro_hellhound",
+    "anthro_minotaur",
+    "anthro_rabbit",
+    "aquatic_gastropod",
+    "arthropod_(species)",
+    "arthropod_girl",
+    "bee",
+    "bee_girl",
+    "beetle",
+    "boar",
+    "bug",
+    "butterfly",
+    "butterfly_(species)",
+    "cephalopod",
+    "domestic_pig",
+    "fireflies",
+    "firefly",
+    "firefly_(species)",
+    "hercules_beetle",
+    "hippo",
+    "insect_(species)",
+    "mantis",
+    "moth",
+    "octopus",
+    "pig",
+    "plant_monster",
+    "rhinoceros_beetle",
+    "sea_slug",
+    "slug",
+    "spider",
+    "suid",
+    "suine",
+    "sus_(pig)",
+    "variant",
+    "wild_boar"
+  ]
+}
