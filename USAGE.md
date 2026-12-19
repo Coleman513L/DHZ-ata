@@ -1,4 +1,4 @@
-# DHZ 组装器 ver0.56 使用说明（发布档）
+# DHZ 组装器 ver0.57 使用说明（发布档）
 
 DHZ 组装器是一个**离线**的 e621 风格提示词组装工具：本地读 `data\` 里的规则和词池，
 按左栏选择抽词、拼 prompt。不联网、不调用模型、不上传任何数据。
@@ -10,15 +10,15 @@ DHZ 组装器是一个**离线**的 e621 风格提示词组装工具：本地读
 
 ## 1. 启动
 
-双击 `DHZ-ata-v0.56.exe`。首次启动会读 exe 同目录的 `data\`，不会自动联网。
+双击 `DHZ-ata-v0.57.exe`。首次启动会读 exe 同目录的 `data\`，不会自动联网。
 
 命令行（不弹窗）：
 
 ```text
-DHZ-ata-v0.56.exe --count 20 --seed 1
-DHZ-ata-v0.56.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-DHZ-ata-v0.56.exe --count 10 --mode duo --nsfw
-DHZ-ata-v0.56.exe --selftest
+DHZ-ata-v0.57.exe --count 20 --seed 1
+DHZ-ata-v0.57.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+DHZ-ata-v0.57.exe --count 10 --mode duo --nsfw
+DHZ-ata-v0.57.exe --selftest
 ```
 
 - `--seed -1` 表示随机起步；`--count` 默认 10；`--mode solo|duo`。
@@ -50,8 +50,8 @@ DHZ-ata-v0.56.exe --selftest
 
 启动时的「安全默认」会在主题 / 画质 / 画师三层上勾选禁止（画质门 4 词、画师门全部叶、主题门除 None 外全部叶含 POV 细支；左栏底部文字有汇总），这是默认安全边界，
 可以手动改；NSFW 分支默认关闭。`furry` 默认开，`人类` 默认关；顶栏两个开关的标签
-就是「一键 furry / 一键人类」，点一下即整套切换。内置预置档「安全预置档（ver0.56）」
-在安全默认之上再禁 female / gynomorph / futa；载入预置档会先重置再套用。
+就是「一键 furry / 一键人类」，点一下即整套切换。内置预置档「安全预置档（ver0.57）」
+禁画质 4 词、9 个非 POV 主题与性别 gynomorph / futa（共 15 条；male/female 与 POV/None 主题默认），载入时关闭一键人类 / 一键 furry / BREAK 分段三个开关；载入预置档会先重置再套用。
 
 ## 4. 左栏编辑
 
@@ -110,7 +110,7 @@ furry/分类桥接；手动写进左栏的 furry 词仍保留。
 ## 7. 数据与文件
 
 ```text
-DHZ-ata-v0.56.exe        启动器
+DHZ-ata-v0.57.exe        启动器
 _internal\              运行时（不要删、不要单独搬走）
 data\                   规则与词池，可直接编辑（改完不用重打）
   150_rules.json
@@ -143,7 +143,7 @@ corpus\lexicon\lexicon_states.txt
 
 ---
 
-# DHZ Assembler v0.56 — User Guide (English)
+# DHZ Assembler v0.57 — User Guide (English)
 
 DHZ Assembler is an offline e621-style prompt builder. It reads the local rules and tag
 pools in `data\` and assembles prompts from your left-tree choices. It does not connect to
@@ -154,15 +154,15 @@ add your own if needed. The package contains no images, models, or artist works.
 
 ## 1. Launch
 
-Double-click `DHZ-ata-v0.56.exe`. On first launch it reads `data\` next to the exe.
+Double-click `DHZ-ata-v0.57.exe`. On first launch it reads `data\` next to the exe.
 
 CLI examples:
 
 ```text
-DHZ-ata-v0.56.exe --count 20 --seed 1
-DHZ-ata-v0.56.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-DHZ-ata-v0.56.exe --count 10 --mode duo --nsfw
-DHZ-ata-v0.56.exe --selftest
+DHZ-ata-v0.57.exe --count 20 --seed 1
+DHZ-ata-v0.57.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+DHZ-ata-v0.57.exe --count 10 --mode duo --nsfw
+DHZ-ata-v0.57.exe --selftest
 ```
 
 `--seed -1` starts randomly; `--count` defaults to 10; `--mode solo|duo`.
@@ -198,8 +198,8 @@ leaf, and every Theme leaf except None including POV sub-branches; summarised ab
 buttons). This is a default safety boundary, editable by the user; the NSFW branch is off
 by default. `furry` is on by default, `Human` is off by default; the two top-bar switches
 are labelled “One-click furry / One-click human” and flip the whole mode in one click.
-The bundled preset “安全预置档（ver0.56）” adds female / gynomorph / futa forbids on top of
-Safe defaults; loading a preset resets everything first.
+The bundled preset “安全预置档（ver0.57）” forbids the 4 quality words, the 9 non-POV themes and
+genders gynomorph / futa (15 forbids; male / female and POV / None themes stay auto), and switches off the One-click human / One-click furry / BREAK segments toggles on load; loading a preset resets everything first.
 
 ## 4. Editing the left tree
 
@@ -271,7 +271,7 @@ and no `furry`; human off gives normal `anthro,furry,dog,...`, with no `human` a
 ## 7. Files
 
 ```text
-DHZ-ata-v0.56.exe        launcher
+DHZ-ata-v0.57.exe        launcher
 _internal\              runtime (do not delete or move separately)
 data\                   rules and pools, editable without rebuilding
 corpus\lexicon\lexicon_states.txt

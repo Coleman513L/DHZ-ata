@@ -12,7 +12,7 @@ LANG_DEFAULT = "en"
 
 TEXT = {
     "zh": {
-        "app": "DHZ 组装器", "ver": "ver0.56",
+        "app": "DHZ 组装器", "ver": "ver0.57",
         "solo": "单人", "duo": "双人", "seeds": "种子", "rand": "随机",
         "count": "条数", "nsfw": "NSFW 分支", "generate": "生成",
         "copy_all": "复制全部", "save_jsonl": "保存",
@@ -55,7 +55,7 @@ TEXT = {
         "mode": "模式", "seed_label": "种子", "style": "文风", "none_theme": "无（不加特殊主题）",
     },
     "en": {
-        "app": "DHZ Assembler", "ver": "ver0.56",
+        "app": "DHZ Assembler", "ver": "ver0.57",
         "solo": "Solo", "duo": "Duo", "seeds": "Seed", "rand": "Random",
         "count": "Count", "nsfw": "NSFW", "generate": "Generate",
         "copy_all": "Copy", "save_jsonl": "Save",
@@ -325,7 +325,7 @@ PARAM_EN = {
     "mouth_variants": "Mouth variants", "mouth_sfw": "Mouth actions (SFW)",
     "mouth_sfw_extra_prob": "Mouth extra chance", "mouth_sfw_extra_weights": "Mouth extra weights",
     "eye_expression_prob": "Eye expression chance", "eye_expression_weights": "Eye expression weights",
-    "eye_roll_prob": "Eye-roll chance", "eye_roll_ahegao_prob": "Eye-roll ahegao chance (NSFW)",
+    "eye_roll_ahegao_prob": "Eye-roll ahegao chance (NSFW)",
     "duo_vore_flavor_weights": "Duo vore flavor weights", "duo_vore_flavor_tags": "Duo vore flavor tags",
     "mouth_nsfw": "Mouth actions (NSFW)", "muscle_detail_weights": "Muscle detail",
     "muscle_grade_prob": "Muscle grade chance", "near_hues": "Near hues",

@@ -460,8 +460,8 @@ def apply_result(d, seed, mode="solo", states=None, break_enabled=True,
             else:
                 slot = GATE_SLOT.get(gate)
                 if gate == "eye" and str(tag).strip().lower() == "eye_roll":
-                    # 0.56a：eye_roll 独立成槽（视线之后）。
-                    slot = "眼向"
+                    # ver0.57：eye_roll 并入视线池后走视线槽。
+                    slot = "视线"
             if not slot:
                 continue
             st = states.get((gate, tag), "auto")

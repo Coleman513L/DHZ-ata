@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "name": "安全预置档（ver0.56）",
-  "name_en": "Safe preset (ver0.56)",
-  "saved_at": "2026-12-18T22:11:23",
-  "note": "基于新安全默认（画质/画师/主题（除 None）/POV 禁止）：加载时先重置全部状态再套用；性别仅保留 male（female/gynomorph/futa 禁止）；画师门全部默认。",
+  "name": "安全预置档（ver0.57）",
+  "name_en": "Safe preset (ver0.57)",
+  "saved_at": "2026-12-20T07:04:51",
+  "note": "新基线：禁画质 4（2D 动画/厚涂/3D/写实）+ 主题 9（tentacles/vore/bdsm/incest/lgbt/gigantic/hyper/taur/feral/serpentine）+ 性别 gynomorph/futa；male/female 与 POV/None 主题默认；画师门全部默认；加载会先重置全部状态再套用，并关闭一键人类 / 一键 furry / BREAK 分段三个开关。",
   "states": [
     [
       "quality",
@@ -71,86 +71,6 @@
       "forb"
     ],
     [
-      "theme",
-      "POV",
-      "forb"
-    ],
-    [
-      "theme",
-      "receiving_pov",
-      "forb"
-    ],
-    [
-      "theme",
-      "penetrating_pov",
-      "forb"
-    ],
-    [
-      "theme",
-      "male_pov",
-      "forb"
-    ],
-    [
-      "theme",
-      "female_pov",
-      "forb"
-    ],
-    [
-      "theme",
-      "young_pov",
-      "forb"
-    ],
-    [
-      "theme",
-      "older_pov",
-      "forb"
-    ],
-    [
-      "theme",
-      "dominant_pov",
-      "forb"
-    ],
-    [
-      "theme",
-      "submissive_pov",
-      "forb"
-    ],
-    [
-      "theme",
-      "human_on_anthro",
-      "forb"
-    ],
-    [
-      "theme",
-      "anthro_penetrating_human",
-      "forb"
-    ],
-    [
-      "theme",
-      "human_on_feral",
-      "forb"
-    ],
-    [
-      "theme",
-      "feral_penetrating_human",
-      "forb"
-    ],
-    [
-      "theme",
-      "first_person_view",
-      "forb"
-    ],
-    [
-      "theme",
-      "pov_hands",
-      "forb"
-    ],
-    [
-      "gender",
-      "female",
-      "forb"
-    ],
-    [
       "gender",
       "gynomorph",
       "forb"
@@ -160,5 +80,10 @@
       "futa",
       "forb"
     ]
-  ]
+  ],
+  "ui": {
+    "break": false,
+    "furry": false,
+    "human": false
+  }
 }

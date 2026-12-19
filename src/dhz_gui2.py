@@ -27,7 +27,7 @@ import dhz_paths as DP  # noqa: E402
 from dhz_i18n import tr, gate_label, sub_label, cat_label, param_label, spec_label, LANG_DEFAULT  # noqa: E402
 
 APP = "DHZ 组装器"
-VER = "ver0.56"
+VER = "ver0.57"
 
 DISCLAIMER = ("本工具仅为提示词分类与拼装工具，不内置任何画师标签，也不包含任何图片或模型。"
               "左栏全部词条可由使用者自行添加、改名、删除；使用者录入的内容、生成的提示词及由此产生的图片，"
@@ -595,8 +595,7 @@ PARAM_GROUP = {
     "mouth_sfw_extra_weights": "口部小动作权重",
     "eye_expression_prob": "眼部表情概率",
     "eye_expression_weights": "眼部表情权重",
-    "eye_roll_prob": "眼向概率（eye_roll 独立槽）",
-    "eye_roll_ahegao_prob": "眼向配 ahegao 概率（NSFW）",
+    "eye_roll_ahegao_prob": "eye_roll 配 ahegao 概率（NSFW）",
     "duo_vore_flavor_weights": "双人 vore 风味权重",
     "duo_vore_flavor_tags": "双人 vore 风味词",
     "mouth_nsfw": "嘴部动作（NSFW）",
@@ -2021,9 +2020,28 @@ class App:
         label = label or str(meta.get("name") or "").strip() or note.split("：")[0] or os.path.splitext(os.path.basename(path))[0]
         if not self._ask(self.T("preset_btn"), self.T("preset_confirm") % label):
             return
-        # 预置档是完整基线（新 reset_safe + 性别仅 male + 画师默认），
-        # 加载时先全部重置为 auto 再套用，避免旧安全默认残留的画师/主题禁止状态。
+        # 预置档是完整基线（重置后套用）；加载时按 preset 的 ui 字段
+        # 关闭 一键人类 / 一键 furry / BREAK 分段 三个开关（缺省均关）。
         self._apply_states(states, "", merge=False)
+        ui = meta.get("ui") or {}
+        _ff = bool(ui.get("furry", False))
+        self.furry_on = _ff
+        if getattr(self, "furry_var", None) is not None:
+            self.furry_var.set(_ff)
+        A.set_furry_enabled(_ff)
+        TS.save_setting("furry", _ff)
+        _hf = bool(ui.get("human", False))
+        self.human_on = _hf
+        if getattr(self, "human_var", None) is not None:
+            self.human_var.set(_hf)
+        A.set_human_enabled(_hf)
+        TS.save_setting("human", _hf)
+        _bf = bool(ui.get("break", False))
+        self.break_on = _bf
+        if getattr(self, "break_var", None) is not None:
+            self.break_var.set(_bf)
+        A.set_break(_bf)
+        TS.save_setting("break", _bf)
         self.status.configure(text=self.T("preset_loaded") % (label, len(states)))
 
     # ---------------- actions ----------------

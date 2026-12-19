@@ -1,7 +1,7 @@
 DHZ-ata · Depth Hazard Zone 自动标签组装器 / automatic tag assembler
 =====================================================================
 
-版本 ver0.56（发布档，2026-12-19） / Version ver0.56 (release build, 2026-12-19)
+版本 ver0.57（发布档，2026-12-20） / Version ver0.57 (release build, 2026-12-20)
 
 离线提示词组装器：本地生成 e621 风格标签 prompt，不联网、不接 WebUI、不调用任何在线模型。
 Offline prompt assembler: builds e621-style tag prompts locally. No network, no WebUI, no online models.
@@ -11,26 +11,18 @@ Full guide in USAGE.md; boundaries and disclaimer in NOTICE.md (both Chinese + E
 
 启动 / Launch
 -------------
-中文：双击 DHZ-ata-v0.56.exe 打开图形界面。命令行（不弹窗）：
-English: Double-click DHZ-ata-v0.56.exe for the GUI. Command line (no window):
+中文：双击 DHZ-ata-v0.57.exe 打开图形界面。命令行（不弹窗）：
+English: Double-click DHZ-ata-v0.57.exe for the GUI. Command line (no window):
 
-  DHZ-ata-v0.56.exe --count 20 --seed 1
-  DHZ-ata-v0.56.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-  DHZ-ata-v0.56.exe --count 10 --mode duo --nsfw
-  DHZ-ata-v0.56.exe --selftest
+  DHZ-ata-v0.57.exe --count 20 --seed 1
+  DHZ-ata-v0.57.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+  DHZ-ata-v0.57.exe --count 10 --mode duo --nsfw
+  DHZ-ata-v0.57.exe --selftest
 
-ver0.56 更新摘要 / Highlights in ver0.56
+ver0.57 更新摘要 / Highlights in ver0.57
 ----------------------------------------
-- 视角与机位：辅助视角池精简、机位权重归一、视角族互斥与别名归一。
-  Views and camera: slimmer auxiliary-view pool, normalised camera weights, exclusive view families and alias normalisation.
-- 界面槽位：新增独立「眼向」槽；双人关系块移入互动段。
-  UI slots: new eye-direction slot; duo relationship block moved into the interaction area.
-- 安全默认与预置档：启动即套用安全默认；内置「安全预置档（ver0.56）」。
-  Safe defaults and preset: safe defaults applied on startup; bundled "Safe preset (ver0.56)".
-- 物种与数据：物种表整理、IP 角色跳过部分外观槽位、新增室内背景。
-  Species and data: species tables cleaned; IP characters skip some appearance slots; new indoor backgrounds.
-- 完整更新摘要见 CHANGELOG_ver0.56.md。
-  Full summary in CHANGELOG_ver0.56.md.
+- 本版本主要是针对 NSFW 相关内容的拓展与修补，另含若干缺陷修复与数据更新；详见 CHANGELOG_ver0.57.md。
+  This release is mainly NSFW-related expansions and fixes, plus assorted bug fixes and data updates; see CHANGELOG_ver0.57.md.
 
 画幅建议 / Canvas suggestion
 ---------------------------
@@ -72,7 +64,7 @@ ver0.56 更新摘要 / Highlights in ver0.56
 
 目录说明 / Files
 ----------------
-  DHZ-ata-v0.56.exe   启动器 / launcher
+  DHZ-ata-v0.57.exe   启动器 / launcher
   _internal\          运行时与打包代码（不要删、不要单独搬走） / runtime, keep together
   data\               规则与词库数据，可直接编辑（改完不用重打） / editable data:
                         150_rules.json               主规则表 / main rules
@@ -99,6 +91,7 @@ Move the whole folder; any path (spaces/CJK ok). Do not move the exe alone.
 
 版本 / Version
 --------------
+2026-12-20 · ver0.57（发布档 / release）—— 见 CHANGELOG_ver0.57.md
 2026-12-19 · ver0.56（发布档 / release）—— 见 CHANGELOG_ver0.56.md
 2026-12-18 · ver0.55（发布 / release）
 2026-12-14/15 · ver0.54（发布 / release）

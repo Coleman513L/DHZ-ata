@@ -346,7 +346,6 @@ toothed_whale,海洋,17975,3,1,语料,toothed_whale,可用,,skin
 oceanic_dolphin,海洋,15361,3,1,语料,oceanic_dolphin,可用,,skin
 harbor_seal,海洋,88,3,1,语料,harbor_seal,可用,,fur
 shark_female,海洋,0,3,1,语料,shark_female,死标签,,skin
-starfish,海洋,3153,2,1,语料,starfish,可用,,skin
 requiem_shark,海洋,4047,1,1,语料,requiem_shark,可用,,skin
 furred_shark,海洋,836,1,1,语料,furred_shark,可用,,fur
 furred_fish,海洋,147,1,1,语料,furred_fish,可用,,fur
@@ -376,7 +375,6 @@ alligatorid,爬行/两栖,19514,5,1,语料,alligatorid,可用,,scales
 salamander,爬行/两栖,8753,2,1,语料,salamander,可用,,skin
 axolotl,爬行/两栖,4537,2,1,语料,axolotl,可用,,skin
 saltwater_crocodile,爬行/两栖,79,2,1,语料,saltwater_crocodile,可用,,scales
-turtle,爬行/两栖,10484,1,1,语料,turtle,可用,,scales
 frog,爬行/两栖,15265,0,0,词库,frog,可用,,skin
 goat,牛/鹿科,88805,34,5,语料,goat,可用,brown_fur,fur
 cow,牛/鹿科,0,7,4,语料,cow,死标签,multicolored_fur,fur

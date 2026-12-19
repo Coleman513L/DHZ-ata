@@ -415,7 +415,6 @@ mouse_girl,真实动物,啮齿/兔,未细分,mouse_girl,0,3,啮齿/兔
 gecko,真实动物,壁虎科,未细分,gecko,4607,2,爬行/两栖
 t-rex,真实动物,暴龙科,未细分,t-rex,0,1,其它
 beaver,真实动物,河狸科,未细分,beaver,5711,2,啮齿/兔
-starfish,真实动物,海星纲,未细分,starfish,3153,2,海洋
 furred_fish,真实动物,海洋,未细分,furred_fish,147,1,海洋
 shark_boy,真实动物,海洋,未细分,shark_boy,1,13,海洋
 marine,真实动物,海洋,未细分,marine,0,30,海洋
@@ -539,7 +538,6 @@ furry_dragon,真实动物,龙/鳞龙,未细分,furry_dragon,0,4,龙/鳞龙
 dragon_girl,真实动物,龙/鳞龙,未细分,dragon_girl,0,3,龙/鳞龙
 white_dragon,真实动物,龙/鳞龙,未细分,white_dragon,0,1,龙/鳞龙
 green_dragon,真实动物,龙/鳞龙,未细分,green_dragon,0,1,龙/鳞龙
-turtle,真实动物,龟科,未细分,turtle,10484,1,爬行/两栖
 western_dragon,虚构·神话,dragon,未细分,western_dragon,64365,11,龙/鳞龙
 furred_dragon,虚构·神话,dragon,未细分,furred_dragon,48718,15,龙/鳞龙
 eastern_dragon,虚构·神话,dragon,未细分,eastern_dragon,20655,24,龙/鳞龙

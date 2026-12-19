@@ -1,4 +1,4 @@
-# DHZ 组装器 ver0.56 注意事项
+# DHZ 组装器 ver0.57 注意事项
 
 本文件是发布档的边界与使用提醒，和 `USAGE.md` 配套。使用前请先读一遍。
 
@@ -39,7 +39,7 @@
 ## 4. 安全默认与开关
 
 - 启动默认：单人、随机不开、NSFW 分支不开、安全默认勾选、字号 10、界面语言英文。
-- 安全默认会套用 28 条禁止：画质门 4 词 + 画师门全部叶 + 主题门除 None 外全部叶（含 POV 细支）；其余门保持自动。载入预置档先重置再套用；内置「安全预置档（ver0.56）」在此基础上再禁 female / gynomorph / futa（共 31 条禁止）。
+- 安全默认会套用 28 条禁止：画质门 4 词 + 画师门全部叶 + 主题门除 None 外全部叶（含 POV 细支）；其余门保持自动。载入预置档先重置再套用；内置「安全预置档（ver0.57）」禁画质 4 词 + 主题门 9 个非 POV 主题 + 性别 gynomorph / futa（共 15 条禁止；male / female 与 POV/None 主题默认），载入时一并关闭一键人类 / 一键 furry / BREAK 分段三个开关；画师门全部默认。
 - `furry` 默认开；`人类` 默认关。人类门关闭时，human、人种/肤色/发型以及
   1boy/1girl/2boys/2girls 会从结果里剥掉；打开后直接强制 human，并禁用 anthro
   与普通真实动物物种（保留 demon / angel 等神话、拟态、半人半兽、幽灵、机器人、IP 角色）。
@@ -58,11 +58,11 @@
 
 ## 6. 版本与备份
 
-- **ver0.56** 是发布档：画师清空、保留空槽位，附使用说明/注意事项。
+- **ver0.57** 是发布档：画师清空、保留空槽位，附使用说明/注意事项。
 - **ver0.4 个人档**（含 30 个画师标签、个人状态）只作本地备份，不随发布包分发；
   路径见 `版本备份\ver0.4_个人档_20261213`。
 - 不要把个人档的 `data` 或 `%APPDATA%\DHZ` 状态混进发布包；发布前用干净目录重打包。
-- 版本号在标题栏和 `PACKAGE_INFO.txt` 里；出问题时先确认自己开的是 v0.56 而不是旧包。
+- 版本号在标题栏和 `PACKAGE_INFO.txt` 里；出问题时先确认自己开的是 v0.57 而不是旧包。
 
 ## 7. 出图边界
 
@@ -87,7 +87,7 @@
 
 ---
 
-# DHZ Assembler v0.56 — Notices (English)
+# DHZ Assembler v0.57 — Notices (English)
 
 This file states the release boundaries and reminders; read it with `USAGE.md`.
 
@@ -131,7 +131,7 @@ This file states the release boundaries and reminders; read it with `USAGE.md`.
 ## 4. Defaults and switches
 
 - Startup: solo, random off, NSFW branch off, Safe defaults checked, font 10, UI language English.
-- Safe defaults applies 28 forbids: quality gate 4 words + every artist leaf + every Theme leaf except None (including POV sub-branches); all other gates stay auto. Loading a preset resets first then applies; the bundled "安全预置档（ver0.56）" adds female / gynomorph / futa on top (31 forbids total).
+- Safe defaults applies 28 forbids: quality gate 4 words + every artist leaf + every Theme leaf except None (including POV sub-branches); all other gates stay auto. Loading a preset resets first then applies; the bundled "安全预置档（ver0.57）" forbids the 4 quality words, the 9 non-POV themes and the genders gynomorph / futa (15 forbids total; male / female and POV / None themes stay auto) and switches off the One-click human / One-click furry / BREAK segments toggles on load; artist gates stay auto.
 - `furry` on; `Human` off. With Human off, `human`, race/skin/hair, and
   `1boy/1girl/2boys/2girls` are stripped from results. With Human on, generation is forced
   to `human`, and `anthro` plus ordinary real animals are blocked (demon/angel and other
@@ -152,12 +152,12 @@ This file states the release boundaries and reminders; read it with `USAGE.md`.
 
 ## 6. Versions and backup
 
-- **ver0.56** is the release: artist tags cleared, empty slots kept, with these docs.
+- **ver0.57** is the release: artist tags cleared, empty slots kept, with these docs.
 - **ver0.4 personal build** (30 artist tags and personal state) is a local backup only,
   not distributed with the release; see `版本备份\ver0.4_个人档_20261213`.
 - Do not mix personal `data` or `%APPDATA%\DHZ` state into the release; rebuild from a
   clean directory before publishing.
-- The version is in the title bar and `PACKAGE_INFO.txt`; confirm you opened v0.56, not an old build.
+- The version is in the title bar and `PACKAGE_INFO.txt`; confirm you opened v0.57, not an old build.
 
 ## 7. Generation boundaries
 
