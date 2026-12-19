@@ -1,4 +1,4 @@
-# DHZ 组装器 ver0.55 使用说明（发布档）
+# DHZ 组装器 ver0.56 使用说明（发布档）
 
 DHZ 组装器是一个**离线**的 e621 风格提示词组装工具：本地读 `data\` 里的规则和词池，
 按左栏选择抽词、拼 prompt。不联网、不调用模型、不上传任何数据。
@@ -10,15 +10,15 @@ DHZ 组装器是一个**离线**的 e621 风格提示词组装工具：本地读
 
 ## 1. 启动
 
-双击 `DHZ-ata-v0.55.exe`。首次启动会读 exe 同目录的 `data\`，不会自动联网。
+双击 `DHZ-ata-v0.56.exe`。首次启动会读 exe 同目录的 `data\`，不会自动联网。
 
 命令行（不弹窗）：
 
 ```text
-DHZ-ata-v0.55.exe --count 20 --seed 1
-DHZ-ata-v0.55.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-DHZ-ata-v0.55.exe --count 10 --mode duo --nsfw
-DHZ-ata-v0.55.exe --selftest
+DHZ-ata-v0.56.exe --count 20 --seed 1
+DHZ-ata-v0.56.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+DHZ-ata-v0.56.exe --count 10 --mode duo --nsfw
+DHZ-ata-v0.56.exe --selftest
 ```
 
 - `--seed -1` 表示随机起步；`--count` 默认 10；`--mode solo|duo`。
@@ -29,8 +29,8 @@ DHZ-ata-v0.55.exe --selftest
 
 - **顶栏**：单人 / 双人、种子、随机、条数、NSFW 分支、BREAK 分段、生成。
   右侧：`furry`、`人类` 开关。
-- **左栏「类别门」**：主题 / 物种 / 性别 / 体型 / 器官 / 服装 / 动作 / 机位 / 视角 /
-  景别 / 眼神 / 眼部 / 嘴部 / 表情 / 气体 / 液体 / 场景 / 光 / 媒介 / 画质 / 画师。
+- **左栏「类别门」**：主题 / 物种 / 人类 / 性别 / 体型 / 器官 / 服装 / 动作 / 机位 / 景别 / 辅助视角 /
+  眼神 / 眼部 / 嘴部 / 表情 / 气体 / 液体 / 场景 / 光 / 媒介 / 画质 / 画师。
   门 → 分类 → 叶子；单击展开/收起，叶子可点选。
 - **中栏「结果」**：每条一张卡片，显示「第 N 条 · seed」、检查 / 复制本条。
 - **右栏**：结构检查（按条看数量/物种/性别/各槽位）和参数页（Probability 项）。
@@ -48,9 +48,10 @@ DHZ-ata-v0.55.exe --selftest
 所以「必须」是**保底**，不是「每次必出」；「默认」也不是「提高触发率」。左栏底部
 显示当前选中范围的状态；多选时按组操作。
 
-启动时的「安全默认」会勾上一批主题禁用（见左栏底部文字），这是默认安全边界，
+启动时的「安全默认」会在主题 / 画质 / 画师三层上勾选禁止（画质门 4 词、画师门全部叶、主题门除 None 外全部叶含 POV 细支；左栏底部文字有汇总），这是默认安全边界，
 可以手动改；NSFW 分支默认关闭。`furry` 默认开，`人类` 默认关；顶栏两个开关的标签
-就是「一键 furry / 一键人类」，点一下即整套切换。
+就是「一键 furry / 一键人类」，点一下即整套切换。内置预置档「安全预置档（ver0.56）」
+在安全默认之上再禁 female / gynomorph / futa；载入预置档会先重置再套用。
 
 ## 4. 左栏编辑
 
@@ -109,7 +110,7 @@ furry/分类桥接；手动写进左栏的 furry 词仍保留。
 ## 7. 数据与文件
 
 ```text
-DHZ-ata-v0.55.exe        启动器
+DHZ-ata-v0.56.exe        启动器
 _internal\              运行时（不要删、不要单独搬走）
 data\                   规则与词池，可直接编辑（改完不用重打）
   150_rules.json
@@ -142,7 +143,7 @@ corpus\lexicon\lexicon_states.txt
 
 ---
 
-# DHZ Assembler v0.55 — User Guide (English)
+# DHZ Assembler v0.56 — User Guide (English)
 
 DHZ Assembler is an offline e621-style prompt builder. It reads the local rules and tag
 pools in `data\` and assembles prompts from your left-tree choices. It does not connect to
@@ -153,15 +154,15 @@ add your own if needed. The package contains no images, models, or artist works.
 
 ## 1. Launch
 
-Double-click `DHZ-ata-v0.55.exe`. On first launch it reads `data\` next to the exe.
+Double-click `DHZ-ata-v0.56.exe`. On first launch it reads `data\` next to the exe.
 
 CLI examples:
 
 ```text
-DHZ-ata-v0.55.exe --count 20 --seed 1
-DHZ-ata-v0.55.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-DHZ-ata-v0.55.exe --count 10 --mode duo --nsfw
-DHZ-ata-v0.55.exe --selftest
+DHZ-ata-v0.56.exe --count 20 --seed 1
+DHZ-ata-v0.56.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+DHZ-ata-v0.56.exe --count 10 --mode duo --nsfw
+DHZ-ata-v0.56.exe --selftest
 ```
 
 `--seed -1` starts randomly; `--count` defaults to 10; `--mode solo|duo`.
@@ -172,8 +173,8 @@ DHZ-ata-v0.55.exe --selftest
 
 - **Top bar**: solo/duo, seed, random, count, NSFW branch, BREAK split, Generate.
   Right side: `furry` and `Human` switches.
-- **Left “category gates”**: theme / species / gender / body / genitals / clothing /
-  action / camera / view / shot / gaze / eyes / mouth / expression / gas / liquid /
+- **Left “category gates”**: theme / species / human / gender / body / genitals / clothing /
+  action / camera / shot / auxiliary view / gaze / eyes / mouth / expression / gas / liquid /
   scene / light / medium / quality / artist.
 - **Center “Results”**: one card per prompt with “#N · seed”, Check, Copy.
 - **Right column**: structure check (counts, species, gender, slots) and Parameters.
@@ -192,10 +193,13 @@ DHZ-ata-v0.55.exe --selftest
 “Must” is therefore a fallback, not “always appears”; “Default” does not raise the rate.
 The bottom bar shows the state of the current selection; multi-select acts on groups.
 
-At startup, “Safe defaults” checks a set of theme bans (listed above the buttons). This is
-a default safety boundary, editable by the user; the NSFW branch is off by default.
-`furry` is on by default, `Human` is off by default; the two top-bar switches are
-labelled “One-click furry / One-click human” and flip the whole mode in one click.
+At startup, “Safe defaults” checks bans at three gates (quality gate 4 words, every artist
+leaf, and every Theme leaf except None including POV sub-branches; summarised above the
+buttons). This is a default safety boundary, editable by the user; the NSFW branch is off
+by default. `furry` is on by default, `Human` is off by default; the two top-bar switches
+are labelled “One-click furry / One-click human” and flip the whole mode in one click.
+The bundled preset “安全预置档（ver0.56）” adds female / gynomorph / futa forbids on top of
+Safe defaults; loading a preset resets everything first.
 
 ## 4. Editing the left tree
 
@@ -267,7 +271,7 @@ and no `furry`; human off gives normal `anthro,furry,dog,...`, with no `human` a
 ## 7. Files
 
 ```text
-DHZ-ata-v0.55.exe        launcher
+DHZ-ata-v0.56.exe        launcher
 _internal\              runtime (do not delete or move separately)
 data\                   rules and pools, editable without rebuilding
 corpus\lexicon\lexicon_states.txt

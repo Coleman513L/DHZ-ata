@@ -604,6 +604,27 @@
         "light spots"
       ],
       "indoor": true
+    },
+    "地牢": {
+      "spaces": [
+        "dungeon",
+        "sex_dungeon",
+        "bdsm_dungeon",
+        "bdsm_room"
+      ],
+      "grounds": [
+        "dirty floor",
+        "stone floor",
+        "concrete floor"
+      ],
+      "anchors": [
+        "iron bars",
+        "crate stack"
+      ],
+      "fg": [
+        "light spots"
+      ],
+      "indoor": true
     }
   },
   "env_prob": 0.3,

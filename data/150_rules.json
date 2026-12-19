@@ -4,6 +4,19 @@
   "title": "DHZ 组装规则表",
   "note": "生成器与自检共用这一份规则。改规则只改本文件，不改代码。check 段是 check_prompt 的 14 条自检，gate 段是 assemble_random 的 9 条生成门。来源：140 §10、141、142。",
   "params": {
+    "ip_skip_slots": {
+      "men": [
+        "宝可梦",
+        "数码宝贝"
+      ],
+      "ke": [
+        "最终幻想",
+        "地狱客栈",
+        "星际火狐",
+        "SCP",
+        "怪物猎人"
+      ]
+    },
     "genders": [
       "female",
       "male",
@@ -292,21 +305,19 @@
     ],
     "extras_prob": 0.4,
     "camera": {
-      "front_view": 0.264,
-      "from_side": 0.088,
-      "rear_view": 0.106
+      "front_view": 0.576,
+      "from_side": 0.192,
+      "rear_view": 0.232
     },
     "camera_aux_prob": 0.492,
     "camera_aux": {
       "low-angle_view": 0.088,
-      "high-angle_view": 0.088,
+      "high-angle_view": 0.118,
       "worm's-eye_view": 0.044,
       "bird's-eye_view": 0.035,
       "dutch_angle": 0.07,
       "foreshortening": 0.097,
-      "dynamic_angle": 0.04,
-      "from_above": 0.02,
-      "high_angle": 0.01
+      "dynamic_angle": 0.04
     },
     "shot": [
       "cowboy shot",
@@ -727,7 +738,11 @@
       "bathhouse interior",
       "hallway",
       "staircase",
-      "elevator hall"
+      "elevator hall",
+      "dungeon",
+      "sex_dungeon",
+      "bdsm_dungeon",
+      "bdsm_room"
     ],
     "compose": [
       "kneeling",
@@ -882,36 +897,8 @@
       "futa_futa": 0.01,
       "gynomorph_futa": 0.01
     },
-    "duo_pride_prob": {
-      "male_male": 0.45,
-      "female_female": 0.55,
-      "male_female": 0.0,
-      "default": 0.15
-    },
-    "duo_pride_tags": {
-      "male_male": {
-        "lgbt_pride": 0.3,
-        "lgbt_pride_month": 0.12,
-        "super_gay": 0.26,
-        "pride_colors": 0.16,
-        "pride_color_flag": 0.16
-      },
-      "female_female": {
-        "lesbian_pride_colors": 0.3,
-        "sapphic_pride_colors": 0.2,
-        "lgbt_pride": 0.2,
-        "lgbt_pride_month": 0.1,
-        "pride_colors": 0.1,
-        "pride_color_flag": 0.1
-      },
-      "default": {
-        "lgbt_pride": 0.4,
-        "lgbt_pride_month": 0.15,
-        "pride_colors": 0.2,
-        "pride_color_flag": 0.15,
-        "rainbow_pride_colors": 0.1
-      }
-    },
+    "duo_pride_prob": {},
+    "duo_pride_tags": {},
     "duo_size_words": {
       "male": "male",
       "female": "female",
@@ -1221,68 +1208,22 @@
       "cock_vore"
     ],
     "lgbt_solo_tags": {
-      "female": {
-        "lesbian": 0.4,
-        "sapphic": 0.25,
-        "yuri": 0.15,
-        "butch_lesbian": 0.1,
-        "bisexual": 0.1
-      },
       "male": {
-        "gay": 0.38,
-        "bara": 0.24,
-        "yaoi": 0.14,
-        "femboy": 0.12,
-        "bisexual": 0.12
+        "barazoku": 0.5,
+        "femboy": 0.5
       },
-      "gynomorph": {
-        "bisexual": 0.35,
-        "pansexual": 0.25,
-        "sapphic": 0.25,
-        "lgbt": 0.15
-      },
-      "futa": {
-        "bisexual": 0.35,
-        "pansexual": 0.25,
-        "sapphic": 0.25,
-        "lgbt": 0.15
-      },
-      "default": {
-        "lgbt": 0.5,
-        "bisexual": 0.3,
-        "pansexual": 0.2
+      "female": {
+        "lesbian": 1.0
       }
     },
-    "lgbt_pride_tags": {
-      "lgbt_pride": 0.35,
-      "lgbt_pride_month": 0.15,
-      "pride_colors": 0.2,
-      "pride_color_flag": 0.15,
-      "rainbow_pride_colors": 0.15
-    },
-    "solo_lgbt_pride_prob": 0.3,
+    "lgbt_pride_tags": {},
+    "solo_lgbt_pride_prob": 0.0,
     "duo_lgbt_tags": {
       "male_male": {
-        "gay": 0.32,
-        "bara": 0.22,
-        "yaoi": 0.14,
-        "lgbt": 0.12,
-        "femboy": 0.08,
-        "bisexual": 0.12
+        "gay_couple": 1.0
       },
       "female_female": {
-        "lesbian": 0.34,
-        "sapphic": 0.22,
-        "yuri": 0.14,
-        "butch_lesbian": 0.1,
-        "lesbian_couple": 0.08,
-        "lgbt": 0.12
-      },
-      "default": {
-        "bisexual": 0.32,
-        "pansexual": 0.22,
-        "lgbt": 0.26,
-        "sapphic": 0.2
+        "lesbian_couple": 1.0
       }
     },
     "duo_roles": {
@@ -1950,7 +1891,6 @@
       "wink": 0.06,
       "half-closed_eyes": 0.08,
       "lidded_eyes": 0.04,
-      "eye_roll": 0.05,
       "scowl": 0.04,
       "pouting": 0.04,
       "smug": 0.095
@@ -3013,7 +2953,6 @@
       "sweater": [
         "sweater",
         "turtleneck",
-        "keyhole_turtleneck",
         "sweatshirt",
         "virgin_killer_sweater"
       ],
@@ -3217,7 +3156,7 @@
       "hand": 0.1
     },
     "cloth_effect_weights": {
-      "": 0.47,
+      "": 0.43,
       "tight_clothing": 0.14,
       "open_clothing": 0.1,
       "clothing_lift": 0.08,
@@ -3225,7 +3164,9 @@
       "wet_clothing": 0.06,
       "translucent_clothing": 0.05,
       "torn_clothing": 0.02,
-      "oversized_clothing": 0.02
+      "oversized_clothing": 0.02,
+      "cutout": 0.02,
+      "furgonomics": 0.02
     },
     "cloth_female_only_subcats": [
       "skirt",
@@ -3746,7 +3687,9 @@
       "accipitrid",
       "anatid",
       "鸥科"
-    ]
+    ],
+    "eye_roll_prob": 0.035,
+    "eye_roll_ahegao_prob": 0.35
   },
   "aliases": {
     "fat": "overweight",
@@ -4018,7 +3961,7 @@
         "dof": "depth of field"
       },
       "msg_hdr": "写了 hdr，偏冷偏蓝，禁止",
-      "msg_dr": "wide dynamic range 按新口径写（2026-12-12），与 depth of field 同用",
+      "msg_dr": "与 depth of field 同用",
       "msg_dof": "depth of field 单独用，合规",
       "label": "⑧景深"
     },
@@ -4059,6 +4002,32 @@
       "msg_warn": "{n} 个词不在官方词库/别名/wiki 名单： {list}",
       "msg_ok": "全部命中官方词库 / 别名 / wiki 名单",
       "label": "⑨词库"
+    },
+    {
+      "id": "C15",
+      "kind": "nudity_cover",
+      "params": {
+        "nude": [
+          "nude"
+        ],
+        "genital": [
+          "penis",
+          "balls",
+          "testicles",
+          "testicle",
+          "vulva",
+          "cloaca",
+          "anus",
+          "hemipenes"
+        ],
+        "cover": [
+          "crotch_tuft",
+          "featureless_crotch"
+        ]
+      },
+      "msg_ok": "nude 裸体判定完成",
+      "msg_warn": "nude 视为裸体：无生殖器（SFW）时应带 crotch_tuft 或 featureless_crotch",
+      "label": "⑪裸体"
     }
   ],
   "gate": [

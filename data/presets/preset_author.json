@@ -1,493 +1,163 @@
 {
   "version": 1,
-  "name": "作者配置（97 物种禁）",
-  "name_en": "Author preset (97 species bans)",
-  "saved_at": "2026-12-14T21:00:30",
-  "note": "作者配置：仅临时禁用 97 个容易出错 / 不适合多数模型生成的物种科目（默认所有顶部主题保持关闭，本档不改变程序默认与主题开关）。仅作起点，用户可自由启用或继续自定义。",
+  "name": "安全预置档（ver0.56）",
+  "name_en": "Safe preset (ver0.56)",
+  "saved_at": "2026-12-18T22:11:23",
+  "note": "基于新安全默认（画质/画师/主题（除 None）/POV 禁止）：加载时先重置全部状态再套用；性别仅保留 male（female/gynomorph/futa 禁止）；画师门全部默认。",
   "states": [
     [
-      "species",
-      "alien",
+      "quality",
+      "2D 动画",
       "forb"
     ],
     [
-      "species",
-      "arthropod_(species)",
+      "quality",
+      "厚涂",
       "forb"
     ],
     [
-      "species",
-      "butterfly_(species)",
+      "quality",
+      "3D",
       "forb"
     ],
     [
-      "species",
-      "firefly_(species)",
+      "quality",
+      "写实",
       "forb"
     ],
     [
-      "species",
-      "insect_(species)",
+      "theme",
+      "tentacles",
       "forb"
     ],
     [
-      "species",
-      "aquatic_gastropod",
+      "theme",
+      "vore",
       "forb"
     ],
     [
-      "species",
-      "arthropod_girl",
+      "theme",
+      "bdsm",
       "forb"
     ],
     [
-      "species",
-      "avian",
+      "theme",
+      "incest",
       "forb"
     ],
     [
-      "species",
-      "baron_of_hell",
+      "theme",
+      "lgbt",
       "forb"
     ],
     [
-      "species",
-      "bee",
+      "theme",
+      "gigantic/hyper",
       "forb"
     ],
     [
-      "species",
-      "beetle",
+      "theme",
+      "taur",
       "forb"
     ],
     [
-      "species",
-      "boss_monster_(undertale)",
+      "theme",
+      "feral",
       "forb"
     ],
     [
-      "species",
-      "butterfly",
+      "theme",
+      "serpentine",
       "forb"
     ],
     [
-      "species",
-      "catfish",
+      "theme",
+      "POV",
       "forb"
     ],
     [
-      "species",
-      "centaur",
+      "theme",
+      "receiving_pov",
       "forb"
     ],
     [
-      "species",
-      "cephalopod",
+      "theme",
+      "penetrating_pov",
       "forb"
     ],
     [
-      "species",
-      "changeling_(mlp)",
+      "theme",
+      "male_pov",
       "forb"
     ],
     [
-      "species",
-      "charr",
+      "theme",
+      "female_pov",
       "forb"
     ],
     [
-      "species",
-      "chicken",
+      "theme",
+      "young_pov",
       "forb"
     ],
     [
-      "species",
-      "chocobo",
+      "theme",
+      "older_pov",
       "forb"
     ],
     [
-      "species",
-      "corvus_(genus)",
+      "theme",
+      "dominant_pov",
       "forb"
     ],
     [
-      "species",
-      "crow",
+      "theme",
+      "submissive_pov",
       "forb"
     ],
     [
-      "species",
-      "deity",
+      "theme",
+      "human_on_anthro",
       "forb"
     ],
     [
-      "species",
-      "demon",
+      "theme",
+      "anthro_penetrating_human",
       "forb"
     ],
     [
-      "species",
-      "domestic_pig",
+      "theme",
+      "human_on_feral",
       "forb"
     ],
     [
-      "species",
-      "dragon_boy",
+      "theme",
+      "feral_penetrating_human",
       "forb"
     ],
     [
-      "species",
-      "dug",
+      "theme",
+      "first_person_view",
       "forb"
     ],
     [
-      "species",
-      "eagle",
+      "theme",
+      "pov_hands",
       "forb"
     ],
     [
-      "species",
-      "eldritch_creature",
+      "gender",
+      "female",
       "forb"
     ],
     [
-      "species",
-      "elemental_creature",
+      "gender",
+      "gynomorph",
       "forb"
     ],
     [
-      "species",
-      "elf",
-      "forb"
-    ],
-    [
-      "species",
-      "experiment_(lilo_and_stitch)",
-      "forb"
-    ],
-    [
-      "species",
-      "fallen_angel",
-      "forb"
-    ],
-    [
-      "species",
-      "firefly",
-      "forb"
-    ],
-    [
-      "species",
-      "furred_fish",
-      "forb"
-    ],
-    [
-      "species",
-      "gargoyle",
-      "forb"
-    ],
-    [
-      "species",
-      "genie",
-      "forb"
-    ],
-    [
-      "species",
-      "gnoll",
-      "forb"
-    ],
-    [
-      "species",
-      "goblin",
-      "forb"
-    ],
-    [
-      "species",
-      "goo_creature",
-      "forb"
-    ],
-    [
-      "species",
-      "grunt",
-      "forb"
-    ],
-    [
-      "species",
-      "gryphon",
-      "forb"
-    ],
-    [
-      "species",
-      "guardian_force",
-      "forb"
-    ],
-    [
-      "species",
-      "guardian_spirit",
-      "forb"
-    ],
-    [
-      "species",
-      "gungan",
-      "forb"
-    ],
-    [
-      "species",
-      "haplorhine",
-      "forb"
-    ],
-    [
-      "species",
-      "hedgehog",
-      "forb"
-    ],
-    [
-      "species",
-      "hercules_beetle",
-      "forb"
-    ],
-    [
-      "species",
-      "hippogriff",
-      "forb"
-    ],
-    [
-      "species",
-      "hrothgar",
-      "forb"
-    ],
-    [
-      "species",
-      "human",
-      "forb"
-    ],
-    [
-      "species",
-      "imp",
-      "forb"
-    ],
-    [
-      "species",
-      "jiangshi",
-      "forb"
-    ],
-    [
-      "species",
-      "malo",
-      "forb"
-    ],
-    [
-      "species",
-      "mantis",
-      "forb"
-    ],
-    [
-      "species",
-      "mimic_chest",
-      "forb"
-    ],
-    [
-      "species",
-      "mind_flayer",
-      "forb"
-    ],
-    [
-      "species",
-      "monkey",
-      "forb"
-    ],
-    [
-      "species",
-      "moth",
-      "forb"
-    ],
-    [
-      "species",
-      "mythological_avian",
-      "forb"
-    ],
-    [
-      "species",
-      "mythological_equine",
-      "forb"
-    ],
-    [
-      "species",
-      "na'vi",
-      "forb"
-    ],
-    [
-      "species",
-      "nautolan",
-      "forb"
-    ],
-    [
-      "species",
-      "octopus",
-      "forb"
-    ],
-    [
-      "species",
-      "oni",
-      "forb"
-    ],
-    [
-      "species",
-      "orc",
-      "forb"
-    ],
-    [
-      "species",
-      "otolla_gungan",
-      "forb"
-    ],
-    [
-      "species",
-      "owl",
-      "forb"
-    ],
-    [
-      "species",
-      "parrot",
-      "forb"
-    ],
-    [
-      "species",
-      "phoenix",
-      "forb"
-    ],
-    [
-      "species",
-      "plant_monster",
-      "forb"
-    ],
-    [
-      "species",
-      "prinny",
-      "forb"
-    ],
-    [
-      "species",
-      "raven",
-      "forb"
-    ],
-    [
-      "species",
-      "rhinoceros_beetle",
-      "forb"
-    ],
-    [
-      "species",
-      "shadow_creature",
-      "forb"
-    ],
-    [
-      "species",
-      "shark_boy",
-      "forb"
-    ],
-    [
-      "species",
-      "skaven",
-      "forb"
-    ],
-    [
-      "species",
-      "spider",
-      "forb"
-    ],
-    [
-      "species",
-      "starfish",
-      "forb"
-    ],
-    [
-      "species",
-      "stoneborn",
-      "forb"
-    ],
-    [
-      "species",
-      "succubus",
-      "forb"
-    ],
-    [
-      "species",
-      "suid",
-      "forb"
-    ],
-    [
-      "species",
-      "suine",
-      "forb"
-    ],
-    [
-      "species",
-      "sus_(pig)",
-      "forb"
-    ],
-    [
-      "species",
-      "thorny_devil",
-      "forb"
-    ],
-    [
-      "species",
-      "trandoshan",
-      "forb"
-    ],
-    [
-      "species",
-      "turtle",
-      "forb"
-    ],
-    [
-      "species",
-      "unicorn",
-      "forb"
-    ],
-    [
-      "species",
-      "variant",
-      "forb"
-    ],
-    [
-      "species",
-      "wild_boar",
-      "forb"
-    ],
-    [
-      "species",
-      "winged_unicorn",
-      "forb"
-    ],
-    [
-      "species",
-      "worgen",
-      "forb"
-    ],
-    [
-      "species",
-      "xenomorph",
-      "forb"
-    ],
-    [
-      "species",
-      "yautja",
-      "forb"
-    ],
-    [
-      "species",
-      "yeti",
-      "forb"
-    ],
-    [
-      "species",
-      "yordle",
-      "forb"
-    ],
-    [
-      "species",
-      "zygerrian",
+      "gender",
+      "futa",
       "forb"
     ]
   ]

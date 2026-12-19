@@ -318,6 +318,30 @@ def _absolute_words(ctx, rp, msg):
     return [("WARN", msg["warn"].format(w=w)) for w in rp["words"] if w in ctx["plain"]]
 
 
+def _nudity_cover(ctx, rp, msg):
+    """K：nude 视为裸体。有生殖器词（NSFW）时裸体成立；
+    无生殖器词（SFW）时必须带 crotch_tuft / featureless_crotch 遮蔽词。"""
+    nude = set(rp.get("nude") or ["nude"])
+    toks = ctx["set"]
+    if not (toks & nude):
+        return []
+    gen = set(rp.get("genital") or ())
+    has_gen = bool(toks & gen)
+    if not has_gen:
+        for t in toks:
+            parts = set(re.split(r"[_\-\s]+", str(t).lower()))
+            if parts & {"penis", "balls", "testicle", "testicles", "vulva",
+                        "cloaca", "anus", "pussy", "vagina"}:
+                has_gen = True
+                break
+    if has_gen:
+        return [("OK", msg.get("ok") or "nude：NSFW 裸体")]
+    if toks & set(rp.get("cover") or ()):
+        return [("OK", msg.get("ok") or "nude：SFW 已遮蔽")]
+    return [("WARN", msg.get("warn")
+             or "nude 视为裸体：无生殖器（SFW）时应带 crotch_tuft 或 featureless_crotch")]
+
+
 def _lexicon(ctx, rp, msg):
     # 画师锚写作 <by a, by b>，token 会带尖括号和 "by " 前缀
     def _tok(t):
@@ -351,6 +375,7 @@ HANDLERS = {
     "teeth": _teeth,
     "absolute_words": _absolute_words,
     "lexicon": _lexicon,
+    "nudity_cover": _nudity_cover,
 }
 MSG_KEYS = ("ok", "bad", "none", "multi", "miss", "warn", "detail", "many",
             "hdr", "dr", "dof", "msg")

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """DHZ 组装器 ver0.5 —— 类别树 / 标签编辑 / 结果 / 结构检查（自适应三栏）。
 
-ver0.4（批准）：
+ver0.4 改动：
 - 左栏全部叶子可双击改名、右键增删；场景/物种分支可加分类；删除先确认。
 - 自定义标签写 %APPDATA%\\DHZ\\tag_tree.json，不改包内数据；生成时按权重进词池。
 - BREAK 分段可关（ComfyUI 不认 A1111 的 BREAK）。
@@ -27,7 +27,7 @@ import dhz_paths as DP  # noqa: E402
 from dhz_i18n import tr, gate_label, sub_label, cat_label, param_label, spec_label, LANG_DEFAULT  # noqa: E402
 
 APP = "DHZ 组装器"
-VER = "ver0.55"
+VER = "ver0.56"
 
 DISCLAIMER = ("本工具仅为提示词分类与拼装工具，不内置任何画师标签，也不包含任何图片或模型。"
               "左栏全部词条可由使用者自行添加、改名、删除；使用者录入的内容、生成的提示词及由此产生的图片，"
@@ -116,7 +116,7 @@ def _build_species_tree(rows):
         if men == '上位词':
             continue
         tree.setdefault(men, {}).setdefault(ke, {}).setdefault(shu, []).append((posts, sp))
-    # 空分支骨架：保留门/科/属（细支槽位），不预置叶子；用户可右键添加标签。
+    # 空分支骨架：保留门/科/属（细支槽位），不预置叶子；可右键添加标签。
     for men, kes in _blank_species_branches().items():
         if not isinstance(kes, dict):
             continue
@@ -457,7 +457,7 @@ PARAM_GROUP = {
     "duo_relation_weights": "双人关系",
     "duo_role_weights": "双人角色",
     "pov_age_weight": "POV 年龄",
-    # —— 2026-12-12 21:35 待办 5：补齐剩余参数的中文名 ——
+    # —— 补齐剩余参数的中文名 ——
     "abs_prob": "腹部细节概率",
     "abs_variants": "腹部变体",
     "action_min_docs": "动作词最低帖数",
@@ -595,6 +595,8 @@ PARAM_GROUP = {
     "mouth_sfw_extra_weights": "口部小动作权重",
     "eye_expression_prob": "眼部表情概率",
     "eye_expression_weights": "眼部表情权重",
+    "eye_roll_prob": "眼向概率（eye_roll 独立槽）",
+    "eye_roll_ahegao_prob": "眼向配 ahegao 概率（NSFW）",
     "duo_vore_flavor_weights": "双人 vore 风味权重",
     "duo_vore_flavor_tags": "双人 vore 风味词",
     "mouth_nsfw": "嘴部动作（NSFW）",
@@ -863,7 +865,7 @@ class App:
         self.break_on = bool(TS.load_setting("break", True))
         A.set_break(self.break_on)
         # 默认一键 furry（人类关）。老配置只迁移一次，
-        # 迁移后用户手动改的开关照旧保存、不被覆盖。
+        # 迁移后手动改的开关照旧保存、不被覆盖。
         if TS.load_setting("defaults_v051", None) != 1:
             TS.save_setting("furry", True)
             TS.save_setting("human", False)
@@ -1216,7 +1218,7 @@ class App:
         # 换成直接打开使用说明的按钮。
         self._btn(bb, "📖 " + self.T("usage_btn"), self._open_guide, padx=4, fs=self.font_size).grid(
             row=3, column=1, sticky="ew", padx=2, pady=2)
-        # 预置档：data\presets\*.json（作者自用微调档），一键加载，不改变默认。
+        # 预置档：data\presets\*.json（内置预置档），一键加载，不改变默认。
         self._btn(bb, "🎛 " + self.T("preset_btn"), self._load_preset, padx=4, fs=self.font_size).grid(
             row=4, column=0, columnspan=2, sticky="ew", padx=2, pady=2)
 
@@ -1896,7 +1898,13 @@ class App:
         for iid in ids:
             kind, gkey, name, _val = self.nodes[iid]
             if name == "gigantic/hyper":
-                # 批量选择：把体型/器官里所有 gigantic_* / hyper_* 叶子设成同一状态。
+                # J：「必须」= 该组至少一个，不再把全部 gigantic_*/hyper_* 批量设为必须。
+                # 「禁止」仍批量禁止全部成员（阻止超级词泄漏）。
+                if st == "req":
+                    self.state[(gkey, name)] = "req"
+                    self._mark(iid, kind, name, st)
+                    self.status.configure(text="%s → ≥1" % name)
+                    continue
                 hit = 0
                 for jid, (k2, gk2, n2, _v2) in list(self.nodes.items()):
                     if k2 != "leaf" or n2 == name:
@@ -1929,27 +1937,21 @@ class App:
         return bool(toks & self.SAFE_TOKENS)
 
     def reset_safe(self):
-        """全部还原为默认，并禁掉 taur/feral/vore/tentacles/goo；
-        BDSM 主题及其 collar/cuff 等配件一并禁掉。"""
+        """新安全默认档 —
+        画质门、画师门、主题门（除 None 外全部，含 10 个主题与 POV 细支）禁止；
+        其余所有树标签默认（auto）。"""
         self.state.clear()
         n = 0
         for iid, (kind, gkey, name, _val) in list(self.nodes.items()):
             if kind != "leaf":
                 continue
-            if self._safe_hit(name):
+            if gkey in ("quality", "artist") or (gkey == "theme" and name != ""):
                 self.state[(gkey, name)] = "forb"
                 self._mark(iid, "leaf", name, "forb")
                 n += 1
             else:
                 self._mark(iid, "leaf", name, "auto")
-        # 顶层主题（gigantic/hyper、taur、feral、bestiality）在安全默认下也标记为禁止。
-        # gigantic/hyper 的成员叶子已由 _safe_hit 逐个禁；组项本身含 "/" 不会被命中，这里补标。
-        for iid, (kind, gkey, name, _val) in list(self.nodes.items()):
-            if kind == "leaf" and name in ("gigantic/hyper", "taur", "feral", "serpentine", "bestiality"):
-                self.state[(gkey, name)] = "forb"
-                self._mark(iid, kind, name, "forb")
-                n += 1
-        self.safe_form = True
+        self.safe_form = False
         self.status.configure(text=self.T("safe_done") % n)
 
     # ---------------- 启用状态单槽存档 ----------------
@@ -1999,7 +2001,7 @@ class App:
         self.status.configure(text=msg)
 
     def _load_preset(self):
-        """加载 data\\presets 下的预置档（作者自用微调）。"""
+        """加载 data\\presets 下的预置档（内置预置）。"""
         import glob
         paths = sorted(glob.glob(os.path.join(DP.ROOT, "data", "presets", "*.json")))
         if not paths:
@@ -2019,8 +2021,9 @@ class App:
         label = label or str(meta.get("name") or "").strip() or note.split("：")[0] or os.path.splitext(os.path.basename(path))[0]
         if not self._ask(self.T("preset_btn"), self.T("preset_confirm") % label):
             return
-        # 预置档只叠加自身条目（作者档=97 物种禁），不抹掉用户已选的人类人数/人种等状态。
-        self._apply_states(states, "", merge=True)
+        # 预置档是完整基线（新 reset_safe + 性别仅 male + 画师默认），
+        # 加载时先全部重置为 auto 再套用，避免旧安全默认残留的画师/主题禁止状态。
+        self._apply_states(states, "", merge=False)
         self.status.configure(text=self.T("preset_loaded") % (label, len(states)))
 
     # ---------------- actions ----------------
@@ -2145,6 +2148,21 @@ class App:
         _pov_state = self.state.get(("theme", "POV"), "auto")
         must = [w for w in must if w != "POV"]
         forb = [w for w in forb if w != "POV"]
+        # J：「必须」组语义 = 该组至少一个；gigantic/hyper 组来自主题门状态标记。
+        _ma = []
+        if self.state.get(("theme", "gigantic/hyper"), "auto") == "req":
+            _gh_set = set()
+            for (_k, _gk, _n, _v) in self.nodes.values():
+                if _k == "leaf" and _n != "gigantic/hyper" and (
+                        set(re.split(r"[_\-]", str(_n).lower())) & {"gigantic", "hyper"}):
+                    _gh_set.add(_n)
+            if _gh_set:
+                _gh_forb = {n for (_gk2, n), s2 in self.state.items() if s2 == "forb"}
+                _gh_pool = sorted(_gh_set - _gh_forb)
+                if _gh_pool:
+                    _ma.append(_gh_pool)
+                # 旧状态批量设过 req 的组成员不再逐个进 must。
+                must = [w for w in must if w not in _gh_set]
         cons = {"must": must, "forbid": forb} if (must or forb) else None
         if not self.human_on:
             # 人类总开关关时，即使树上门被点成必须，也不让 human/人种词被硬注入。
@@ -2154,7 +2172,7 @@ class App:
             forb = [w for w in forb if w != "human"]
             cons = {"must": must, "forbid": forb} if (must or forb) else None
         else:
-            # 一键人类必须真的强制 human，不能只在树门上等用户点「必须」。
+            # 一键人类必须真的强制 human，不能只在树门上等手动点「必须」。
             cons = dict(cons or {})
             cons["human"] = True
             # anthro 在人类模式下属于禁词；树上的手动「必须」也不能把它硬注回来。
@@ -2200,6 +2218,13 @@ class App:
         if _pov_state in ("req", "forb"):
             cons = dict(cons or {})
             cons["pov"] = (_pov_state == "req")
+        if _ma:
+            cons = dict(cons or {})
+            cons["must_any"] = _ma
+        # X：主题门 gigantic/hyper 组禁止 → 引擎级禁掉所有 gigantic_*/hyper_* 词。
+        if self.state.get(("theme", "gigantic/hyper"), "auto") == "forb":
+            cons = dict(cons or {})
+            cons["forbid_tokens"] = sorted(set(cons.get("forbid_tokens") or []) | {"gigantic", "hyper"})
         out = []
         modes = []
         A.set_furry_enabled(self.furry_on)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """tag_sources.py —— ver0.4 标签树叠加层 / 生效数据。
 
-设计口径（批准）：
+设计说明：
 - 包内 CSV/JSON 不改；所有编辑写 %APPDATA%\\DHZ\\tag_tree.json（可用 DHZ_TAGS 指定）。
 - GUI 树和生成结果读同一份叠加层：改名=显示名与输出词一起换；删除=从树和输出里去掉；
   新增=进入该门词池（生成时按权重出现，权重 100 即每次）。
@@ -459,6 +459,9 @@ def apply_result(d, seed, mode="solo", states=None, break_enabled=True,
                         else "发/眼")
             else:
                 slot = GATE_SLOT.get(gate)
+                if gate == "eye" and str(tag).strip().lower() == "eye_roll":
+                    # 0.56a：eye_roll 独立成槽（视线之后）。
+                    slot = "眼向"
             if not slot:
                 continue
             st = states.get((gate, tag), "auto")
@@ -470,6 +473,9 @@ def apply_result(d, seed, mode="solo", states=None, break_enabled=True,
                 continue
             if slot == "画师":
                 cur = (spec.get("画师") or [""])[0]
+                # 画师保持 2–3 个上限——overlay 新增画师不得把总数推过 3。
+                if len([p for p in cur.split(",") if p.strip()]) >= 3:
+                    continue
                 cur = cur + (", " if cur else "") + "by " + tag
                 spec["画师"] = [cur]
             else:
