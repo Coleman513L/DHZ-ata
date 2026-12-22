@@ -88,6 +88,17 @@ FORBIDDEN = set(P.get("forbidden_tags") or ())
 NON_FUR_FEATURES = set(P["non_fur_features"])
 STATE_ORDER = list(P["state_ok"])   # 按规则表顺序遍历：set 迭代顺序随进程哈希变，会破坏可复现
 STATE_OK = set(P["state_ok"])
+
+
+def _state_pool(by, nsfw=False, acts=None, cloaca=False):
+    """状态池：state_ok ∩ 139 状态行；NSFW-only 状态加门；已被动作占用的词不重复。"""
+    _no = set(P.get("state_nsfw_only") or ())
+    _used = set(acts or ())
+    return [v for v in STATE_ORDER
+            if v not in _used
+            and (nsfw or v not in _no)
+            and (cloaca or "cloaca" not in str(v).lower())
+            and any(r["_v"] == v for r in by.get("状态", []))]
 BODY_FAT = set(P["body_fat"])
 BODY_MUSC = set(P["body_musc"])
 # 女性向体型词：雄性写它会画出「长着胸的男兽」，体型槽必须按性别过门
@@ -1893,20 +1904,20 @@ def _fluid_pool(rng, gender=None, site=None, has_penis=False, has_vulva=False,
             return False
         if not has_vulva and (k.startswith("vaginal") or "vagina" in k):
             return False
-        if not has_breast and "breast" in k:
+        if not has_breast and ("breast" in k or "lactat" in k or k in ("milk", "excessive_milk")):
             return False
         return True
     if w:
         w = {k: v for k, v in w.items() if _cap(k)}
     if w and site:
         if site in ("oral", P.get("duo_rimming_tag", "rimming")):
-            keep = {"saliva", "saliva_string", "saliva_drip", "drooling", "excessive_saliva", "wet"}
+            keep = {"saliva", "saliva_string", "saliva_drip", "drooling", "excessive_drooling", "excessive_saliva", "wet"}
             w = {k: v for k, v in w.items() if k in keep}
         elif not site.startswith("anal"):
-            w = {k: v for k, v in w.items() if not (k.startswith("anal") or k.startswith("anal_juice"))}
+            w = {k: v for k, v in w.items() if not (k.startswith("anal") or "anal_juice" in k)}
     elif w:
         # site 为空（例如双人非插入分支）：肛液只在肛交场景出现
-        w = {k: v for k, v in w.items() if not (k.startswith("anal") or k.startswith("anal_juice"))}
+        w = {k: v for k, v in w.items() if not (k.startswith("anal") or "anal_juice" in k)}
     if not w:
         if site in ("oral", P.get("duo_rimming_tag", "rimming")):
             return ["saliva"]
@@ -2153,7 +2164,7 @@ def _gas_words(rng, nsfw, cam, organs):
     rear = cam == "rear_view"
     pool = {}
     for k, w in gw.items():
-        if k in ("fart", "gas") and not (nsfw and rear):
+        if ("fart" in k or "gas" in k) and not (nsfw and rear):
             continue
         pool[k] = w
     if not pool:
@@ -2463,7 +2474,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     _fat = build in (P.get("fat_builds") or [])
     if gender == "male":              # gynomorph/futa 有乳房，走乳房分支
         if _fat and rng.random() < P.get("moobs_prob", 0.0):
-            body.append("moobs")
+            body.append(_wpick(rng, P.get("moobs_weights") or {"moobs": 1.0}) or "moobs")
         elif rng.random() < P.get("pecs_prob", 0.0):
             _pw = _wpick(rng, P.get("pecs_weights") or {})
             if _pw:
@@ -2609,13 +2620,18 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         if t in _compose or not ing_pat.search(t):
             return False
         return not (set(t.split()) & _noise)
+    def _ing_pick(pool):
+        # ver0.58：ing 兜底动作按权重取；stretching 刻意降权（默认 1.0）
+        _iw = P.get("ing_action_weights") or {}
+        _w = {w: max(0.0, float(_iw.get(w, 1.0))) for w in pool}
+        return _wpick(rng, _w)
     if (set(acts) & _compose) and not any(_is_action(a) for a in acts):
         # I：静态姿势优先——补「真动作」ing 词时排除位移动作，
         # 不许出现 sitting + walking/dancing 这类并存。
         _ic = [w for w in ing_actions(6)
                if _is_action(w) and w not in P.get("movement_actions", [])]
         if _ic:
-            acts.append(rng.choice(_ic))
+            acts.append(_ing_pick(_ic) or rng.choice(_ic))
     if _static_move_conflict(acts, P):
         # I：冲突时保留静态姿态，要么静态要么位移。
         _mv = set(P.get("movement_actions") or ())
@@ -2623,7 +2639,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         if (set(acts) & _compose) and not any(_is_action(a) for a in acts):
             _fb = [w for w in ing_actions(6) if _is_action(w) and w not in _mv]
             if _fb:
-                acts.append(rng.choice(_fb))
+                acts.append(_ing_pick(_fb) or rng.choice(_fb))
     # ver0.57：ing 补位可能再次带入情绪词（smiling 等）——再互斥一次
     _mk = next((w for w in expr if w in _MOODS), "") or next((w for w in acts if w in _MOODS), "")
     if _mk:
@@ -3281,6 +3297,14 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     if _mk:
         acts = [a for a in acts if a not in _MOODS or a == _mk]
         expr = [e for e in expr if e not in _MOODS or e == _mk]
+    if form == "feral" and not acts:
+        # 回归兜底：feral 主题动作被 feral_forbid 清空、或兜底 smiling 被情绪互斥删掉时，补一个非情绪 ing 动作
+        _fpool = [w for w in (P.get("feral_ing_fallback_actions") or ["smiling", "stretching"])
+                  if w not in _MOODS]
+        if _fpool:
+            _iwf = P.get("ing_action_weights") or {}
+            _wf = {w: max(0.0, float(_iwf.get(w, 1.0))) for w in _fpool}
+            acts.append(_wpick(rng, _wf) or rng.choice(_fpool))
     # R19.5：动作与解剖一致（无阴茎不写 holding_own_penis）
     _has_p = any("penis" in w for w in organs)
     if not _has_p and "holding_own_penis" in acts:
@@ -3327,7 +3351,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     # 状态：glistening 是哨兵词，按部位具体化；其余照常单抽
     state = []
     if rng.random() < P["state_prob"]:
-        pool_state = [v for v in STATE_ORDER if any(r["_v"] == v for r in by.get("状态", []))]
+        pool_state = _state_pool(by, nsfw, acts, cloaca=_cloaca)
         pick = rng.choice(pool_state) if pool_state else None
         if pick == "glistening":
             pick = _glisten_word(rng, gender, organs, body, features, form=form)
@@ -3382,8 +3406,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
             "rain", "water", "wet", "shower", "bath", "pool", "river", "lake", "ocean",
             "sea", "beach", "steam", "puddle", "spring", "tap"))
         if not _wsrc:
-            _pst = [v for v in STATE_ORDER if v != "wet"
-                    and any(r["_v"] == v for r in by.get("状态", []))]
+            _pst = [v for v in _state_pool(by, nsfw, acts, cloaca=_cloaca) if v != "wet"]
             _pk = rng.choice(_pst) if _pst else None
             if _pk == "glistening":
                 _pk = _glisten_word(rng, gender, organs, body, features, form=form)
@@ -3694,13 +3717,15 @@ def _feral_actions_fix(rng, P, acts):
     noise = set(P.get("noise_suffix") or ())
     if _static_move_conflict(acts, P):
         acts = [a for a in acts if a not in move]
-    if (set(acts) & comp) and not any(
+    if ((set(acts) & comp) or not acts) and not any(
             (a not in comp) and ing_pat.search(a) and not (set(a.split()) & noise)
             for a in acts):
         pool = [w for w in (P.get("feral_ing_fallback_actions") or ["smiling", "stretching"])
                 if w not in acts]
         if pool:
-            acts.append(rng.choice(pool))
+            _iwf = P.get("ing_action_weights") or {}
+            _wf = {w: max(0.0, float(_iwf.get(w, 1.0))) for w in pool}
+            acts.append(_wpick(rng, _wf) or rng.choice(pool))
     return acts
 
 
@@ -4181,7 +4206,7 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
     _any_breast = ((_a_form != "feral" and ga in _fem_g)
                    or (_b_form != "feral" and gb in _fem_g))
     _any_vulva = receiver in _fem_g
-    # 「关系块」= 配对词 + 跨物种词 + size difference + 角色关系词。
+    # 双人关系块：「关系块」= 配对词 + 跨物种词 + size difference + 角色关系词。
     # 从表头后移到互动段：深度/abdominal_bulge 之后，<gender>_penetrated / _racts / incest / kink 之前。
     # bestiality 时配对关系词换成「anthro on feral / feral on taur / feral on feral」。
     _inter_tag = P["duo_interspecies_tag"]
@@ -4602,7 +4627,7 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
         a_block = [w for w in a_block if str(w).strip().lower() not in _sweep]
         b_block = [w for w in b_block if str(w).strip().lower() not in _sweep]
         inter = [w for w in inter if str(w).strip().lower() not in _sweep]
-    # 表头只留 duo / duo focus（+ 数量词）；关系块已移入 BREAK 后的互动段
+    # 双人关系块：表头只留 duo / duo focus（+ 数量词）；关系块已移入 BREAK 后的互动段
     head = ",".join([counts, "duo focus"])
     seg1 = head + ",\n" + ",".join(a_block) + ",\n" + ",".join(b_block)
     seg3 = [A.QUALITY]

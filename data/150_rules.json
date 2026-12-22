@@ -1,4442 +1,4560 @@
 {
- "version": "ver0.1",
- "updated": "2026-12-13",
- "title": "DHZ 组装规则表",
- "note": "生成器与自检共用这一份规则。改规则只改本文件，不改代码。check 段是 check_prompt 的 14 条自检，gate 段是 assemble_random 的 9 条生成门。来源：140 §10、141、142。",
- "params": {
-  "ip_skip_slots": {
-   "men": [
-    "宝可梦",
-    "数码宝贝"
-   ],
-   "ke": [
-    "最终幻想",
-    "地狱客栈",
-    "星际火狐",
-    "SCP",
-    "怪物猎人"
-   ]
-  },
-  "genders": [
-   "female",
-   "male",
-   "gynomorph",
-   "futa"
-  ],
-  "species_groups": [
-   "犬科",
-   "猫科",
-   "熊科",
-   "牛/鹿科",
-   "马科",
-   "鼬科",
-   "有袋",
-   "龙/鳞龙",
-   "鳞类",
-   "爬行/两栖",
-   "鸟类",
-   "海洋",
-   "啮齿/兔",
-   "虚构物种",
-   "兽人通用",
-   "人类",
-   "宝可梦",
-   "数码宝贝",
-   "神话/虚构",
-   "非兽类",
-   "其它",
-   "蝙蝠",
-   "灵长"
-  ],
-  "species_min_authors": 1,
-  "auto_species_min_posts": 500,
-  "default_min_docs": 8,
-  "feature_min_docs": 20,
-  "feature_omit_prob": 0.3,
-  "body_min_docs": 10,
-  "gaze_min_docs": 8,
-  "action_min_docs": 8,
-  "feature_always_forbid": [
-   "open mouth",
-   "tongue",
-   "teeth"
-  ],
-  "non_fur_features": [
-   "scales",
-   "feathers",
-   "carapace",
-   "shell",
-   "exoskeleton",
-   "spikes",
-   "quills",
-   "gill",
-   "fins"
-  ],
-  "horn_ok_groups": [
-   "鹿科",
-   "牛",
-   "羊",
-   "奇蹄",
-   "龙"
-  ],
-  "horn_forbid_words": [
-   "horn",
-   "antlers",
-   "wings",
-   "hooves"
-  ],
-  "fang_ok_groups": [
-   "犬科",
-   "猫科",
-   "鼬科",
-   "熊科",
-   "龙"
-  ],
-  "fang_forbid_words": [
-   "fangs"
-  ],
-  "mane_groups": [
-   "马科"
-  ],
-  "mane_word": "mane",
-  "antler_keywords": [
-   "deer",
-   "moose",
-   "elk",
-   "reindeer",
-   "stag"
-  ],
-  "slit_pupil_groups": [
-   "猫科",
-   "鼬科",
-   "龙"
-  ],
-  "duo_relation_implemented": [
-   "male_male",
-   "male_female",
-   "female_female",
-   "male_gynomorph",
-   "female_gynomorph",
-   "gynomorph_gynomorph",
-   "male_futa",
-   "female_futa",
-   "futa_futa",
-   "gynomorph_futa"
-  ],
-  "near_hues": {
-   "red": [
-    "orange",
-    "brown",
-    "tan",
-    "pink"
-   ],
-   "orange": [
-    "red",
-    "brown",
-    "tan",
-    "yellow"
-   ],
-   "yellow": [
-    "orange",
-    "tan"
-   ],
-   "green": [
-    "yellow"
-   ],
-   "blue": [
-    "purple",
-    "green"
-   ],
-   "purple": [
-    "blue",
-    "pink"
-   ],
-   "pink": [
-    "red",
-    "brown",
-    "purple"
-   ],
-   "brown": [
-    "red",
-    "orange",
-    "tan",
-    "pink"
-   ],
-   "tan": [
-    "red",
-    "orange",
-    "brown",
-    "yellow"
-   ],
-   "grey": [
-    "white"
-   ],
-   "white": [
-    "grey"
-   ],
-   "black": []
-  },
-  "close_shots": [
-   "close up",
-   "close-up"
-  ],
-  "movement_actions": [
-   "walking",
-   "running",
-   "jumping",
-   "dancing"
-  ],
-  "pov_ban_actions": [
-   "standing",
-   "walking"
-  ],
-  "pov_ban_shots": [
-   "full body"
-  ],
-  "pov_shot_weights": {
-   "close up": 0.3,
-   "wide shot": 0.3
-  },
-  "slit_pupil_prob": 0.5,
-  "female_body": [
-   "big_breasts",
-   "breasts",
-   "breast",
-   "busty",
-   "curvy",
-   "curvy_figure",
-   "voluptuous",
-   "ass",
-   "butt",
-   "hips",
-   "wide_hips",
-   "plump_thighs",
-   "hourglass_figure",
-   "slightly_chubby_female",
-   "top_heavy"
-  ],
-  "body_fat": [
-   "fat",
-   "chubby",
-   "overweight",
-   "thick",
-   "belly",
-   "morbidly_obese",
-   "obese",
-   "overweight_male",
-   "overweight_female",
-   "overweight_intersex"
-  ],
-  "body_musc": [
-   "abs",
-   "muscular",
-   "toned",
-   "defined",
-   "athletic",
-   "biceps",
-   "muscular male",
-   "muscular female"
-  ],
-  "state_ok": [
-   "sweat",
-   "blush",
-   "sweatdrop",
-   "panting",
-   "drooling",
-   "glistening",
-   "wet",
-   "half-closed eyes"
-  ],
-  "state_prob": 0.5,
-  "hair_colors": [
-   "black_hair",
-   "white_hair",
-   "brown_hair",
-   "blonde_hair",
-   "red_hair",
-   "orange_hair",
-   "pink_hair",
-   "purple_hair",
-   "blue_hair",
-   "green_hair",
-   "grey_hair",
-   "multicolored_hair"
-  ],
-  "hair_len_female": [
-   "long_hair",
-   "long_hair",
-   "long_hair",
-   "medium_hair"
-  ],
-  "hair_len_male": [
-   "short_hair",
-   "short_hair",
-   "medium_hair"
-  ],
-  "hair_styles": [
-   "ponytail",
-   "bangs",
-   "messy_hair",
-   "hair_bun"
-  ],
-  "hair_style_short": [
-   "bangs",
-   "messy_hair"
-  ],
-  "hair_style_medium": [
-   "ponytail",
-   "bangs",
-   "messy_hair"
-  ],
-  "hair_style_prob": 0.7,
-  "eye_colors": [
-   "blue_eyes",
-   "green_eyes",
-   "red_eyes",
-   "yellow_eyes",
-   "amber_eyes",
-   "purple_eyes",
-   "pink_eyes",
-   "brown_eyes",
-   "grey_eyes",
-   "black_eyes",
-   "orange_eyes"
-  ],
-  "pattern_feat": [
-   "markings",
-   "spots",
-   "stripes"
-  ],
-  "struct_feat": [
-   "horn",
-   "antlers",
-   "fangs",
-   "mane"
-  ],
-  "extras_prob": 0.4,
-  "camera": {
-   "front_view": 0.576,
-   "from_side": 0.192,
-   "rear_view": 0.232
-  },
-  "camera_aux_prob": 0.492,
-  "camera_aux": {
-   "low-angle_view": 0.088,
-   "high-angle_view": 0.118,
-   "worm's-eye_view": 0.044,
-   "bird's-eye_view": 0.035,
-   "dutch_angle": 0.07,
-   "foreshortening": 0.097,
-   "dynamic_angle": 0.04
-  },
-  "shot": [
-   "cowboy shot",
-   "close up",
-   "full body",
-   "wide shot",
-   "upper body"
-  ],
-  "surface_hues": [
-   "black",
-   "white",
-   "grey",
-   "brown",
-   "tan",
-   "yellow",
-   "orange",
-   "red",
-   "pink",
-   "purple",
-   "blue",
-   "green",
-   "multicolored"
-  ],
-  "surfaces": [
-   "fur",
-   "skin",
-   "scales",
-   "feathers",
-   "body"
-  ],
-  "color_suffixes": [
-   "_fur",
-   "_skin",
-   "_scales",
-   "_feathers",
-   "_body"
-  ],
-  "thin_materials": [
-   "swimsuit",
-   "underwear",
-   "leotard"
-  ],
-  "thin_material_cue": "nipple_outline",
-  "clothed_cues": [
-   "fully clothed",
-   "bulging breasts"
-  ],
-  "coat_map": {
-   "coat": "long coat"
-  },
-  "shoes": [
-   "boots",
-   "shoes",
-   "sneakers",
-   "high heels",
-   "sandals"
-  ],
-  "clothes_top": [
-   "shirt",
-   "t-shirt",
-   "sweater",
-   "hoodie",
-   "jacket",
-   "suit",
-   "armor",
-   "tank_top",
-   "crop_top",
-   "turtleneck",
-   "dress_shirt",
-   "sweatshirt",
-   "vest",
-   "white_t-shirt",
-   "black_t-shirt",
-   "oversized_t-shirt",
-   "aloha_shirt",
-   "tunic",
-   "tabard",
-   "leaf_clothing",
-   "bra",
-   "sports_bra",
-   "corset",
-   "bustier",
-   "shelf_bra",
-   "bandeau",
-   "camisole",
-   "bikini_top"
-  ],
-  "clothes_bottom": [
-   "jeans",
-   "pants",
-   "shorts",
-   "skirt",
-   "denim_shorts",
-   "pleated_skirt",
-   "oversized_pants",
-   "camo_pants",
-   "hotpants",
-   "spandex_shorts",
-   "leaf_skirt",
-   "panties",
-   "thong",
-   "striped_panties",
-   "bow_panties",
-   "g-string",
-   "side-tie_panties",
-   "crotchless_panties",
-   "backless_panties",
-   "bloomers",
-   "boy_shorts",
-   "fundoshi",
-   "jockstrap",
-   "briefs",
-   "boxer_briefs",
-   "bikini_bottom",
-   "speedo"
-  ],
-  "clothes_onepiece": [
-   "dress",
-   "leotard",
-   "lingerie",
-   "underwear",
-   "robe",
-   "jumpsuit",
-   "sundress",
-   "chinese_dress",
-   "sideless_dress",
-   "overalls",
-   "business_suit",
-   "straitjacket",
-   "maid_uniform",
-   "school_uniform",
-   "police_uniform",
-   "military_uniform",
-   "nurse_uniform",
-   "cheerleader_outfit",
-   "prison_uniform",
-   "wrestling_singlet",
-   "basketball_uniform",
-   "martial_arts_uniform",
-   "baseball_uniform",
-   "sailor_uniform",
-   "soccer_uniform",
-   "scout_uniform",
-   "racing_suit",
-   "chef_uniform",
-   "firefighter_uniform",
-   "gym_uniform",
-   "pajamas",
-   "nightgown",
-   "babydoll",
-   "negligee",
-   "chemise",
-   "translucent_lingerie",
-   "bikini",
-   "one-piece_swimsuit",
-   "school_swimsuit",
-   "striped_swimwear",
-   "string_bikini",
-   "bikini_thong",
-   "side-tie_bikini",
-   "flag_bikini",
-   "sling_bikini"
-  ],
-  "clothes_outer": [
-   "long coat",
-   "cape",
-   "capelet",
-   "poncho",
-   "hooded_cloak",
-   "mantle",
-   "overcoat",
-   "parka",
-   "cardigan",
-   "bomber_jacket",
-   "haori",
-   "bathrobe"
-  ],
-  "clothes_onepiece_prob": 0.3,
-  "clothes_outer_prob": 0.25,
-  "nsfw_nude_prob": 0.35,
-  "nsfw_organ_prob": 1.0,
-  "nsfw_fluid_prob": 0.5,
-  "organs_male": [
-   "penis",
-   "erection",
-   "balls",
-   "knot"
-  ],
-  "organs_female": [
-   "pussy",
-   "nipples",
-   "vagina"
-  ],
-  "fluids": [
-   "sweaty",
-   "wet",
-   "precum",
-   "drooling"
-  ],
-  "duo_interaction_nsfw": [
-   "heavy thrusting",
-   "aroused",
-   "panting"
-  ],
-  "duo_interaction_sfw": [
-   "cuddling",
-   "kissing",
-   "licking"
-  ],
-  "style_pairs": [
-   [
-    "2D 动画",
-    [
-     "flat colors",
-     "anime coloring"
-    ]
-   ],
-   [
-    "厚涂",
-    [
-     "impasto",
-     "painterly"
-    ]
-   ],
-   [
-    "3D",
-    [
-     "3d (artwork)",
-     "3d animation"
-    ]
-   ],
-   [
-    "写实",
-    [
-     "realistic",
-     "photorealism"
-    ]
-   ]
-  ],
-  "style_tier": [
-   "flat colors",
-   "anime coloring",
-   "impasto",
-   "painterly",
-   "3d (artwork)",
-   "blender (artwork)",
-   "realistic",
-   "photorealism"
-  ],
-  "quality_ignore": [
-   "furry",
-   "anime coloring",
-   "flat colors",
-   "impasto",
-   "painterly",
-   "3d (artwork)",
-   "blender (artwork)",
-   "realistic",
-   "photorealism",
-   "masterpiece",
-   "best quality",
-   "highres",
-   "absurdres",
-   "very aesthetic",
-   "very awa",
-   "newest",
-   "high quality",
-   "amazing quality",
-   "perfect quality",
-   "score_9",
-   "score_8_up",
-   "score_7_up",
-   "digital painting (artwork)",
-   "painting (artwork)",
-   "oil painting (artwork)",
-   "concept art",
-   "photography",
-   "shaded",
-   "backlighting",
-   "dark background",
-   "blurred background",
-   "depth of field",
-   "wide dynamic range",
-   "detailed background",
-   "cel shading",
-   "gigantic_muscles",
-   "gigantic_pecs",
-   "gigantic_belly",
-   "gigantic_butt",
-   "gigantic_hips",
-   "gigantic_balls",
-   "flared_glans",
-   "gigantic_anus",
-   "himbo",
-   "bimbo",
-   "daddy",
-   "mommy",
-   "imminent_oral_vore",
-   "head_in_mouth",
-   "mawplay",
-   "mouth_shot",
-   "saliva",
-   "taur",
-   "asian",
-   "black",
-   "caucasian",
-   "latino",
-   "arab",
-   "indian",
-   "native_american",
-   "mixed_race",
-   "light_skin",
-   "tan_skin",
-   "brown_skin",
-   "dark_skin",
-   "pale_skin",
-   "bob_cut",
-   "pixie_cut",
-   "buzz_cut",
-   "undercut",
-   "braid",
-   "twin_tails",
-   "curly_hair",
-   "wavy_hair",
-   "straight_hair",
-   "ponytail",
-   "bun",
-   "messy_hair"
-  ],
-  "decor": [
-   "fog",
-   "god rays",
-   "light particles",
-   "dappled sunlight",
-   "rain",
-   "snow",
-   "steam",
-   "falling leaves",
-   "dust",
-   "smoke",
-   "embers",
-   "fireflies",
-   "volumetric lighting",
-   "sunbeam",
-   "sparkles"
-  ],
-  "light_src": [
-   "sunrise",
-   "sunset",
-   "sunlight",
-   "daylight",
-   "moonlight",
-   "lamp",
-   "streetlight",
-   "fluorescent light",
-   "neon light",
-   "candle",
-   "firelight",
-   "god rays",
-   "sunbeam",
-   "dappled sunlight",
-   "window light",
-   "overcast",
-   "volumetric lighting",
-   "light rays",
-   "window",
-   "campfire",
-   "underlighting",
-   "neon lights",
-   "rim light",
-   "backlighting",
-   "street_lamp",
-   "neon_lights",
-   "lantern"
-  ],
-  "scene": [
-   "bedroom",
-   "forest",
-   "alley",
-   "beach",
-   "cafe",
-   "bathroom",
-   "kitchen",
-   "lake",
-   "mountains",
-   "city",
-   "street",
-   "park",
-   "cave",
-   "ruins",
-   "jungle",
-   "swamp",
-   "cathedral",
-   "corridor",
-   "laundromat",
-   "garden",
-   "pavilion",
-   "cliff",
-   "waterfall",
-   "desert",
-   "bar",
-   "pine tree",
-   "window",
-   "table",
-   "bed",
-   "door",
-   "shelf",
-   "scenery",
-   "master bedroom",
-   "guest room",
-   "attic bedroom",
-   "hotel room",
-   "living room",
-   "den",
-   "study",
-   "lounge",
-   "dining room",
-   "pantry",
-   "breakfast nook",
-   "shower stall",
-   "washroom",
-   "spa bath",
-   "courtyard",
-   "backyard",
-   "greenhouse",
-   "lakeside",
-   "riverbank",
-   "ocean shore",
-   "grove",
-   "mountain trail",
-   "cliff edge",
-   "meadow",
-   "hot spring",
-   "onsen",
-   "bathhouse",
-   "spa pool",
-   "abandoned building",
-   "overgrown temple",
-   "collapsed hall",
-   "plaza",
-   "rooftop",
-   "bridge",
-   "restaurant",
-   "bookshop",
-   "market stall",
-   "library",
-   "museum",
-   "gallery",
-   "theatre",
-   "train station",
-   "office",
-   "factory floor",
-   "warehouse",
-   "laboratory",
-   "dungeon cell",
-   "classroom",
-   "chapel",
-   "clinic",
-   "hospital ward",
-   "train interior",
-   "car interior",
-   "airship cabin",
-   "campsite",
-   "log cabin",
-   "tent interior",
-   "ranger hut",
-   "sewer",
-   "tunnel",
-   "mine shaft",
-   "castle hall",
-   "throne room",
-   "ritual chamber",
-   "crystal cavern",
-   "floating island",
-   "cloudscape",
-   "starfield",
-   "dreamscape",
-   "endless void",
-   "motel room",
-   "ryokan room",
-   "inn room",
-   "diner",
-   "izakaya",
-   "tavern",
-   "tea house",
-   "shopping mall",
-   "convenience store",
-   "boutique",
-   "bookstore",
-   "supermarket",
-   "gym",
-   "indoor pool",
-   "locker room",
-   "yoga studio",
-   "dojo",
-   "sauna",
-   "steam room",
-   "onsen bath",
-   "bathhouse interior",
-   "hallway",
-   "staircase",
-   "elevator hall",
-   "dungeon",
-   "sex_dungeon",
-   "bdsm_dungeon",
-   "bdsm_room"
-  ],
-  "compose": [
-   "kneeling",
-   "sitting",
-   "standing",
-   "leaning",
-   "laying",
-   "lying",
-   "crouching",
-   "squatting",
-   "leaning on table",
-   "kneeling on bed"
-  ],
-  "noise_suffix": [
-   "backlighting",
-   "lighting",
-   "shading",
-   "clothing",
-   "coloring",
-   "piercing",
-   "ceiling",
-   "morning",
-   "evening",
-   "during",
-   "stockings",
-   "everything",
-   "something",
-   "nothing"
-  ],
-  "organ_noun": [
-   "penis",
-   "humanoid_penis",
-   "animal_penis",
-   "anatomically_correct",
-   "canine_penis",
-   "equine_penis",
-   "small_penis",
-   "big_penis",
-   "huge_penis",
-   "hyper_penis",
-   "balls",
-   "vulva",
-   "clitoris",
-   "breasts",
-   "nipples",
-   "anus",
-   "cock",
-   "penis_outline",
-   "bulge",
-   "vulva_outline",
-   "camel_toe",
-   "gigantic_penis",
-   "gigantic_breasts",
-   "gigantic_balls",
-   "gigantic_butt",
-   "gigantic_belly",
-   "gigantic_hips",
-   "gigantic_anus",
-   "flared_glans",
-   "spiked_penis",
-   "sheath",
-   "tail_anus",
-   "y_anus",
-   "big_anus",
-   "huge_anus",
-   "hyper_anus",
-   "loose_anus",
-   "anal_tugging",
-   "anal_prolapse"
-  ],
-  "organ_state": [
-   "erection",
-   "erect",
-   "flaccid",
-   "cum",
-   "precum",
-   "climax"
-  ],
-  "age_words": [
-   "mature",
-   "young",
-   "old",
-   "teen",
-   "adult"
-  ],
-  "gender_words": [
-   "male",
-   "female",
-   "gynomorph",
-   "andromorph",
-   "maleherm",
-   "herm",
-   "intersex"
-  ],
-  "optics": [
-   "depth of field",
-   "wide dynamic range",
-   "blurred background",
-   "blurry background",
-   "detailed background"
-  ],
-  "media_prefixes": [
-   "digital painting",
-   "painting",
-   "oil painting",
-   "concept art",
-   "photography",
-   "illustration"
-  ],
-  "duo_genders": [
-   "female",
-   "male",
-   "gynomorph"
-  ],
-  "gender_tags": {
-   "male": [
-    "male"
-   ],
-   "female": [
-    "female"
-   ],
-   "gynomorph": [
-    "intersex",
-    "gynomorph"
-   ],
-   "futa": [
-    "intersex",
-    "herm"
-   ]
-  },
-  "duo_pair_tags": {
-   "male_male": "male/male",
-   "male_female": "male/female",
-   "female_female": "female/female",
-   "male_gynomorph": "gynomorph/male",
-   "female_gynomorph": "gynomorph/female",
-   "gynomorph_gynomorph": "gynomorph/gynomorph",
-   "male_futa": "herm/male",
-   "female_futa": "herm/female",
-   "futa_futa": "herm/herm",
-   "gynomorph_futa": "gynomorph/herm"
-  },
-  "duo_relation_weights": {
-   "male_male": 0.4,
-   "male_female": 0.28,
-   "female_female": 0.1,
-   "male_gynomorph": 0.06,
-   "female_gynomorph": 0.05,
-   "gynomorph_gynomorph": 0.03,
-   "male_futa": 0.03,
-   "female_futa": 0.02,
-   "futa_futa": 0.01,
-   "gynomorph_futa": 0.01
-  },
-  "duo_pride_prob": {},
-  "duo_pride_tags": {},
-  "duo_size_words": {
-   "male": "male",
-   "female": "female",
-   "gynomorph": "gynomorph",
-   "futa": "herm"
-  },
-  "duo_a_extra_by_gender": {
-   "male": "muscular_male",
-   "female": "muscular_female",
-   "gynomorph": "muscular_gynomorph",
-   "futa": "muscular_herm"
-  },
-  "duo_b_extra_by_gender": {
-   "male": "slim_male",
-   "female": "slim_female",
-   "gynomorph": "slim",
-   "futa": "slim"
-  },
-  "solo_gender_weights": {
-   "female": 45,
-   "male": 38,
-   "gynomorph": 11,
-   "futa": 6
-  },
-  "female_present_genders": [
-   "female",
-   "gynomorph",
-   "futa"
-  ],
-  "herm_camera": "rear_view",
-  "herm_requires_camera": true,
-  "age_word_by_gender": {
-   "male": "mature_male",
-   "female": "mature_female",
-   "gynomorph": "mature_gynomorph",
-   "futa": "mature_herm"
-  },
-  "duo_count_tag": "duo",
-  "count_tags_deprecated": [
-   "1boy",
-   "1girl",
-   "2boys",
-   "2girls"
-  ],
-  "pov_camera": "first_person_view",
-  "pov_prob": 0.15,
-  "duo_interspecies_tag": "anthro on anthro",
-  "pov_interspecies_tag": "human_on_anthro",
-  "species_bulk": {
-   "熊科": 3,
-   "马科": 3,
-   "牛/鹿科": 3,
-   "龙/鳞龙": 3,
-   "犬科": 2,
-   "猫科": 2,
-   "鳞类": 2,
-   "爬行/两栖": 2,
-   "鼬科": 1,
-   "有袋": 1,
-   "啮齿/兔": 1,
-   "鸟类": 1,
-   "海洋": 2
-  },
-  "species_bulk_override": {
-   "kobold": 1,
-   "pony": 2,
-   "goat": 2,
-   "deer": 2,
-   "deer_girl": 2
-  },
-  "body_color_fallback": {
-   "fur": [
-    "brown_fur",
-    "grey_fur",
-    "black_fur",
-    "white_fur",
-    "tan_fur",
-    "orange_fur"
-   ],
-   "scales": [
-    "green_scales",
-    "brown_scales",
-    "grey_scales",
-    "black_scales",
-    "yellow_scales",
-    "blue_scales"
-   ],
-   "feathers": [
-    "white_feathers",
-    "grey_feathers",
-    "black_feathers",
-    "brown_feathers",
-    "blue_feathers"
-   ],
-   "skin": [
-    "tan_skin",
-    "grey_skin",
-    "brown_skin",
-    "white_skin",
-    "green_skin",
-    "blue_skin"
-   ],
-   "body": [
-    "white_body",
-    "grey_body",
-    "black_body",
-    "brown_body",
-    "tan_body",
-    "orange_body"
-   ]
-  },
-  "hue_family": {
-   "brown": "brown",
-   "tan": "brown",
-   "grey": "grey",
-   "black": "black",
-   "white": "white",
-   "orange": "warm",
-   "red": "warm",
-   "yellow": "yellow",
-   "blue": "blue",
-   "green": "green",
-   "purple": "purple",
-   "pink": "pink",
-   "multicolored": "multi"
-  },
-  "duo_color_match": "main_color",
-  "gynomorph_clue": [
-   "bulge",
-   "penis_outline"
-  ],
-  "gynomorph_clue_min": 2,
-  "futa_cloth_required": [
-   "nude",
-   "bottomless"
-  ],
-  "futa_requires_nsfw": true,
-  "pov_requires_nsfw": true,
-  "pov_pair_default": "human_on_anthro",
-  "pov_pair_anthro": "anthro_on_anthro",
-  "pov_pair_by_role": {
-   "receiving_pov": "anthro_penetrating_human",
-   "penetrating_pov": "human_on_anthro"
-  },
-  "pov_pair_by_role_feral": {
-   "receiving_pov": "feral_penetrating_human",
-   "penetrating_pov": "human_on_feral"
-  },
-  "pov_vulva_genders": [
-   "female",
-   "futa"
-  ],
-  "pov_body_anthro_prob": 0.15,
-  "pov_role_by_gender": {
-   "female": "penetrating_pov",
-   "gynomorph": "penetrating_pov",
-   "futa": "penetrating_pov",
-   "male": "receiving_pov"
-  },
-  "pov_hands_prob": 0.35,
-  "pov_dom_prob": 0.2,
-  "pov_sub_prob": 0.2,
-  "pov_views": [
-   "front_view",
-   "side_view",
-   "rear_view"
-  ],
-  "pov_viewer_gender": {
-   "male_pov": 0.75,
-   "female_pov": 0.25
-  },
-  "pov_extra_acts": [
-   "penis_worship"
-  ],
-  "pov_extra_act_prob": 0.3,
-  "pov_age_weight": {
-   "young_pov": 0.7,
-   "older_pov": 0.1,
-   "": 0.2
-  },
-  "pov_gate_subbranches": [
-   [
-    "角色",
-    [
-     "receiving_pov",
-     "penetrating_pov"
-    ]
-   ],
-   [
-    "观者性别",
-    [
-     "male_pov",
-     "female_pov"
-    ]
-   ],
-   [
-    "年龄",
-    [
-     "young_pov",
-     "older_pov"
-    ]
-   ],
-   [
-    "主从",
-    [
-     "dominant_pov",
-     "submissive_pov"
-    ]
-   ],
-   [
-    "配对",
-    [
-     "human_on_anthro",
-     "anthro_penetrating_human",
-     "human_on_feral",
-     "feral_penetrating_human"
-    ]
-   ],
-   [
-    "细节",
-    [
-     "first_person_view",
-     "pov_hands"
-    ]
-   ]
-  ],
-  "mouth_variants": {
-   "open": [
-    "open mouth"
-   ],
-   "closed": [
-    "mouth closed"
-   ],
-   "lips": [
-    "licking own lips"
-   ],
-   "none": []
-  },
-  "mouth_weights": {
-   "open": 0.22,
-   "closed": 0.52,
-   "lips": 0.05,
-   "none": 0.21
-  },
-  "knot_groups": [
-   "犬科"
-  ],
-  "organ_erection_prob": 0.35,
-  "gynomorph_cloth_prob": 0.35,
-  "nsfw_cloth_weights": {
-   "nude": 0.35,
-   "bottomless": 0.3,
-   "clothed": 0.35
-  },
-  "nsfw_wet_prob": 0.15,
-  "nsfw_wet_cues": [
-   "wet_clothing",
-   "translucent_clothing"
-  ],
-  "nsfw_clothed_cues_female": [
-   "camel_toe",
-   "vulva_outline"
-  ],
-  "nsfw_clothed_cues_male_base": [
-   "genital_outline",
-   "humanoid_penis",
-   "big_penis"
-  ],
-  "nsfw_clothed_cue_weights": {
-   "bulge": 0.65,
-   "erection_under_clothing": 0.35
-  },
-  "nsfw_tenting_prob": 0.3,
-  "solo_extra_weights": {
-   "": 0.4,
-   "tentacles": 0.22,
-   "vore": 0.1,
-   "bdsm": 0.07,
-   "incest": 0.05,
-   "lgbt": 0.16
-  },
-  "solo_bdsm_tags": {
-   "bdsm": 0.5,
-   "bondage": 0.3,
-   "bound": 0.2
-  },
-  "solo_bdsm_posture_tags": {
-   "kneeling": 0.45,
-   "all_fours": 0.35,
-   "hands_behind_back": 0.2
-  },
-  "solo_bdsm_posture_prob": 0.5,
-  "solo_bdsm_accessories": {
-   "collar": 0.55,
-   "leash": 0.25,
-   "cuff_(restraint)": 0.2
-  },
-  "solo_bdsm_accessory_prob": 0.9,
-  "solo_tentacle_tags": [],
-  "solo_tentacle_nsfw_tags": [],
-  "solo_vore_tags": [
-   "vore"
-  ],
-  "solo_vore_sub_tags": [
-   "oral_vore",
-   "soft_vore",
-   "cock_vore"
-  ],
-  "lgbt_solo_tags": {
-   "male": {
-    "barazoku": 0.5,
-    "femboy": 0.5
-   },
-   "female": {
-    "lesbian": 1.0
-   }
-  },
-  "lgbt_pride_tags": {},
-  "solo_lgbt_pride_prob": 0.0,
-  "duo_lgbt_tags": {
-   "male_male": {
-    "gay_couple": 1.0
-   },
-   "female_female": {
-    "lesbian_couple": 1.0
-   }
-  },
-  "duo_roles": {
-   "larger_dom": {
-    "tail": [
-     "larger_dom"
-    ],
-    "penetrated": "b",
-    "acts": [
-     "smaller_penetrated"
-    ]
-   },
-   "larger_sub": {
-    "tail": [
-     "larger_sub"
-    ],
-    "penetrated": "a",
-    "acts": [
-     "larger_penetrated"
-    ]
-   },
-   "power_bottom": {
-    "tail": [
-     "power_bottom"
-    ],
-    "penetrated": "b",
-    "acts": [
-     "smaller_penetrated"
-    ]
-   },
-   "larger_penetrated": {
-    "tail": [
-     "larger_penetrated"
-    ],
-    "penetrated": "a",
-    "acts": [
-     "larger_penetrated"
-    ]
-   },
-   "big_power_bottom": {
-    "tail": [
-     "big_power_bottom"
-    ],
-    "penetrated": "a",
-    "acts": [
-     "larger_penetrated"
-    ]
-   }
-  },
-  "duo_role_weights": {
-   "larger_dom": 0.42,
-   "larger_sub": 0.26,
-   "power_bottom": 0.19,
-   "larger_penetrated": 0.05,
-   "big_power_bottom": 0.08
-  },
-  "duo_penetration_sites": {
-   "female": [
-    "vaginal_penetration"
-   ],
-   "male": [
-    "anal_penetration"
-   ],
-   "gynomorph": [
-    "anal_penetration",
-    "vaginal_penetration"
-   ],
-   "futa": [
-    "anal_penetration",
-    "vaginal_penetration"
-   ]
-  },
-  "duo_oral_prob": 0.15,
-  "duo_oral_tag": "oral",
-  "duo_deep_prob": 0.6,
-  "duo_positions": {
-   "doggystyle": 0.1,
-   "missionary_position": 0.06,
-   "cowgirl_position": 0.05,
-   "reverse_cowgirl_position": 0.04,
-   "full_nelson": 0.035,
-   "mating_press": 0.04,
-   "standing_sex": 0.04,
-   "against_wall": 0.03,
-   "spoon_position": 0.03,
-   "bent_spoon_position": 0.02,
-   "69_position": 0.03,
-   "prone_bone_position": 0.03,
-   "amazon_position": 0.02,
-   "piledriver_position": 0.02,
-   "stand_and_carry_position": 0.02,
-   "reverse_stand_and_carry_position": 0.02,
-   "wheelbarrow_position": 0.015,
-   "standing_doggystyle": 0.02,
-   "platform_standing_doggystyle": 0.01,
-   "bodyguard_position": 0.015,
-   "chair_position": 0.02,
-   "bumper_cars_position": 0.005,
-   "jockey_position": 0.01,
-   "speed_bump_position": 0.015,
-   "prison_guard_position": 0.01,
-   "leapfrog_position": 0.01,
-   "mounting": 0.02,
-   "perching_position": 0.015,
-   "rear_admiral_position": 0.01,
-   "reverse_facesitting": 0.005,
-   "south_pole_position": 0.005,
-   "throat_swabbing": 0.01,
-   "anvil_position": 0.02,
-   "arch_position": 0.005,
-   "dancer_position": 0.003,
-   "deck_chair_position": 0.005,
-   "eagle_position": 0.005,
-   "lotus_position": 0.007,
-   "mastery_position": 0.02,
-   "mermaid_position": 0.003,
-   "reclined_table_lotus": 0.005,
-   "reverse_missionary_position": 0.02,
-   "reverse_wheelbarrow_position": 0.005,
-   "saint_position": 0.003,
-   "standing_missionary_position": 0.008,
-   "table_lotus_position": 0.02,
-   "victory_position": 0.005
-  },
-  "duo_female_bottom_positions": [
-   "cowgirl_position",
-   "reverse_cowgirl_position",
-   "amazon_position"
-  ],
-  "duo_force_order": {
-   "male_gynomorph": [
-    "gynomorph",
-    "male"
-   ]
-  },
-  "duo_force_age": {
-   "male_gynomorph": {
-    "a": "older_gynomorph",
-    "b": "younger_male"
-   }
-  },
-  "mouth_extra": {
-   "open": {
-    "tag": "tongue out",
-    "prob": 0.35
-   },
-   "closed": {
-    "tag": "blep",
-    "prob": 0.15
-   },
-   "none": {}
-  },
-  "male_top_exclude": [
-   "crop_top"
-  ],
-  "penis_kind_weights": {
-   "humanoid_penis": 0.4,
-   "animal_penis": 0.2,
-   "canine_penis": 0.13,
-   "equine_penis": 0.1,
-   "feline_penis": 0.06,
-   "hybrid_penis": 0.11
-  },
-  "anatomically_correct_prob": 0.15,
-  "penis_size_weights": {
-   "small_penis": 0.12,
-   "big_penis": 0.32,
-   "huge_penis": 0.26,
-   "gigantic_penis": 0.2,
-   "hyper_penis": 0.1
-  },
-  "foreskin_words": [
-   "unretracted_foreskin",
-   "retracted_foreskin"
-  ],
-  "breast_size_weights": {
-   "small_breasts": 0.12,
-   "medium_breasts": 0.1,
-   "big_breasts": 0.32,
-   "huge_breasts": 0.24,
-   "gigantic_breasts": 0.14,
-   "hyper_breasts": 0.08
-  },
-  "breast_branch_probs": {
-   "nipple_size": 0.35,
-   "areola": 0.3,
-   "erect_nipples": 0.25
-  },
-  "nipple_size_words": [
-   "big_nipples",
-   "huge_nipples",
-   "hyper_nipples",
-   "puffy_nipples",
-   "inverted_nipples",
-   "long_nipples"
-  ],
-  "areola_words": [
-   "big_areola",
-   "huge_areola",
-   "hyper_areola",
-   "puffy_areola"
-  ],
-  "vulva_branch_probs": {
-   "clitoris": 0.35,
-   "clitoral_hood": 0.15
-  },
-  "butt_size_weights": {
-   "": 0.4,
-   "big_butt": 0.3,
-   "huge_butt": 0.22,
-   "hyper_butt": 0.08
-  },
-  "belly_size_weights": {
-   "": 0.45,
-   "big_belly": 0.28,
-   "huge_belly": 0.19,
-   "hyper_belly": 0.08
-  },
-  "hips_size_weights": {
-   "": 0.45,
-   "wide_hips": 0.28,
-   "huge_hips": 0.17,
-   "hyper_hips": 0.1
-  },
-  "balls_size_weights": {
-   "": 0.32,
-   "small_balls": 0.05,
-   "big_balls": 0.3,
-   "huge_balls": 0.22,
-   "gigantic_balls": 0.07,
-   "hyper_balls": 0.04
-  },
-  "anus_state_weights": {
-   "": 0.14,
-   "puckered_anus": 0.12,
-   "tight_anus": 0.06,
-   "stretched_anus": 0.2,
-   "loose_anus": 0.12,
-   "anal_tugging": 0.16,
-   "gaping_anus": 0.1,
-   "anal_prolapse": 0.1
-  },
-  "bsize_prob": {
-   "butt": 0.35,
-   "belly": 0.25,
-   "hips": 0.3,
-   "anus": 0.25
-  },
-  "anus_shape_weights": {
-   "": 0.5,
-   "y_anus": 0.15,
-   "puffy_anus": 0.35
-  },
-  "anus_size_weights": {
-   "big_anus": 0.45,
-   "huge_anus": 0.3,
-   "gigantic_anus": 0.15,
-   "hyper_anus": 0.1
-  },
-  "anus_tail_prob": 0.25,
-  "tail_groups": [
-   "犬科",
-   "猫科",
-   "鼬科",
-   "鼠科",
-   "兔科",
-   "马科",
-   "牛科",
-   "鹿科",
-   "熊科",
-   "龙",
-   "爬行/两栖"
-  ],
-  "tail_action_families": [
-   "canid",
-   "felid",
-   "猫科",
-   "犬科",
-   "bovid",
-   "牛/鹿科",
-   "牛科",
-   "鹿科",
-   "equid",
-   "马科",
-   "鬣狗科",
-   "猪/河马",
-   "猪科",
-   "suid",
-   "犀科",
-   "giraffid",
-   "长颈鹿科",
-   "camelid",
-   "河狸科",
-   "procyonid",
-   "mephitid",
-   "eulipotyphlan",
-   "鼹鼠科",
-   "豚鼠科",
-   "caviid",
-   "sciurid",
-   "murid",
-   "啮齿/兔",
-   "leporid",
-   "负鼠科",
-   "袋鼠科",
-   "袋狸科",
-   "ailurid",
-   "熊科",
-   "mustelid",
-   "鼬科",
-   "海豹科",
-   "elephantid",
-   "蝙蝠科",
-   "灵长类",
-   "架空种族",
-   "龙/鳞龙",
-   "dragon",
-   "龙族",
-   "龙裔小妖",
-   "独角兽",
-   "半人半兽",
-   "鳞类",
-   "蜥蜴亚目",
-   "壁虎科",
-   "蛇亚目",
-   "眼镜蛇科",
-   "crocodilian",
-   "alligatorid",
-   "龟科",
-   "蝾螈科",
-   "角龙科",
-   "ceratopsid",
-   "剑龙科",
-   "tyrannosaurid",
-   "暴龙科",
-   "dromaeosaurid",
-   "鸟类",
-   "corvid",
-   "accipitrid",
-   "anatid",
-   "phasianid",
-   "鸥科",
-   "鸮科",
-   "鹦鹉科",
-   "神话禽兽",
-   "鲨总目",
-   "cetacean",
-   "鲶科",
-   "怪物猎人",
-   "地狱犬",
-   "狐妖",
-   "异形",
-   "辐射"
-  ],
-  "tail_action_banned_cams": [
-   "front_view",
-   "first_person_view"
-  ],
-  "hybrid_penis_prob": 0.1,
-  "penis_feats_humanoid": {
-   "foreskin": 0.3,
-   "glans": 0.4,
-   "urethra": 0.15,
-   "medial_ring": 0.1
-  },
-  "penis_feats_animal": {
-   "glans": 0.3,
-   "sheath": 0.15,
-   "penile_spines": 0.06
-  },
-  "penis_feats_canine": {
-   "knot": 0.6,
-   "glans": 0.3
-  },
-  "penis_feats_equine": {
-   "flared_glans": 0.3,
-   "sheath": 0.25,
-   "glans": 0.3
-  },
-  "penis_feats_feline": {
-   "spiked_penis": 0.25,
-   "glans": 0.35
-  },
-  "hybrid_feature_pool": [
-   "knot",
-   "flared_glans",
-   "sheath",
-   "spiked_penis",
-   "glans"
-  ],
-  "solo_goo_tags": [
-   "goo_tentacles"
-  ],
-  "solo_goo_creature_tag": "goo_creature",
-  "solo_goo_creature_prob": 0.05,
-  "solo_goo_nsfw_tags": [
-   "goo_penetration"
-  ],
-  "solo_goo_nsfw_prob": 0.4,
-  "body_scale_weights": {
-   "": 1.0
-  },
-  "body_scale_exclude": [
-   "slim",
-   "lithe",
-   "short",
-   "thin",
-   "skinny"
-  ],
-  "vore_body_gate": [
-   "gigantic",
-   "overweight"
-  ],
-  "solo_vore_prob": 0.8,
-  "solo_vore_sub_prob": 0.85,
-  "body_build_male": {
-   "muscular": 0.26,
-   "athletic": 0.22,
-   "muscular_male": 0.18,
-   "stocky": 0.07,
-   "broad_shoulders": 0.07,
-   "slim": 0.05,
-   "skinny": 0.03,
-   "musclegut": 0.06,
-   "slightly_chubby_male": 0.06
-  },
-  "body_build_female": {
-   "slim": 0.3714,
-   "athletic": 0.2286,
-   "slightly_chubby_female": 0.1714,
-   "muscular_female": 0.1143,
-   "skinny": 0.0714,
-   "stocky": 0.0429
-  },
-  "body_build_intersex": {
-   "slim": 0.3077,
-   "athletic": 0.2308,
-   "muscular": 0.2308,
-   "slightly_chubby_intersex": 0.1026,
-   "skinny": 0.1282
-  },
-  "body_shape_weights": {
-   "": 0.63,
-   "wide_hips": 0.2,
-   "thick_thighs": 0.14,
-   "narrow_hips": 0.03
-  },
-  "body_shape_female_only": [
-   "wide_hips"
-  ],
-  "identity_weights": {
-   "": 0.6,
-   "himbo": 0.08,
-   "bimbo": 0.08,
-   "tomboy": 0.08,
-   "daddy": 0.08,
-   "mommy": 0.08
-  },
-  "identity_tags": {
-   "himbo": [
-    "himbo"
-   ],
-   "bimbo": [
-    "bimbo"
-   ],
-   "tomboy": [
-    "tomboy"
-   ],
-   "daddy": [
-    "daddy_kink"
-   ],
-   "mommy": [
-    "mommy_kink"
-   ]
-  },
-  "identity_gender": {
-   "himbo": [
-    "male"
-   ],
-   "daddy": [
-    "male"
-   ],
-   "bimbo": [
-    "female",
-    "gynomorph",
-    "futa"
-   ],
-   "tomboy": [
-    "female",
-    "gynomorph",
-    "futa"
-   ],
-   "mommy": [
-    "female",
-    "gynomorph",
-    "futa"
-   ]
-  },
-  "identity_note": "himbo/bimbo/daddy/mommy 原词在 e621 无效（cat=6/消歧页），此处写视觉等价真词",
-  "penetration_depths": {
-   "shallow_penetration": 0.4,
-   "deep_penetration": 0.6
-  },
-  "solo_penetration_acts": [
-   "tentacle_sex",
-   "tentacle_penetration",
-   "slime_sex",
-   "penis_in_slime",
-   "goo_penetration"
-  ],
-  "solo_depth_prob": 0.85,
-  "pov_depth_prob": 0.85,
-  "pov_site_weights_vulva": {
-   "oral_penetration": 0.25,
-   "vaginal_penetration": 0.45,
-   "anal_penetration": 0.3
-  },
-  "pov_site_weights_no_vulva": {
-   "oral_penetration": 0.35,
-   "anal_penetration": 0.65
-  },
-  "pov_oral_umbrella_tag": "oral",
-  "pov_oral_stage_weights": {
-   "prodding": 0.3,
-   "shallow": 0.22,
-   "deep": 0.48
-  },
-  "pov_oral_prodding_weights": {
-   "penis_lick": 0.45,
-   "kissing_penis": 0.15,
-   "holding_in_mouth": 0.2,
-   "mouth_play": 0.12,
-   "suckling": 0.08
-  },
-  "pov_oral_shallow_weights": {
-   "fellatio": 0.4,
-   "irrumatio": 0.2,
-   "sucking": 0.2
-  },
-  "pov_oral_deep_tags": [
-   "fellatio",
-   "deep_throat"
-  ],
-  "duo_depth_prob": 0.85,
-  "duo_imminent_prob": 0.12,
-  "duo_imminent_tags": [
-   "imminent_sex",
-   "prodding"
-  ],
-  "duo_imminent_extras": [
-   "penis_on_anus",
-   "touching_penis",
-   "grinding"
-  ],
-  "duo_imminent_extra_prob": 0.6,
-  "duo_organ_penis_genders": [
-   "male",
-   "gynomorph"
-  ],
-  "duo_organ_tags": {
-   "penis": "penis",
-   "vulva": "vulva",
-   "anus": "anus"
-  },
-  "duo_strapon_tags": [
-   "strapon",
-   "strapon_harness"
-  ],
-  "duo_strapon_site_tags": {
-   "vaginal": "strapon_in_vagina",
-   "anal": "strapon_in_ass",
-   "cloaca": "strapon_in_cloaca"
-  },
-  "duo_strapon_act_tag": "strapon_sex",
-  "duo_penis_size_by_diff": {
-   "1": {
-    "big_penis": 0.5,
-    "huge_penis": 0.28,
-    "gigantic_penis": 0.15,
-    "hyper_penis": 0.07
-   },
-   "2": {
-    "big_penis": 0.15,
-    "huge_penis": 0.35,
-    "gigantic_penis": 0.3,
-    "hyper_penis": 0.2
-   }
-  },
-  "duo_breast_size_by_diff": {
-   "1": {
-    "big_breasts": 0.55,
-    "huge_breasts": 0.27,
-    "gigantic_breasts": 0.13,
-    "hyper_breasts": 0.05
-   },
-   "2": {
-    "big_breasts": 0.15,
-    "huge_breasts": 0.4,
-    "gigantic_breasts": 0.3,
-    "hyper_breasts": 0.15
-   }
-  },
-  "duo_extra_size_belly_prob": 0.3,
-  "duo_extra_size_hips_prob": 0.3,
-  "duo_extra_size_butt_prob": 0.25,
-  "duo_extra_size_balls_prob": 0.3,
-  "duo_theme_weights": {
-   "": 0.34,
-   "tentacles": 0.2,
-   "vore": 0.09,
-   "incest": 0.11,
-   "feral": 0.04,
-   "lgbt": 0.22
-  },
-  "duo_relation_anal_tag": "penis_in_ass",
-  "duo_relation_vaginal_tag": "penis_in_vagina",
-  "muscle_grades": {
-   "big_muscles": 0.18,
-   "huge_muscles": 0.22,
-   "gigantic_muscles": 0.24,
-   "hyper_muscles": 0.36
-  },
-  "muscle_grade_prob": 1.0,
-  "muscle_builds": [
-   "muscular",
-   "muscular_male",
-   "muscular_female",
-   "muscular_intersex"
-  ],
-  "musclegut_belly": "big_belly",
-  "pecs_prob": 0.55,
-  "pecs_weights": {
-   "pecs": 0.4,
-   "big_pecs": 0.26,
-   "huge_pecs": 0.16,
-   "gigantic_pecs": 0.11,
-   "hyper_pecs": 0.07
-  },
-  "moobs_prob": 0.5,
-  "male_nipple_prob": 0.35,
-  "male_areola_prob": 0.15,
-  "abs_prob": 0.35,
-  "abs_variants": {
-   "abs": 0.55,
-   "soft_abs": 0.3,
-   "muscle_tone": 0.15
-  },
-  "small_waist_prob": 0.18,
-  "love_handles_prob": 0.5,
-  "fat_builds": [
-   "fat",
-   "chubby",
-   "overweight",
-   "stocky",
-   "slightly_chubby_male",
-   "slightly_chubby_female",
-   "slightly_chubby_intersex",
-   "fat_male",
-   "fat_female",
-   "chubby_male",
-   "chubby_female",
-   "overweight_male",
-   "overweight_female",
-   "overweight_intersex",
-   "morbidly_obese_male",
-   "morbidly_obese_female",
-   "morbidly_obese_intersex",
-   "obese_male",
-   "obese_female",
-   "obese_intersex"
-  ],
-  "duo_muscle_grade_prob": 0.5,
-  "light_positions": {
-   "backlighting": 0.26,
-   "rim light": 0.18,
-   "contre-jour": 0.12,
-   "window light": 0.12,
-   "dappled sunlight": 0.1,
-   "dramatic lighting": 0.1,
-   "soft lighting": 0.07,
-   "hard lighting": 0.05
-  },
-  "gaze_tags": {
-   "looking at viewer": 0.3,
-   "looking back": 0.15,
-   "looking_down": 0.12,
-   "looking_up": 0.08,
-   "looking_aside": 0.1,
-   "eye_contact": 0.08,
-   "looking_back_at_viewer": 0.05,
-   "glancing_back": 0.03,
-   "looking_through_legs_at_viewer": 0.02,
-   "eye_roll": 0.035
-  },
-  "gaze_prob": 1.0,
-  "expression_tags": {
-   "smile": 0.16,
-   "grin": 0.12,
-   "smirk": 0.1,
-   "frown": 0.09,
-   "happy": 0.08,
-   "angry": 0.06,
-   "laugh": 0.05,
-   "wink": 0.06,
-   "half-closed_eyes": 0.08,
-   "lidded_eyes": 0.04,
-   "scowl": 0.04,
-   "pouting": 0.04,
-   "smug": 0.095
-  },
-  "expression_prob": 0.7,
-  "action_trait_tags": {
-   "submissive": 0.28,
-   "dominant": 0.18,
-   "seductive": 0.14,
-   "shy": 0.08,
-   "playful": 0.08,
-   "serious": 0.06,
-   "confident": 0.06
-  },
-  "action_trait_prob": 0.35,
-  "tentacle_sfw_features": {
-   "back_tentacles": 0.24,
-   "tentacle_tail": 0.14,
-   "tentacle_arms": 0.1,
-   "tentacle_tongue": 0.1,
-   "tentacle_wings": 0.05,
-   "tentacles_under_clothing": 0.05
-  },
-  "tentacle_colors": {
-   "black_tentacles": 0.12,
-   "green_tentacles": 0.14,
-   "purple_tentacles": 0.14,
-   "pink_tentacles": 0.12,
-   "blue_tentacles": 0.1,
-   "red_tentacles": 0.08,
-   "teal_tentacles": 0.06,
-   "orange_tentacles": 0.06,
-   "white_tentacles": 0.05,
-   "multicolored_tentacles": 0.08,
-   "dark_tentacles": 0.05
-  },
-  "tentacle_color_prob": 0.35,
-  "tentacle_nsfw_actions": {
-   "tentacle_sex": 0.45,
-   "tentacle_penetration": 0.35,
-   "tentaclejob": 0.12,
-   "tentacle_fellatio": 0.08
-  },
-  "tentacle_type_weights": {
-   "goo_tentacles": 0.34,
-   "penis_tentacles": 0.33,
-   "tentacle_ovipositor": 0.33
-  },
-  "tentacle_ovipositor_tags": [
-   "oviposition"
-  ],
-  "tentacle_nsfw_wrap": {
-   "tentacle_around_waist": 0.25,
-   "tentacle_around_leg": 0.25,
-   "tentacle_around_neck": 0.15,
-   "tentacle_around_breast": 0.15,
-   "tentacle_around_arm": 0.12,
-   "tentacle_around_penis": 0.08
-  },
-  "tentacle_wrap_prob": 0.4,
-  "tentacle_restrain_prob": 0.25,
-  "tentacle_restrain_tag": "restrained_by_tentacles",
-  "forbidden_tags": [
-   "face_tentacles",
-   "tentacle_hair"
-  ],
-  "gas_prob": 0.18,
-  "gas_tags": {
-   "musk": 0.34,
-   "odor": 0.12,
-   "pheromones": 0.24,
-   "hyper_fart": 0.1,
-   "fart_cloud": 0.08
-  },
-  "excessive_fluid_prob": 0.05,
-  "excessive_fluid_map": {
-   "cum": "excessive_cum",
-   "precum": "excessive_precum",
-   "drooling": "excessive_saliva",
-   "wet": "excessive_genital_fluids",
-   "sweaty": "excessive_sweat",
-   "saliva": "excessive_saliva",
-   "urine": "excessive_urine",
-   "urine_stream": "excessive_urine",
-   "vaginal_fluids": "excessive_vaginal_fluids",
-   "anal_fluids": "excessive_anal_juice",
-   "blood": "excessive_blood",
-   "milk": "excessive_lactation",
-   "genital_fluids": "excessive_genital_fluids",
-   "bodily_fluids": "excessive_bodily_fluids"
-  },
-  "light_prob": 0.75,
-  "media_reroll_prob": 0.3,
-  "foreground_prob": 0.25,
-  "light_direction_prob": 0.55,
-  "light_intensity_prob": 0.3,
-  "light_quality_prob": 0.55,
-  "light_occluder_prob": 0.2,
-  "light_sources": {
-   "sunlight": 40,
-   "lamp": 20,
-   "moonlight": 8,
-   "neon_lights": 6,
-   "candle": 4,
-   "lantern": 1,
-   "street_lamp": 3,
-   "firelight": 2,
-   "sunrise": 7,
-   "sunset": 7
-  },
-  "light_directions": {
-   "backlighting": 55,
-   "rim_light": 40,
-   "contre-jour": 5
-  },
-  "light_intensities": {
-   "darkness": 30,
-   "low_light": 40,
-   "dimly_lit": 30
-  },
-  "light_qualities": {
-   "soft_light": 8,
-   "dramatic_lighting": 18,
-   "cinematic_lighting": 6,
-   "volumetric_lighting": 16,
-   "sunbeam": 12,
-   "dappled_sunlight": 8,
-   "lens_flare": 14,
-   "caustics": 6,
-   "bloom": 8,
-   "chiaroscuro": 7,
-   "dynamic_lighting": 7,
-   "dim_lighting": 5,
-   "sidelighting": 5,
-   "magic_light": 5,
-   "backlighting": 4,
-   "rim_lighting": 4
-  },
-  "light_occluders": {
-   "curtains": 30,
-   "branch": 20,
-   "railing": 15,
-   "vines": 15,
-   "light_spots": 10,
-   "blinds": 10
-  },
-  "media_pools": {
-   "sparse": [
-    "dust",
-    "sparkles",
-    "embers",
-    "fireflies"
-   ],
-   "medium": [
-    "particles",
-    "snowflake",
-    "haze",
-    "petals",
-    "bubbles"
-   ],
-   "dense": [
-    "fog",
-    "steam",
-    "smoke",
-    "ash"
-   ]
-  },
-  "media_density_weights": {
-   "sparse": 30,
-   "medium": 45,
-   "dense": 25
-  },
-  "foreground_occluders": {
-   "branch": 25,
-   "curtains": 25,
-   "railing": 20,
-   "light_spots": 15,
-   "vines": 15
-  },
-  "media_only_words": [
-   "raining",
-   "snowing",
-   "snowflake",
-   "fog",
-   "smoke",
-   "steam",
-   "dust",
-   "particles",
-   "sparkles",
-   "embers",
-   "haze",
-   "rain",
-   "snow",
-   "sleet"
-  ],
-  "light_only_words": [
-   "night",
-   "moonlight",
-   "sunlight",
-   "sunrise",
-   "sunset"
-  ],
-  "scene_dlc_prob": 0.65,
-  "fluid_umbrellas": [
-   "bodily_fluids",
-   "genital_fluids"
-  ],
-  "fluid_umbrella_prob": 0.18,
-  "holding_prob": 0.05,
-  "holding_sfw": [
-   "holding_weapon",
-   "holding_phone",
-   "holding_cup",
-   "holding_food",
-   "holding_container",
-   "holding_beverage",
-   "holding_book",
-   "holding_leash",
-   "holding_sword",
-   "holding_gun",
-   "holding_spear",
-   "holding_staff",
-   "holding_umbrella",
-   "holding_flower",
-   "holding_tool",
-   "holding_camera",
-   "holding_bag"
-  ],
-  "holding_nsfw": [
-   "holding_penis",
-   "holding_breast",
-   "holding_butt",
-   "holding_leg",
-   "holding_balls",
-   "holding_sex_toy",
-   "holding_own_penis",
-   "holding_belly",
-   "holding_tail",
-   "holding_thigh"
-  ],
-  "artist_prob": 0.6,
-  "artist_count_weights": {
-   "2": 0.6,
-   "3": 0.4
-  },
-  "effect_verbs": {
-   "holding": {
-    "sfw": [
-     "holding_weapon",
-     "holding_phone",
-     "holding_cup",
-     "holding_food",
-     "holding_container",
-     "holding_beverage",
-     "holding_book",
-     "holding_leash",
-     "holding_sword",
-     "holding_gun",
-     "holding_spear",
-     "holding_staff",
-     "holding_umbrella",
-     "holding_flower",
-     "holding_tool",
-     "holding_camera",
-     "holding_bag"
-    ],
-    "nsfw": [
-     "holding_penis",
-     "holding_breast",
-     "holding_butt",
-     "holding_leg",
-     "holding_balls",
-     "holding_sex_toy",
-     "holding_own_penis",
-     "holding_belly",
-     "holding_tail",
-     "holding_thigh"
-    ]
-   },
-   "grabbing": {
-    "sfw": [
-     "grabbing_head",
-     "grabbing_hand",
-     "hand_on_shoulder",
-     "hand_on_arm",
-     "hand_on_neck"
-    ],
-    "nsfw": [
-     "hand_on_breast",
-     "hand_on_butt",
-     "hand_on_thigh",
-     "hand_on_penis",
-     "hand_on_crotch",
-     "hand_on_tail",
-     "hand_on_belly"
-    ]
-   },
-   "touching": {
-    "sfw": [
-     "touching_face",
-     "touching_hair",
-     "touching_neck",
-     "touching_leg",
-     "touching_tail"
-    ],
-    "nsfw": [
-     "touching_penis",
-     "touching_breast",
-     "touching_butt",
-     "touching_pussy",
-     "touching_balls",
-     "touching_own_chest"
-    ]
-   }
-  },
-  "effect_verb_prob": 0.05,
-  "effect_verb_weights": {
-   "holding": 0.45,
-   "grabbing": 0.3,
-   "touching": 0.25
-  },
-  "scale_up": {
-   "prob": 0.62,
-   "prob2": 0.28,
-   "size_kinds": [
-    "penis",
-    "breasts",
-    "balls",
-    "butt",
-    "belly",
-    "hips",
-    "anus"
-   ],
-   "bsize_prob": {
-    "butt": 0.62,
-    "belly": 0.55,
-    "hips": 0.55,
-    "anus": 0.45
-   },
-   "nipple_size_prob": 0.62,
-   "areola_prob": 0.5
-  },
-  "expression_exclude": [
-   "bedroom_eyes",
-   "lustful_gaze",
-   "seductive_look"
-  ],
-  "duo_rimming_prob": 0.3,
-  "duo_rimming_tag": "rimming",
-  "fat_grades": {
-   "morbidly_obese_": 0.4,
-   "obese_": 0.3,
-   "overweight_": 0.3
-  },
-  "duo_sfw_smile_prob": 0.6,
-  "duo_rimming_positions": {
-   "doggystyle": 0.3,
-   "standing_doggystyle": 0.15,
-   "bent_spoon_position": 0.15,
-   "prone_bone_position": 0.15,
-   "spoon_position": 0.15,
-   "arch_position": 0.1
-  },
-  "duo_positions_legless": {
-   "coiling": 1.0
-  },
-  "duo_positions_taur_feral": {
-   "mounting": 0.4,
-   "belly_riding": 0.3,
-   "doggystyle": 0.3
-  },
-  "wet_weather_tags": [
-   "rain",
-   "snowing",
-   "drizzle",
-   "snow",
-   "fog",
-   "overcast",
-   "storm",
-   "thunderstorm",
-   "blizzard",
-   "hail"
-  ],
-  "vore_belly_tag": "abdominal_bulge",
-  "vore_after_tag": "after_vore",
-  "cock_vore_after_prob": 0.5,
-  "solo_oral_after_prob": 0.7,
-  "solo_oral_imminent_prob": 0.18,
-  "vore_imminent_oral_tag": "imminent_oral_vore",
-  "vore_imminent_tag": "imminent_vore",
-  "vore_mouth_shot_tag": "mouth_shot",
-  "penis_feats_by_group": {
-   "犬科": [
-    "knot",
-    "sheath"
-   ],
-   "猫科": [
-    "penile_spines",
-    "sheath"
-   ],
-   "马科": [
-    "sheath",
-    "glans"
-   ],
-   "海洋": [
-    "glans"
-   ],
-   "爬行": [],
-   "龙": []
-  },
-  "duo_vore_tag": "imminent_oral_vore",
-  "duo_vore_head_tag": "head_in_mouth",
-  "duo_vore_mawplay_tag": "mawplay",
-  "duo_vore_mawplay_prob": 0.5,
-  "duo_vore_shot_tag": "mouth_shot",
-  "duo_vore_shot_prob": 0.7,
-  "duo_vore_predator_tags": [
-   "open_mouth",
-   "tongue"
-  ],
-  "duo_vore_prey_tremble_prob": 0.4,
-  "duo_vore_saliva_prob": 0.7,
-  "penetration_bulge_prob": 0.15,
-  "penetration_bulge_organs": [
-   "big_penis",
-   "huge_penis",
-   "gigantic_penis",
-   "hyper_penis",
-   "hybrid_penis"
-  ],
-  "style_weights": {
-   "2D": 45,
-   "厚涂": 40,
-   "3D": 5,
-   "写实": 10
-  },
-  "light_positions_indoor": {
-   "backlighting": 0.24,
-   "rim light": 0.16,
-   "contre-jour": 0.1,
-   "window light": 0.22,
-   "dramatic lighting": 0.12,
-   "soft lighting": 0.1,
-   "hard lighting": 0.06
-  },
-  "light_positions_outdoor": {
-   "backlighting": 0.26,
-   "rim light": 0.18,
-   "contre-jour": 0.12,
-   "dappled sunlight": 0.12,
-   "dramatic lighting": 0.1,
-   "soft lighting": 0.08,
-   "hard lighting": 0.06
-  },
-  "light_qualities_indoor": {
-   "soft_light": 8,
-   "dramatic_lighting": 18,
-   "cinematic_lighting": 6,
-   "volumetric_lighting": 16,
-   "sunbeam": 12,
-   "bloom": 8,
-   "chiaroscuro": 8,
-   "dynamic_lighting": 7,
-   "dim_lighting": 5,
-   "sidelighting": 5,
-   "magic_light": 5,
-   "backlighting": 3,
-   "rim_lighting": 3
-  },
-  "light_qualities_outdoor": {
-   "soft_light": 8,
-   "dramatic_lighting": 18,
-   "cinematic_lighting": 6,
-   "volumetric_lighting": 16,
-   "sunbeam": 12,
-   "dappled_sunlight": 8,
-   "lens_flare": 14,
-   "caustics": 6,
-   "bloom": 8,
-   "chiaroscuro": 6,
-   "dynamic_lighting": 7,
-   "sidelighting": 5,
-   "magic_light": 4,
-   "backlighting": 5,
-   "rim_lighting": 5
-  },
-  "season_media_forbid": {
-   "winter": [
-    "rain",
-    "raindrops",
-    "rainstorm",
-    "downpour",
-    "snow",
-    "snowflake",
-    "snowing",
-    "snowfall"
-   ],
-   "spring": [
-    "snow",
-    "snowflake",
-    "snowing",
-    "snowfall"
-   ],
-   "summer": [
-    "snow",
-    "snowflake",
-    "snowing",
-    "snowfall"
-   ],
-   "autumn": [
-    "snow",
-    "snowflake",
-    "snowing",
-    "snowfall"
-   ]
-  },
-  "species_weight_override": {
-   "fish": 0.0,
-   "orca": 1.8,
-   "dolphin": 1.8,
-   "shark": 1.5,
-   "sergal": 1.6,
-   "furred_dragon": 1.6,
-   "naga": 1.6,
-   "taur": 1.5,
-   "protogen": 1.4,
-   "generation_1_pokemon": 0.0,
-   "generation_2_pokemon": 0.0,
-   "generation_3_pokemon": 0.0,
-   "generation_4_pokemon": 0.0,
-   "generation_5_pokemon": 0.0,
-   "generation_6_pokemon": 0.0,
-   "generation_7_pokemon": 0.0,
-   "generation_8_pokemon": 0.0,
-   "generation_9_pokemon": 0.0,
-   "pokemon_(species": 0.0,
-   "legendary_pokemon": 0.0,
-   "hypno_(pokemon": 0.0,
-   "ancient_pokemon": 0.0,
-   "regional_form_(pokemon": 0.0,
-   "pokemon_(species)": 0.0,
-   "shiny_pokemon": 0.0,
-   "regional_form_(pokemon)": 0.0,
-   "paradox_pokemon": 0.0,
-   "human": 1.0
-  },
-  "extra_species": [
-   {
-    "物种": "naga",
-    "类群": "爬行/两栖",
-    "posts": 9640,
-    "体表": "scales"
-   },
-   {
-    "物种": "lucario",
-    "类群": "虚构物种",
-    "posts": 39250,
-    "体表": "fur"
-   },
-   {
-    "物种": "umbreon",
-    "类群": "虚构物种",
-    "posts": 25704,
-    "体表": "fur"
-   },
-   {
-    "物种": "gardevoir",
-    "类群": "虚构物种",
-    "posts": 25628,
-    "体表": "skin"
-   },
-   {
-    "物种": "eevee",
-    "类群": "虚构物种",
-    "posts": 24057,
-    "体表": "fur"
-   },
-   {
-    "物种": "pikachu",
-    "类群": "虚构物种",
-    "posts": 22972,
-    "体表": "fur"
-   },
-   {
-    "物种": "sylveon",
-    "类群": "虚构物种",
-    "posts": 21776,
-    "体表": "fur"
-   },
-   {
-    "物种": "braixen",
-    "类群": "虚构物种",
-    "posts": 20310,
-    "体表": "fur"
-   },
-   {
-    "物种": "lopunny",
-    "类群": "虚构物种",
-    "posts": 19445,
-    "体表": "fur"
-   },
-   {
-    "物种": "zoroark",
-    "类群": "虚构物种",
-    "posts": 14942,
-    "体表": "fur"
-   },
-   {
-    "物种": "charizard",
-    "类群": "虚构物种",
-    "posts": 13178,
-    "体表": "scales"
-   },
-   {
-    "物种": "meowscarada",
-    "类群": "虚构物种",
-    "posts": 10847,
-    "体表": "fur"
-   },
-   {
-    "物种": "krystal_(star_fox)",
-    "类群": "犬科",
-    "posts": 20248,
-    "体表": "fur",
-    "默认体色": "blue_fur"
-   },
-   {
-    "物种": "loona_(helluva_boss)",
-    "类群": "犬科",
-    "posts": 33709,
-    "体表": "fur",
-    "默认体色": "grey_fur"
-   },
-   {
-    "物种": "human",
-    "类群": "人类",
-    "posts": 0,
-    "体表": "skin",
-    "默认体色": ""
-   }
-  ],
-  "species_group_damp": {
-   "犬科": 0.65,
-   "猫科": 0.22,
-   "鸟类": 0.8
-  },
-  "species_detail_boost": {
-   "husky": 2.5,
-   "shiba_inu": 2.5,
-   "golden_retriever": 2.5,
-   "german_shepherd": 2.5,
-   "border_collie": 2.5,
-   "dobermann": 2.5,
-   "welsh_corgi": 2.5,
-   "maine_coon": 2.5,
-   "siamese_cat": 2.5,
-   "tabby_cat": 2.5,
-   "calico_cat": 2.5,
-   "tuxedo_cat": 2.5,
-   "persian_cat": 2.5,
-   "bengal_cat": 2.5
-  },
-  "species_gender_hint": {
-   "krystal_(star_fox)": {
-    "female": 0.7,
-    "gynomorph": 0.3
-   },
-   "loona_(helluva_boss)": {
-    "female": 0.75,
-    "gynomorph": 0.25
-   }
-  },
-  "night_light_words": [
-   "firelight",
-   "neon light",
-   "neon_lights",
-   "moonlight",
-   "lantern",
-   "street_lamp",
-   "streetlight",
-   "candle"
-  ],
-  "sun_only_words": [
-   "sunlight",
-   "daylight",
-   "dappled sunlight",
-   "dappled_sunlight",
-   "sunbeam",
-   "sunrise",
-   "sunset",
-   "god rays"
-  ],
-  "moon_prob": 0.35,
-  "species_gender_hint_prob": 1.0,
-  "form_weights": {
-   "anthro": 0.8,
-   "feral": 0.05,
-   "taur": 0.1,
-   "serpentine": 0.05
-  },
-  "serpentine_species": [
-   "snake",
-   "cobra",
-   "naga"
-  ],
-  "penis_animal_by_group": {
-   "浣熊科": "raccoon_penis",
-   "犬科": "canine_penis",
-   "猫科": "feline_penis",
-   "马科": "equine_penis",
-   "牛/鹿科": "bovine_penis",
-   "海洋": "cetacean_penis",
-   "鼬科": "mustelid_penis",
-   "熊科": "ursine_penis",
-   "啮齿兔": "lagomorph_penis",
-   "有袋": "marsupial_penis",
-   "鳞类": "hemipenes"
-  },
-  "taur_humanoid_penis_prob": 0.2,
-  "feral_busty_prob": 0.01,
-  "feral_build_map": {
-   "muscular": "muscular_feral",
-   "slim": "slim_feral",
-   "athletic": "athletic_feral",
-   "slightly_chubby": "slightly_chubby_feral",
-   "overweight": "overweight_feral",
-   "obese": "obese_feral",
-   "skinny": "skinny_feral",
-   "morbidly_obese": "morbidly_obese_feral",
-   "musclegut": "muscular_feral",
-   "stocky": "slightly_chubby_feral"
-  },
-  "feral_forbid_body": [
-   "wide_hips",
-   "hourglass_figure",
-   "small_waist",
-   "love_handles",
-   "pecs",
-   "big_pecs",
-   "huge_pecs",
-   "hyper_pecs",
-   "moobs",
-   "abs",
-   "soft_abs",
-   "muscle_tone",
-   "thick_thighs",
-   "narrow_hips",
-   "top_heavy",
-   "broad_shoulders",
-   "curvy_figure",
-   "voluptuous",
-   "venus_figure",
-   "bottom_heavy",
-   "gigantic_pecs",
-   "bimbo",
-   "himbo"
-  ],
-  "feral_forbid_actions": [
-   "holding_object",
-   "holding_weapon",
-   "holding_phone",
-   "holding_cup",
-   "holding_food",
-   "holding_container",
-   "holding_beverage",
-   "holding_book",
-   "holding_leash",
-   "holding_sword",
-   "holding_gun",
-   "holding_spear",
-   "holding_staff",
-   "holding_umbrella",
-   "holding_flower",
-   "holding_tool",
-   "holding_camera",
-   "holding_bag",
-   "holding_penis",
-   "holding_breast",
-   "holding_butt",
-   "holding_leg",
-   "holding_balls",
-   "holding_sex_toy",
-   "holding_own_penis",
-   "holding_belly",
-   "holding_tail",
-   "holding_thigh",
-   "grabbing_object",
-   "grabbing_head",
-   "grabbing_hand",
-   "hand_on_shoulder",
-   "hand_on_arm",
-   "hand_on_neck",
-   "hand_on_breast",
-   "hand_on_butt",
-   "hand_on_thigh",
-   "hand_on_penis",
-   "hand_on_crotch",
-   "hand_on_tail",
-   "hand_on_belly",
-   "touching_face",
-   "touching_hair",
-   "touching_neck",
-   "touching_leg",
-   "touching_tail",
-   "touching_penis",
-   "touching_breast",
-   "touching_butt",
-   "touching_pussy",
-   "touching_balls",
-   "touching_own_chest",
-   "reaching",
-   "shrugging",
-   "leaning",
-   "leaning on table",
-   "dancing",
-   "all_fours",
-   "hands_behind_back",
-   "arms_behind_back",
-   "arms_crossed",
-   "crossed_arms",
-   "hand_on_hip",
-   "hands_on_hips",
-   "hand_on_own_cheek",
-   "waving",
-   "pointing",
-   "holding",
-   "grabbing",
-   "touching",
-   "kneeling",
-   "squatting",
-   "kneeling on bed"
-  ],
-  "feral_ing_fallback_actions": [
-   "smiling",
-   "stretching"
-  ],
-  "taur_build_map": {
-   "muscular": "muscular_taur",
-   "slim": "slim_taur",
-   "athletic": "athletic_taur",
-   "slightly_chubby": "slightly_chubby_taur",
-   "overweight": "overweight_taur",
-   "obese": "obese_taur"
-  },
-  "muscle_detail_weights": {
-   "veiny_muscles": 0.18,
-   "biceps": 0.15,
-   "back_muscles": 0.1,
-   "thick_neck": 0.12,
-   "neck_muscles": 0.05,
-   "trapezius": 0.08,
-   "serratus": 0.05,
-   "obliques": 0.05
-  },
-  "fat_detail_weights": {
-   "fat_rolls": 0.12,
-   "belly_rolls": 0.08,
-   "cellulite": 0.06,
-   "skin_folds": 0.04
-  },
-  "duo_taur_prob": 0.08,
-  "duo_taur_size_word": "larger_taur",
-  "body_silhouette_weights": {
-   "": 0.56,
-   "curvy_figure": 0.12,
-   "voluptuous": 0.1,
-   "hourglass_figure": 0.07,
-   "venus_figure": 0.06,
-   "bottom_heavy": 0.05,
-   "top_heavy": 0.04
-  },
-  "body_silhouette_female_only": [
-   "curvy_figure",
-   "voluptuous",
-   "hourglass_figure",
-   "bottom_heavy",
-   "venus_figure",
-   "top_heavy"
-  ],
-  "genitalia_kind_by_form": {
-   "feral": {
-    "animal_genitalia": 0.95,
-    "anatomically_correct_genitalia": 0.05
-   },
-   "taur": {
-    "animal_genitalia": 0.85,
-    "humanoid_genitalia": 0.1,
-    "anatomically_correct_genitalia": 0.05
-   },
-   "anthro": {
-    "humanoid_genitalia": 0.52,
-    "animal_genitalia": 0.43,
-    "anatomically_correct_genitalia": 0.05
-   }
-  },
-  "genitalia_subtype_by_group": {
-   "犬科": {
-    "penis": "canine_penis",
-    "vulva": "canine_vulva"
-   },
-   "猫科": {
-    "penis": "feline_penis",
-    "vulva": "feline_vulva"
-   },
-   "马科": {
-    "penis": "equine_penis",
-    "vulva": "equine_vulva"
-   },
-   "牛/鹿科": {
-    "penis": "bovine_penis",
-    "vulva": "bovine_vulva"
-   },
-   "海洋": {
-    "penis": "cetacean_penis",
-    "vulva": "cetacean_vulva"
-   },
-   "鼬科": {
-    "penis": "mustelid_penis",
-    "vulva": "mustelid_vulva"
-   },
-   "熊科": {
-    "penis": "ursine_penis",
-    "vulva": "ursine_vulva"
-   },
-   "鳞类": {
-    "penis": "hemipenes",
-    "vulva": "cloaca"
-   },
-   "爬行/两栖": {
-    "penis": "hemipenes",
-    "vulva": "cloaca"
-   },
-   "龙/鳞龙": {
-    "penis": "hemipenes",
-    "vulva": "cloaca"
-   },
-   "鸟类": {
-    "penis": "cloaca",
-    "vulva": "cloaca"
-   }
-  },
-  "butt_detail_weights": {
-   "": 0.86,
-   "bubble_butt": 0.14
-  },
-  "belly_detail_weights": {
-   "": 0.83,
-   "belly_rolls": 0.12,
-   "underbelly": 0.05
-  },
-  "hips_detail_weights": {
-   "": 0.77,
-   "love_handles": 0.1,
-   "hip_dips": 0.05,
-   "pubic_mound": 0.08
-  },
-  "duo_cloacal_site_tag": "cloacal_penetration",
-  "duo_relation_cloacal_tag": "penis_in_cloaca",
-  "duo_cloacalingus_tag": "cloacalingus",
-  "duo_no_size_penis_kinds": [
-   "cloaca",
-   "hemipenes"
-  ],
-  "breast_detail_weights": {
-   "": 0.56,
-   "sagging_breasts": 0.12,
-   "hanging_breasts": 0.09,
-   "breasts_apart": 0.04,
-   "cleavage": 0.1,
-   "veiny_breasts": 0.05,
-   "pointy_breasts": 0.04
-  },
-  "areola_color_weights": {
-   "pink_areola": 0.36,
-   "brown_areola": 0.18,
-   "black_areola": 0.16,
-   "blue_areola": 0.06,
-   "purple_areola": 0.06,
-   "red_areola": 0.05,
-   "grey_areola": 0.04,
-   "green_areola": 0.03,
-   "orange_areola": 0.02,
-   "tan_areola": 0.02,
-   "white_areola": 0.01,
-   "yellow_areola": 0.01
-  },
-  "areola_color_prob": 0.55,
-  "balls_detail_weights": {
-   "": 0.58,
-   "saggy_balls": 0.13,
-   "heavy_balls": 0.06,
-   "veiny_balls": 0.09,
-   "hairy_balls": 0.09,
-   "tight_balls": 0.03,
-   "uneven_balls": 0.02
-  },
-  "penis_feats_by_kind": {
-   "humanoid_penis": {
-    "glans": 0.4,
-    "foreskin": 0.3,
-    "urethra": 0.15,
-    "medial_ring": 0.1
-   },
-   "canine_penis": {
-    "knot": 1.0,
-    "sheath": 1.0
-   },
-   "feline_penis": {
-    "penile_spines": 1.0,
-    "sheath": 1.0
-   },
-   "equine_penis": {
-    "sheath": 1.0,
-    "glans": 1.0
-   },
-   "bovine_penis": {
-    "sheath": 0.6,
-    "glans": 0.5
-   },
-   "cetacean_penis": {
-    "glans": 1.0,
-    "genital_slit": 0.5
-   },
-   "mustelid_penis": {
-    "sheath": 0.6,
-    "glans": 0.35
-   },
-   "ursine_penis": {
-    "sheath": 0.55,
-    "glans": 0.4
-   },
-   "raccoon_penis": {
-    "sheath": 0.5,
-    "glans": 0.35
-   },
-   "animal_penis": {
-    "glans": 0.3,
-    "sheath": 0.15,
-    "penile_spines": 0.06
-   },
-   "hemipenes": {},
-   "cloaca": {}
-  },
-  "cloth_top_subcats": {
-   "shirt": [
-    "shirt",
-    "dress_shirt",
-    "t-shirt",
-    "tank_top",
-    "crop_top",
-    "blouse",
-    "polo_shirt",
-    "jersey",
-    "sleeveless_shirt",
-    "tube_top",
-    "halter_top",
-    "tight_shirt",
-    "undershirt",
-    "aloha_shirt",
-    "tunic",
-    "tabard",
-    "leaf_clothing"
-   ],
-   "sweater": [
-    "sweater",
-    "turtleneck",
-    "sweatshirt",
-    "virgin_killer_sweater"
-   ],
-   "hoodie": [
-    "hoodie",
-    "sleeveless_hoodie"
-   ],
-   "jacket": [
-    "jacket",
-    "blazer",
-    "denim_jacket",
-    "leather_jacket",
-    "letterman_jacket",
-    "suit_jacket"
-   ],
-   "coat": [
-    "lab_coat",
-    "trenchcoat",
-    "tailcoat",
-    "raincoat",
-    "long_coat"
-   ],
-   "vest": [
-    "vest",
-    "sweater_vest",
-    "denim_vest"
-   ],
-   "lingerie_top": [
-    "bra",
-    "sports_bra",
-    "corset",
-    "bustier",
-    "shelf_bra",
-    "bandeau",
-    "camisole"
-   ],
-   "swimsuit_top": [
-    "bikini_top"
-   ]
-  },
-  "cloth_top_subcat_weights": {
-   "shirt": 0.4,
-   "sweater": 0.14,
-   "hoodie": 0.14,
-   "jacket": 0.16,
-   "coat": 0.04,
-   "vest": 0.08,
-   "lingerie_top": 0.03,
-   "swimsuit_top": 0.01
-  },
-  "cloth_bottom_subcats": {
-   "pants": [
-    "pants",
-    "jeans",
-    "cargo_pants",
-    "leather_pants",
-    "sweatpants",
-    "tight_pants",
-    "yoga_pants",
-    "harem_pants",
-    "crotchless_pants",
-    "sagging_pants",
-    "oversized_pants",
-    "camo_pants"
-   ],
-   "shorts": [
-    "shorts",
-    "denim_shorts",
-    "cargo_shorts",
-    "gym_shorts",
-    "daisy_dukes",
-    "hotpants",
-    "spandex_shorts"
-   ],
-   "skirt": [
-    "skirt",
-    "miniskirt",
-    "microskirt",
-    "pencil_skirt",
-    "pleated_skirt",
-    "plaid_skirt",
-    "denim_skirt",
-    "long_skirt",
-    "grass_skirt",
-    "leaf_skirt"
-   ],
-   "kilt": [
-    "kilt"
-   ],
-   "diaper": [
-    "diaper",
-    "adult_diaper"
-   ],
-   "underwear_f": [
-    "panties",
-    "thong",
-    "striped_panties",
-    "bow_panties",
-    "g-string",
-    "side-tie_panties",
-    "crotchless_panties",
-    "backless_panties",
-    "bloomers",
-    "boy_shorts"
-   ],
-   "underwear_m": [
-    "fundoshi",
-    "jockstrap",
-    "briefs",
-    "boxer_briefs"
-   ],
-   "swimsuit_bottom_f": [
-    "bikini_bottom"
-   ],
-   "swimsuit_m": [
-    "speedo"
-   ]
-  },
-  "cloth_bottom_subcat_weights": {
-   "pants": 0.48,
-   "shorts": 0.2,
-   "skirt": 0.22,
-   "kilt": 0.01,
-   "diaper": 0.01,
-   "underwear_f": 0.06,
-   "swimsuit_bottom_f": 0.02
-  },
-  "cloth_bottom_subcat_weights_male": {
-   "pants": 0.66,
-   "shorts": 0.22,
-   "kilt": 0.05,
-   "underwear_m": 0.05,
-   "swimsuit_m": 0.02
-  },
-  "cloth_fullbody_subcats": {
-   "dress": [
-    "dress",
-    "sundress",
-    "long_dress",
-    "short_dress",
-    "strapless_dress",
-    "backless_dress",
-    "frilly_dress",
-    "wedding_dress",
-    "corset_dress",
-    "chinese_dress",
-    "sideless_dress"
-   ],
-   "leotard": [
-    "leotard",
-    "unitard"
-   ],
-   "bodysuit": [
-    "bodysuit"
-   ],
-   "jumpsuit": [
-    "jumpsuit",
-    "coveralls",
-    "onesie",
-    "overalls"
-   ],
-   "robe": [
-    "robe",
-    "kimono",
-    "yukata"
-   ],
-   "suit": [
-    "skinsuit",
-    "latex_bodysuit",
-    "full_body_suit",
-    "plugsuit",
-    "zentai",
-    "wetsuit",
-    "spacesuit",
-    "hazmat_suit",
-    "skintight_suit",
-    "business_suit",
-    "straitjacket"
-   ],
-   "uniform": [
-    "maid_uniform",
-    "school_uniform",
-    "police_uniform",
-    "military_uniform",
-    "nurse_uniform",
-    "cheerleader_outfit",
-    "prison_uniform",
-    "wrestling_singlet",
-    "basketball_uniform",
-    "martial_arts_uniform",
-    "baseball_uniform",
-    "sailor_uniform",
-    "soccer_uniform",
-    "scout_uniform",
-    "racing_suit",
-    "chef_uniform",
-    "firefighter_uniform",
-    "gym_uniform"
-   ],
-   "sleepwear": [
-    "pajamas",
-    "nightgown"
-   ],
-   "lingerie": [
-    "babydoll",
-    "negligee",
-    "chemise",
-    "translucent_lingerie"
-   ],
-   "swimsuit": [
-    "bikini",
-    "one-piece_swimsuit",
-    "school_swimsuit",
-    "striped_swimwear",
-    "string_bikini",
-    "bikini_thong",
-    "side-tie_bikini",
-    "flag_bikini",
-    "sling_bikini"
-   ]
-  },
-  "cloth_fullbody_subcat_weights": {
-   "dress": 0.34,
-   "leotard": 0.08,
-   "bodysuit": 0.1,
-   "jumpsuit": 0.08,
-   "robe": 0.06,
-   "suit": 0.16,
-   "uniform": 0.08,
-   "sleepwear": 0.02,
-   "lingerie": 0.04,
-   "swimsuit": 0.04
-  },
-  "cloth_outer_subcats": {
-   "cape": [
-    "cape",
-    "cloak",
-    "shawl",
-    "capelet",
-    "poncho",
-    "hooded_cloak",
-    "mantle"
-   ],
-   "coat": [
-    "long_coat",
-    "trenchcoat",
-    "raincoat",
-    "overcoat",
-    "parka"
-   ],
-   "jacket": [
-    "cardigan",
-    "bomber_jacket",
-    "haori"
-   ],
-   "robe": [
-    "bathrobe"
-   ]
-  },
-  "cloth_outer_subcat_weights": {
-   "cape": 0.33,
-   "coat": 0.45,
-   "jacket": 0.17,
-   "robe": 0.05
-  },
-  "cloth_accessory_subcats": {
-   "neck": [
-    "choker",
-    "necklace",
-    "collar"
-   ],
-   "waist": [
-    "belt",
-    "suspenders",
-    "sash",
-    "apron"
-   ],
-   "hand": [
-    "gloves",
-    "fingerless_gloves"
-   ],
-   "arm": [
-    "arm_warmers",
-    "armband",
-    "bracelet"
-   ],
-   "leg": [
-    "socks",
-    "stockings",
-    "thigh_highs",
-    "leggings",
-    "garter_belt",
-    "garter",
-    "garter_straps",
-    "leg_warmers",
-    "thigh_socks",
-    "pantyhose",
-    "tights",
-    "leg_wraps"
-   ],
-   "head": [
-    "hat",
-    "beanie",
-    "beret",
-    "hood",
-    "scarf",
-    "headband"
-   ],
-   "harness": [
-    "harness",
-    "chest_harness",
-    "body_harness"
-   ]
-  },
-  "cloth_accessory_weights": {
-   "": 0.4,
-   "head": 0.1,
-   "leg": 0.08,
-   "waist": 0.06,
-   "arm": 0.08,
-   "harness": 0.08,
-   "neck": 0.1,
-   "hand": 0.1
-  },
-  "cloth_effect_weights": {
-   "": 0.43,
-   "tight_clothing": 0.14,
-   "open_clothing": 0.1,
-   "clothing_lift": 0.08,
-   "raised_clothing": 0.06,
-   "wet_clothing": 0.06,
-   "translucent_clothing": 0.05,
-   "torn_clothing": 0.02,
-   "oversized_clothing": 0.02,
-   "cutout": 0.02,
-   "furgonomics": 0.02
-  },
-  "cloth_female_only_subcats": [
-   "skirt",
-   "dress",
-   "lingerie_top",
-   "swimsuit_top",
-   "underwear_f",
-   "swimsuit_bottom_f",
-   "lingerie",
-   "swimsuit"
-  ],
-  "crossdress_prob": 0.04,
-  "crossdress_word": "crossdressing",
-  "action_solo_sfw": [
-   "standing",
-   "sitting",
-   "lying",
-   "on_back",
-   "on_side",
-   "all_fours",
-   "kneeling",
-   "crouching",
-   "pose",
-   "walking",
-   "running",
-   "stretching",
-   "leaning_forward",
-   "dancing",
-   "arched_back",
-   "hand_on_hip",
-   "crossed_arms",
-   "crossed_legs",
-   "legs_together",
-   "waving",
-   "pointing",
-   "spread_legs",
-   "spread_butt",
-   "reaching"
-  ],
-  "action_solo_nsfw": [
-   "masturbation",
-   "penile_masturbation",
-   "vaginal_masturbation",
-   "anal_masturbation",
-   "clitoral_masturbation",
-   "urethral_masturbation",
-   "cloacal_masturbation",
-   "slit_masturbation",
-   "fingering_self",
-   "oral_masturbation",
-   "autofellatio",
-   "autocunnilingus",
-   "autopenetration",
-   "autotitfuck",
-   "autofootjob",
-   "autofisting",
-   "autorimming",
-   "tail_masturbation",
-   "toying_self",
-   "sex_toy_insertion",
-   "dildo",
-   "vibrator",
-   "buttplug",
-   "anal_beads",
-   "magic_wand",
-   "improvised_sex_toy",
-   "public_masturbation",
-   "group_masturbation",
-   "caught_masturbating",
-   "masturbating_while_penetrated",
-   "two-handed_masturbation",
-   "stealth_masturbation",
-   "casual_masturbation",
-   "forced_masturbation",
-   "after_masturbation",
-   "imminent_masturbation",
-   "pillow_humping",
-   "spreading",
-   "spread_legs",
-   "spread_butt",
-   "spread_vulva",
-   "spread_anus",
-   "spread_slit",
-   "raised_tail",
-   "bent_over",
-   "ass_up",
-   "tail_aside",
-   "legs_up",
-   "presenting",
-   "presenting_vulva",
-   "presenting_anus",
-   "presenting_penis",
-   "presenting_hindquarters",
-   "presenting_balls",
-   "presenting_breasts",
-   "presenting_cloaca",
-   "urine",
-   "fart",
-   "cum",
-   "squirt",
-   "golden_shower",
-   "mounting"
-  ],
-  "action_solo_masturbation": [
-   "masturbation",
-   "penile_masturbation",
-   "vaginal_masturbation",
-   "anal_masturbation",
-   "clitoral_masturbation",
-   "urethral_masturbation",
-   "cloacal_masturbation",
-   "slit_masturbation",
-   "fingering_self",
-   "oral_masturbation",
-   "autofellatio",
-   "autocunnilingus",
-   "autopenetration",
-   "autotitfuck",
-   "autofootjob",
-   "autofisting",
-   "autorimming",
-   "tail_masturbation",
-   "public_masturbation",
-   "group_masturbation",
-   "caught_masturbating",
-   "masturbating_while_penetrated",
-   "two-handed_masturbation",
-   "stealth_masturbation",
-   "casual_masturbation",
-   "forced_masturbation",
-   "after_masturbation",
-   "imminent_masturbation",
-   "pillow_humping"
-  ],
-  "action_solo_toy": [
-   "toying_self",
-   "sex_toy_insertion",
-   "dildo",
-   "vibrator",
-   "buttplug",
-   "anal_beads",
-   "magic_wand",
-   "improvised_sex_toy"
-  ],
-  "action_solo_present": [
-   "spreading",
-   "spread_legs",
-   "spread_butt",
-   "spread_vulva",
-   "spread_anus",
-   "spread_slit",
-   "raised_tail",
-   "bent_over",
-   "ass_up",
-   "tail_aside",
-   "legs_up",
-   "presenting",
-   "presenting_vulva",
-   "presenting_anus",
-   "presenting_penis",
-   "presenting_hindquarters",
-   "presenting_balls",
-   "presenting_breasts",
-   "presenting_cloaca"
-  ],
-  "mouth_sfw": [
-   "open_mouth",
-   "tongue_out",
-   "licking_lips",
-   "biting_lip",
-   "blowing_kiss",
-   "whistling",
-   "yawn",
-   "kissing",
-   "kissing_neck"
-  ],
-  "mouth_nsfw": [
-   "fellatio",
-   "cunnilingus",
-   "rimming",
-   "oral",
-   "deep_throat",
-   "irrumatio",
-   "sucking",
-   "licking",
-   "gagged",
-   "gagging",
-   "swallowing",
-   "cum_in_mouth",
-   "cum_in_throat",
-   "precum_in_mouth",
-   "cheek_bulge",
-   "mouth_play",
-   "suckling",
-   "breastfeeding",
-   "vomiting"
-  ],
-  "expression_sfw": [
-   "smile",
-   "grin",
-   "smirk",
-   "smug",
-   "happy",
-   "laugh",
-   "wink",
-   "playful",
-   "embarrassed",
-   "surprised",
-   "frown",
-   "sad",
-   "scowl",
-   "angry",
-   "cocky",
-   "nervous_smile",
-   "mischievous_smile"
-  ],
-  "expression_nsfw": [
-   "seductive",
-   "ahegao",
-   "orgasm_face",
-   "aroused",
-   "aroused_face",
-   "in_heat",
-   "slutty_face",
-   "panting",
-   "afterglow"
-  ],
-  "eye_tags": [
-   "eye_contact",
-   "eye_roll",
-   "eyes_closed",
-   "half-closed_eyes",
-   "lidded_eyes",
-   "bedroom_eyes",
-   "heart_eyes",
-   "glowing_eyes",
-   "dilated_pupils",
-   "tears",
-   "crying"
-  ],
-  "updated": "2026-12-12",
-  "fluids_genital_weights": {
-   "precum": 0.14,
-   "cum_drip": 0.08,
-   "excessive_cum": 0.07,
-   "genital_fluids": 0.09,
-   "ejaculation": 0.05,
-   "cum_in_mouth": 0.05,
-   "cum_in_vagina": 0.05,
-   "cum_in_ass": 0.04,
-   "cum_on_face": 0.03,
-   "cum_in_throat": 0.02,
-   "cum_on_body": 0.01,
-   "cum_on_breasts": 0.01,
-   "cum_overflow": 0.01,
-   "vaginal_fluids": 0.05,
-   "anal_fluids": 0.03,
-   "vaginal_fluid_string": 0.02,
-   "vaginal_fluid_drip": 0.02,
-   "glowing_cum": 0.02
-  },
-  "fluids_bodily_weights": {
-   "sweat": 0.15,
-   "sweaty": 0.11,
-   "wet": 0.12,
-   "sweatdrop": 0.05,
-   "saliva": 0.09,
-   "saliva_string": 0.05,
-   "saliva_drip": 0.04,
-   "drooling": 0.1,
-   "excessive_saliva": 0.02,
-   "tears": 0.06,
-   "urine_stream": 0.03,
-   "urine_pool": 0.02,
-   "soaked": 0.02,
-   "glistening": 0.02,
-   "wet_skin": 0.03,
-   "wet_fur": 0.03,
-   "blood_from_mouth": 0.01,
-   "blood_from_nose": 0.01,
-   "blood_from_eyes": 0.005,
-   "bleeding": 0.01,
-   "wetting": 0.03,
-   "wetting_self": 0.02,
-   "clear_urine": 0.02,
-   "urine_steam": 0.015
-  },
-  "fluid_genital_prob": 0.55,
-  "duo_oral_action_prob": 1.0,
-  "duo_oral_penis_weights": {
-   "fellatio": 0.52,
-   "deep_throat": 0.16,
-   "irrumatio": 0.12,
-   "gagging": 0.08,
-   "mouth_play": 0.07,
-   "holding_in_mouth": 0.05
-  },
-  "duo_oral_vulva_weights": {
-   "cunnilingus": 0.8,
-   "licking": 0.12,
-   "mouth_play": 0.08
-  },
-  "pov_receiving_viewer_weights": {
-   "female_pov": 0.75,
-   "male_pov": 0.25
-  },
-  "taur_pov_back_views": [
-   "rear_view",
-   "from_side"
-  ],
-  "taur_pov_female_viewer_prob": 0.05,
-  "form_extra_tags": {
-   "taur": [
-    "quadruped"
-   ],
-   "feral": [
-    "quadruped"
-   ],
-   "serpentine": [
-    "legless",
-    "naga"
-   ]
-  },
-  "feral_no_quadruped_groups": [
-   "海洋",
-   "鸟类",
-   "虫/蛛"
-  ],
-  "feral_bipedal_groups": [
-   "鸟类"
-  ],
-  "mouth_sfw_extra_prob": 0.1,
-  "mouth_sfw_extra_weights": {
-   "biting_lip": 0.38,
-   "kissing": 0.28,
-   "blowing_kiss": 0.16,
-   "whistling": 0.1,
-   "yawn": 0.08
-  },
-  "eye_expression_prob": 0.18,
-  "eye_expression_weights": {
-   "bedroom_eyes": 0.3,
-   "heart_eyes": 0.24,
-   "glowing_eyes": 0.18,
-   "tears": 0.13,
-   "dilated_pupils": 0.09,
-   "crying": 0.06
-  },
-  "duo_vore_flavor_weights": {
-   "soft": 0.83,
-   "hard": 0.17
-  },
-  "duo_vore_flavor_tags": {
-   "soft": [],
-   "hard": []
-  },
-  "duo_incest_tags": {
-   "incest_(lore)": 0.68,
-   "pseudo_incest_(lore)": 0.12,
-   "incest_play": 0.08,
-   "indirect_incest_(lore)": 0.05,
-   "incestuous_fantasy": 0.04,
-   "sibling_incest": 0.03
-  },
-  "duo_incest_kink_prob": 0.55,
-  "duo_incest_kink_tags": {
-   "mommy_kink": 0.5,
-   "daddy_kink": 0.5
-  },
-  "solo_incest_kink_tags": {
-   "mommy_kink": 0.5,
-   "daddy_kink": 0.5
-  },
-  "solo_incest_fantasy_prob": 0.45,
-  "solo_incest_fantasy_tag": "incestuous_fantasy",
-  "duo_feral_size_word": "larger_feral",
-  "duo_bestiality_core_tags": [
-   "bestiality"
-  ],
-  "duo_bestiality_relation_tag": "anthro on feral",
-  "duo_bestiality_taur_relation_tag": "feral on taur",
-  "duo_bestiality_feral_relation_tag": "feral on feral",
-  "duo_bestiality_focus_prob": 0.75,
-  "duo_bestiality_focus_tag": "feral_focus",
-  "duo_bestiality_penetrated_tag": "feral_penetrated",
-  "duo_bestiality_penetrating_tag": "feral_penetrating",
-  "duo_bestiality_size_word": "smaller_feral",
-  "human_races": [
-   "asian",
-   "black",
-   "caucasian",
-   "latino",
-   "arab",
-   "indian",
-   "native_american",
-   "mixed_race"
-  ],
-  "human_skin_tones": [
-   "light_skin",
-   "tan_skin",
-   "brown_skin",
-   "dark_skin",
-   "pale_skin"
-  ],
-  "human_hair_styles": [
-   "bob_cut",
-   "pixie_cut",
-   "buzz_cut",
-   "undercut",
-   "braid",
-   "twin_tails",
-   "curly_hair",
-   "wavy_hair",
-   "straight_hair",
-   "ponytail",
-   "bun",
-   "messy_hair"
-  ],
-  "media_word_weights": {
-   "dust": 0.35,
-   "sparkles": 1.0,
-   "embers": 1.0,
-   "particles": 2.0,
-   "snowflake": 1.0,
-   "haze": 1.0,
-   "fog": 1.0,
-   "steam": 1.0,
-   "smoke": 1.0
-  },
-  "legless_species": [
-   "naga",
-   "lamia"
-  ],
-  "legless_forbidden_acts": [
-   "standing",
-   "kneeling",
-   "squatting",
-   "crouching",
-   "all_fours",
-   "sitting",
-   "spread_legs",
-   "legs_up",
-   "legs_apart",
-   "legs_together",
-   "crossed_legs",
-   "walking",
-   "running",
-   "jumping",
-   "dancing",
-   "bent_over",
-   "on_back",
-   "lying",
-   "on_stomach",
-   "against_wall",
-   "leaning",
-   "rearing",
-   "rearing_up",
-   "standing_on_hind_legs",
-   "on_hind_legs",
-   "hind_legs",
-   "mounting"
-  ],
-  "legless_fallback_acts": [
-   "coiling",
-   "slithering"
-  ],
-  "legless_only_acts": [
-   "coiling"
-  ],
-  "cloaca_vulva_weights": {
-   "cloaca": 0.6,
-   "horizontal_cloaca": 0.25,
-   "vertical_cloaca": 0.15
-  },
-  "nsfw_clothed_cues_cloaca": [],
-  "theme_weights": {
-   "街拍": 0.08,
-   "森林": 0.15,
-   "海边": 0.15,
-   "雪山": 0.12,
-   "室内": 0.38,
-   "咖啡馆": 0.12
-  },
-  "duo_incest_relation_tags": {
-   "father_and_daughter": 0.18,
-   "mother_and_son": 0.14,
-   "brother_and_sister": 0.16,
-   "uncle_and_niece": 0.09,
-   "aunt_and_nephew": 0.07,
-   "cousins": 0.09,
-   "twincest": 0.07,
-   "ancestor_and_descendant": 0.05,
-   "parent_and_child": 0.08,
-   "sibling": 0.07
-  },
-  "feral_no_quadruped_families": [
-   "海洋",
-   "鲨总目",
-   "cetacean",
-   "海豹科",
-   "鲶科",
-   "海星纲",
-   "coleoid",
-   "软体动物",
-   "环节动物",
-   "鸟类",
-   "鹦鹉科",
-   "鸮科",
-   "phasianid",
-   "corvid",
-   "accipitrid",
-   "anatid",
-   "鸥科",
-   "虫/蛛",
-   "蝶类",
-   "elateroid",
-   "萤科",
-   "鞘翅目",
-   "螳螂目",
-   "scarabaeid",
-   "蛾类",
-   "昆虫纲",
-   "arachnid",
-   "蜜蜂科",
-   "节肢动物"
-  ],
-  "feral_bipedal_families": [
-   "鸟类",
-   "鹦鹉科",
-   "鸮科",
-   "phasianid",
-   "corvid",
-   "accipitrid",
-   "anatid",
-   "鸥科"
-  ],
-  "eye_roll_ahegao_prob": 0.35,
-  "pov_anal_stage_weights": {
-   "prodding": 0.3,
-   "shallow": 0.22,
-   "deep": 0.48
-  },
-  "pov_vaginal_stage_weights": {
-   "prodding": 0.3,
-   "shallow": 0.22,
-   "deep": 0.48
-  },
-  "pov_anal_prodding_tag": "anal_prodding",
-  "pov_vaginal_prodding_tag": "vaginal_prodding",
-  "pov_vaginal_cervical_weights": {
-   "": 0.65,
-   "cervical_contact": 0.2,
-   "cervical_penetration": 0.15
-  },
-  "pov_anal_knotting_tag": "anal_knotting",
-  "pov_vaginal_knotting_tag": "vaginal_knotting",
-  "pov_knotting_prob": 0.35,
-  "pov_anal_state_extra_weights": {
-   "": 0.85,
-   "anal_tugging": 0.08,
-   "gaping_anus": 0.07
-  },
-  "pov_vaginal_state_extra_weights": {
-   "": 0.85,
-   "vaginal_tugging": 0.08,
-   "gaping_vagina": 0.07
-  }
- },
- "aliases": {
-  "fat": "overweight",
-  "plump": "overweight",
-  "chubby": "slightly_chubby",
-  "curvy": "curvy_figure"
- },
- "themes": {
-  "街拍": {
-   "scene": [
-    "alley",
-    "street",
-    "rain"
-   ],
-   "light": [
-    "night",
-    "neon light"
-   ],
-   "cloth": [
-    "jacket",
-    "jeans",
-    "combat boots"
-   ],
-   "act": [
-    "standing",
-    "looking at viewer"
-   ],
-   "media": [
-    "rain",
-    "fog"
-   ]
-  },
-  "森林": {
-   "scene": [
-    "forest",
-    "tree",
-    "fog"
-   ],
-   "light": [
-    "sunrise",
-    "god rays"
-   ],
-   "cloth": [
-    "hoodie",
-    "jeans"
-   ],
-   "act": [
-    "walking",
-    "looking back"
-   ],
-   "media": [
-    "fog",
-    "particles"
-   ]
-  },
-  "咖啡馆": {
-   "scene": [
-    "cafe",
-    "table",
-    "window"
-   ],
-   "light": [
-    "daylight",
-    "window light"
-   ],
-   "cloth": [
-    "sweater",
-    "skirt"
-   ],
-   "act": [
-    "sitting"
-   ],
-   "media": [
-    "particles",
-    "steam"
-   ]
-  },
-  "海边": {
-   "scene": [
-    "beach",
-    "ocean",
-    "sunset"
-   ],
-   "light": [
-    "sunset",
-    "daylight"
-   ],
-   "cloth": [
-    "swimsuit"
-   ],
-   "act": [
-    "sitting",
-    "smiling"
-   ],
-   "media": [
-    "light particles"
-   ]
-  },
-  "室内": {
-   "scene": [
-    "bedroom",
-    "window",
-    "bed"
-   ],
-   "light": [
-    "lamp",
-    "window light"
-   ],
-   "cloth": [
-    "shirt"
-   ],
-   "act": [
-    "leaning",
-    "smiling"
-   ],
-   "media": [
-    "particles"
-   ]
-  },
-  "雪山": {
-   "scene": [
-    "mountain",
-    "winter",
-    "tree"
-   ],
-   "light": [
-    "overcast",
-    "daylight"
-   ],
-   "cloth": [
-    "coat",
-    "boots"
-   ],
-   "act": [
-    "standing",
-    "shrugging"
-   ],
-   "media": [
-    "snowing",
-    "fog",
-    "particles"
-   ]
-  }
- },
- "check": [
-  {
-   "id": "C01",
-   "kind": "break_count",
-   "level": "ERROR",
-   "params": {
-    "exact": 1
-   },
-   "msg_ok": "{n} 个 BREAK",
-   "msg_bad": "BREAK 数量 {n}，06 要求恰好 1 个",
-   "label": "①结构"
-  },
-  {
-   "id": "C02",
-   "kind": "style_pair",
-   "params": {
-    "pairs_param": "style_pairs"
-   },
-   "msg_none": "无画风档（允许零档）",
-   "msg_multi": "跨档混写： {names}",
-   "msg_miss": "{name} 档缺 {miss}，四档必须成对",
-   "msg_ok": "{name} 档成对",
-   "label": "②画风"
-  },
-  {
-   "id": "C03",
-   "kind": "weight_group",
-   "params": {
-    "max": 1,
-    "forbid_inner_param": "style_tier"
-   },
-   "msg_multi": "{n} 个 ::权重 串，会互相对冲，一版只留一个",
-   "msg_bad": "装了画风概念 {bad}，该位只装微装饰",
-   "msg_ok": "1 个串（{n} 词）",
-   "label": "③限时串"
-  },
-  {
-   "id": "C04",
-   "kind": "light_source",
-   "params": {
-    "shade": [
-     "shaded",
-     "backlighting"
-    ],
-    "sources_param": "light_src"
-   },
-   "msg_warn": "只有 shaded/backlighting，没有光源（sunrise/lamp/...）",
-   "msg_ok": "有光源词",
-   "label": "④光"
-  },
-  {
-   "id": "C05",
-   "kind": "artist_max",
-   "params": {
-    "max": 3,
-    "prefix": "by "
-   },
-   "msg_warn": "画师位 {n} 个（{names}），规则 07 §E24 允许 2–3 个",
-   "msg_ok": "1 个（{name}）",
-   "label": "④画师"
-  },
-  {
-   "id": "C06",
-   "kind": "background",
-   "params": {
-    "detail_word": "detailed background",
-    "scene_max": 6,
-    "scene_param": "scene",
-    "optics_param": "optics"
-   },
-   "msg_detail": "出现 detailed background，纯风景/人物图里通常冗余",
-   "msg_many": "场景词 {n} 个，超过 5 建议上限，会分走注意力",
-   "msg_ok": "场景词 {n} 个",
-   "label": "⑤背景"
-  },
-  {
-   "id": "C07",
-   "kind": "compose_ing",
-   "params": {
-    "compose_param": "compose",
-    "noise_param": "noise_suffix"
-   },
-   "msg_warn": "有构图词（sitting/leaning…）但没有具体动作（ing 词）",
-   "label": "⑥动作"
-  },
-  {
-   "id": "C08",
-   "kind": "organ_state",
-   "params": {
-    "states_param": "organ_state",
-    "nouns_param": "organ_noun"
-   },
-   "msg_warn": "只写了状态（erection/cum），缺器官定性词",
-   "label": "⑦器官"
-  },
-  {
-   "id": "C09",
-   "kind": "mature_gender",
-   "params": {
-    "word": "mature",
-    "genders_param": "gender_words"
-   },
-   "msg_warn": "mature 单独出现是歧义别名，写 mature female / mature male",
-   "label": "⑦年龄"
-  },
-  {
-   "id": "C10",
-   "kind": "female_short_hair",
-   "params": {
-    "gender": "female",
-    "hair": "short hair"
-   },
-   "msg_warn": "female 配 short hair 会出 tomboy；要 tomboy 就显式写 tomboy",
-   "label": "⑦发长"
-  },
-  {
-   "id": "C11",
-   "kind": "depth_chain",
-   "params": {
-    "hdr": "hdr",
-    "dr": [
-     "wide dynamic range",
-     "high dynamic range"
-    ],
-    "dof": "depth of field"
-   },
-   "msg_hdr": "写了 hdr，偏冷偏蓝，禁止",
-   "msg_dr": "与 depth of field 同用",
-   "msg_dof": "depth of field 单独用，合规",
-   "label": "⑧景深"
-  },
-  {
-   "id": "C12",
-   "kind": "teeth",
-   "params": {
-    "word": "teeth",
-    "unless": [
-     "maw shot",
-     "mawshot"
-    ]
-   },
-   "msg": "全身/半身不写 teeth（会抢注意力），改 open mouth+tongue 或省略；只有 maw shot 才写",
-   "label": "⑩牙齿"
-  },
-  {
-   "id": "C13",
-   "kind": "absolute_words",
-   "params": {
-    "words": [
-     "定稿",
-     "最终"
-    ]
-   },
-   "msg_warn": "出现绝对词「{w}」",
-   "label": "附·措辞"
-  },
-  {
-   "id": "C14",
-   "kind": "lexicon",
-   "params": {
-    "ignore_param": "quality_ignore",
-    "media_param": "media_prefixes",
-    "min_len": 3,
-    "max_preview": 8
-   },
-   "msg_warn": "{n} 个词不在官方词库/别名/wiki 名单： {list}",
-   "msg_ok": "全部命中官方词库 / 别名 / wiki 名单",
-   "label": "⑨词库"
-  },
-  {
-   "id": "C15",
-   "kind": "nudity_cover",
-   "params": {
-    "nude": [
-     "nude"
-    ],
-    "genital": [
-     "penis",
-     "balls",
-     "testicles",
-     "testicle",
-     "vulva",
-     "cloaca",
-     "anus",
-     "hemipenes"
-    ],
-    "cover": [
-     "crotch_tuft",
-     "featureless_crotch"
-    ]
-   },
-   "msg_ok": "nude 裸体判定完成",
-   "msg_warn": "nude 视为裸体：无生殖器（SFW）时应带 crotch_tuft 或 featureless_crotch",
-   "label": "⑪裸体"
-  }
- ],
- "gate": [
-  {
-   "id": "G01",
-   "kind": "species_pool",
-   "params": {
-    "groups_param": "species_groups",
-    "min_authors_param": "species_min_authors"
-   }
-  },
-  {
-   "id": "G02",
-   "kind": "feature_gate",
-   "params": {
-    "always_forbid_param": "feature_always_forbid",
-    "non_fur_param": "non_fur_features",
-    "unless": [
-     {
-      "words_param": "horn_forbid_words",
-      "groups_param": "horn_ok_groups"
-     },
-     {
-      "words_param": "fang_forbid_words",
-      "groups_param": "fang_ok_groups"
-     },
-     {
-      "words": [
-       "mane"
+  "version": "ver0.1",
+  "updated": "2026-12-13",
+  "title": "DHZ 组装规则表",
+  "note": "生成器与自检共用这一份规则。改规则只改本文件，不改代码。check 段是 check_prompt 的 14 条自检，gate 段是 assemble_random 的 9 条生成门。来源：140 §10、141、142。",
+  "params": {
+    "ip_skip_slots": {
+      "men": [
+        "宝可梦",
+        "数码宝贝"
       ],
-      "groups_param": "mane_groups"
-     }
+      "ke": [
+        "最终幻想",
+        "地狱客栈",
+        "星际火狐",
+        "SCP",
+        "怪物猎人"
+      ]
+    },
+    "genders": [
+      "female",
+      "male",
+      "gynomorph",
+      "futa"
+    ],
+    "species_groups": [
+      "犬科",
+      "猫科",
+      "熊科",
+      "牛/鹿科",
+      "马科",
+      "鼬科",
+      "有袋",
+      "龙/鳞龙",
+      "鳞类",
+      "爬行/两栖",
+      "鸟类",
+      "海洋",
+      "啮齿/兔",
+      "虚构物种",
+      "兽人通用",
+      "人类",
+      "宝可梦",
+      "数码宝贝",
+      "神话/虚构",
+      "非兽类",
+      "其它",
+      "蝙蝠",
+      "灵长"
+    ],
+    "species_min_authors": 1,
+    "auto_species_min_posts": 500,
+    "default_min_docs": 8,
+    "feature_min_docs": 20,
+    "feature_omit_prob": 0.3,
+    "body_min_docs": 10,
+    "gaze_min_docs": 8,
+    "action_min_docs": 8,
+    "ing_action_weights": {
+      "stretching": 0.05
+    },
+    "feature_always_forbid": [
+      "open mouth",
+      "tongue",
+      "teeth"
+    ],
+    "non_fur_features": [
+      "scales",
+      "feathers",
+      "carapace",
+      "shell",
+      "exoskeleton",
+      "spikes",
+      "quills",
+      "gill",
+      "fins"
+    ],
+    "horn_ok_groups": [
+      "鹿科",
+      "牛",
+      "羊",
+      "奇蹄",
+      "龙"
+    ],
+    "horn_forbid_words": [
+      "horn",
+      "antlers",
+      "wings",
+      "hooves"
+    ],
+    "fang_ok_groups": [
+      "犬科",
+      "猫科",
+      "鼬科",
+      "熊科",
+      "龙"
+    ],
+    "fang_forbid_words": [
+      "fangs"
+    ],
+    "mane_groups": [
+      "马科"
+    ],
+    "mane_word": "mane",
+    "antler_keywords": [
+      "deer",
+      "moose",
+      "elk",
+      "reindeer",
+      "stag"
+    ],
+    "slit_pupil_groups": [
+      "猫科",
+      "鼬科",
+      "龙"
+    ],
+    "duo_relation_implemented": [
+      "male_male",
+      "male_female",
+      "female_female",
+      "male_gynomorph",
+      "female_gynomorph",
+      "gynomorph_gynomorph",
+      "male_futa",
+      "female_futa",
+      "futa_futa",
+      "gynomorph_futa"
+    ],
+    "near_hues": {
+      "red": [
+        "orange",
+        "brown",
+        "tan",
+        "pink"
+      ],
+      "orange": [
+        "red",
+        "brown",
+        "tan",
+        "yellow"
+      ],
+      "yellow": [
+        "orange",
+        "tan"
+      ],
+      "green": [
+        "yellow"
+      ],
+      "blue": [
+        "purple",
+        "green"
+      ],
+      "purple": [
+        "blue",
+        "pink"
+      ],
+      "pink": [
+        "red",
+        "brown",
+        "purple"
+      ],
+      "brown": [
+        "red",
+        "orange",
+        "tan",
+        "pink"
+      ],
+      "tan": [
+        "red",
+        "orange",
+        "brown",
+        "yellow"
+      ],
+      "grey": [
+        "white"
+      ],
+      "white": [
+        "grey"
+      ],
+      "black": []
+    },
+    "close_shots": [
+      "close up",
+      "close-up"
+    ],
+    "movement_actions": [
+      "walking",
+      "running",
+      "jumping",
+      "dancing"
+    ],
+    "pov_ban_actions": [
+      "standing",
+      "walking"
+    ],
+    "pov_ban_shots": [
+      "full body"
+    ],
+    "pov_shot_weights": {
+      "close up": 0.3,
+      "wide shot": 0.3
+    },
+    "slit_pupil_prob": 0.5,
+    "female_body": [
+      "big_breasts",
+      "breasts",
+      "breast",
+      "busty",
+      "curvy",
+      "curvy_figure",
+      "voluptuous",
+      "ass",
+      "butt",
+      "hips",
+      "wide_hips",
+      "plump_thighs",
+      "hourglass_figure",
+      "slightly_chubby_female",
+      "top_heavy"
+    ],
+    "body_fat": [
+      "fat",
+      "chubby",
+      "overweight",
+      "thick",
+      "belly",
+      "morbidly_obese",
+      "obese",
+      "overweight_male",
+      "overweight_female",
+      "overweight_intersex"
+    ],
+    "body_musc": [
+      "abs",
+      "muscular",
+      "toned",
+      "defined",
+      "athletic",
+      "biceps",
+      "muscular male",
+      "muscular female"
+    ],
+    "state_ok": [
+      "sweat",
+      "blush",
+      "sweatdrop",
+      "panting",
+      "drooling",
+      "glistening",
+      "wet",
+      "half-closed eyes",
+      "messy",
+      "wet_and_messy",
+      "blushing_profusely",
+      "sweating_profusely",
+      "after_kiss",
+      "messy_sex",
+      "after_sex",
+      "after_orgasm",
+      "after_anal",
+      "after_vaginal",
+      "after_oral",
+      "after_masturbation",
+      "after_vore",
+      "after_vaginal_penetration",
+      "after_anal_penetration",
+      "after_oral_penetration",
+      "after_penetration",
+      "after_fellatio",
+      "after_rimming",
+      "after_cunnilingus",
+      "after_fingering",
+      "after_footjob",
+      "after_cum_kiss",
+      "after_anal_masturbation",
+      "after_autofellatio",
+      "after_tribadism",
+      "after_cloacal",
+      "after_titfuck",
+      "after_spanking",
+      "after_deep_throat",
+      "after_oviposition",
+      "after_inflation",
+      "after_birth",
+      "after_gangbang",
+      "after_sex_smoking",
+      "after_sex_sleeping",
+      "after_sex_cuddling",
+      "after_fisting",
+      "after_facesitting",
+      "after_tentacle_sex",
+      "after_urethral",
+      "after_vaginal_masturbation",
+      "after_penile_masturbation",
+      "after_threesome",
+      "after_oral_masturbation",
+      "after_anus_kiss"
+    ],
+    "state_prob": 0.5,
+    "hair_colors": [
+      "black_hair",
+      "white_hair",
+      "brown_hair",
+      "blonde_hair",
+      "red_hair",
+      "orange_hair",
+      "pink_hair",
+      "purple_hair",
+      "blue_hair",
+      "green_hair",
+      "grey_hair",
+      "multicolored_hair"
+    ],
+    "hair_len_female": [
+      "long_hair",
+      "long_hair",
+      "long_hair",
+      "medium_hair"
+    ],
+    "hair_len_male": [
+      "short_hair",
+      "short_hair",
+      "medium_hair"
+    ],
+    "hair_styles": [
+      "ponytail",
+      "bangs",
+      "messy_hair",
+      "hair_bun"
+    ],
+    "hair_style_short": [
+      "bangs",
+      "messy_hair"
+    ],
+    "hair_style_medium": [
+      "ponytail",
+      "bangs",
+      "messy_hair"
+    ],
+    "hair_style_prob": 0.7,
+    "eye_colors": [
+      "blue_eyes",
+      "green_eyes",
+      "red_eyes",
+      "yellow_eyes",
+      "amber_eyes",
+      "purple_eyes",
+      "pink_eyes",
+      "brown_eyes",
+      "grey_eyes",
+      "black_eyes",
+      "orange_eyes"
+    ],
+    "pattern_feat": [
+      "markings",
+      "spots",
+      "stripes"
+    ],
+    "struct_feat": [
+      "horn",
+      "antlers",
+      "fangs",
+      "mane"
+    ],
+    "extras_prob": 0.4,
+    "camera": {
+      "front_view": 0.576,
+      "from_side": 0.192,
+      "rear_view": 0.232
+    },
+    "camera_aux_prob": 0.492,
+    "camera_aux": {
+      "low-angle_view": 0.088,
+      "high-angle_view": 0.118,
+      "worm's-eye_view": 0.044,
+      "bird's-eye_view": 0.035,
+      "dutch_angle": 0.07,
+      "foreshortening": 0.097,
+      "dynamic_angle": 0.04
+    },
+    "shot": [
+      "cowboy shot",
+      "close up",
+      "full body",
+      "wide shot",
+      "upper body"
+    ],
+    "surface_hues": [
+      "black",
+      "white",
+      "grey",
+      "brown",
+      "tan",
+      "yellow",
+      "orange",
+      "red",
+      "pink",
+      "purple",
+      "blue",
+      "green",
+      "multicolored"
+    ],
+    "surfaces": [
+      "fur",
+      "skin",
+      "scales",
+      "feathers",
+      "body"
+    ],
+    "color_suffixes": [
+      "_fur",
+      "_skin",
+      "_scales",
+      "_feathers",
+      "_body"
+    ],
+    "thin_materials": [
+      "swimsuit",
+      "underwear",
+      "leotard"
+    ],
+    "thin_material_cue": "nipple_outline",
+    "clothed_cues": [
+      "fully clothed",
+      "bulging breasts"
+    ],
+    "coat_map": {
+      "coat": "long coat"
+    },
+    "shoes": [
+      "boots",
+      "shoes",
+      "sneakers",
+      "high heels",
+      "sandals"
+    ],
+    "clothes_top": [
+      "shirt",
+      "t-shirt",
+      "sweater",
+      "hoodie",
+      "jacket",
+      "suit",
+      "armor",
+      "tank_top",
+      "crop_top",
+      "turtleneck",
+      "dress_shirt",
+      "sweatshirt",
+      "vest",
+      "white_t-shirt",
+      "black_t-shirt",
+      "oversized_t-shirt",
+      "aloha_shirt",
+      "tunic",
+      "tabard",
+      "leaf_clothing",
+      "bra",
+      "sports_bra",
+      "corset",
+      "bustier",
+      "shelf_bra",
+      "bandeau",
+      "camisole",
+      "bikini_top"
+    ],
+    "clothes_bottom": [
+      "jeans",
+      "pants",
+      "shorts",
+      "skirt",
+      "denim_shorts",
+      "pleated_skirt",
+      "oversized_pants",
+      "camo_pants",
+      "hotpants",
+      "spandex_shorts",
+      "leaf_skirt",
+      "panties",
+      "thong",
+      "striped_panties",
+      "bow_panties",
+      "g-string",
+      "side-tie_panties",
+      "crotchless_panties",
+      "backless_panties",
+      "bloomers",
+      "boy_shorts",
+      "fundoshi",
+      "jockstrap",
+      "briefs",
+      "boxer_briefs",
+      "bikini_bottom",
+      "speedo"
+    ],
+    "clothes_onepiece": [
+      "dress",
+      "leotard",
+      "lingerie",
+      "underwear",
+      "robe",
+      "jumpsuit",
+      "sundress",
+      "chinese_dress",
+      "sideless_dress",
+      "overalls",
+      "business_suit",
+      "straitjacket",
+      "maid_uniform",
+      "school_uniform",
+      "police_uniform",
+      "military_uniform",
+      "nurse_uniform",
+      "cheerleader_outfit",
+      "prison_uniform",
+      "wrestling_singlet",
+      "basketball_uniform",
+      "martial_arts_uniform",
+      "baseball_uniform",
+      "sailor_uniform",
+      "soccer_uniform",
+      "scout_uniform",
+      "racing_suit",
+      "chef_uniform",
+      "firefighter_uniform",
+      "gym_uniform",
+      "pajamas",
+      "nightgown",
+      "babydoll",
+      "negligee",
+      "chemise",
+      "translucent_lingerie",
+      "bikini",
+      "one-piece_swimsuit",
+      "school_swimsuit",
+      "striped_swimwear",
+      "string_bikini",
+      "bikini_thong",
+      "side-tie_bikini",
+      "flag_bikini",
+      "sling_bikini"
+    ],
+    "clothes_outer": [
+      "long coat",
+      "cape",
+      "capelet",
+      "poncho",
+      "hooded_cloak",
+      "mantle",
+      "overcoat",
+      "parka",
+      "cardigan",
+      "bomber_jacket",
+      "haori",
+      "bathrobe"
+    ],
+    "clothes_onepiece_prob": 0.3,
+    "clothes_outer_prob": 0.25,
+    "nsfw_nude_prob": 0.35,
+    "nsfw_organ_prob": 1.0,
+    "nsfw_fluid_prob": 0.5,
+    "organs_male": [
+      "penis",
+      "erection",
+      "balls",
+      "knot"
+    ],
+    "organs_female": [
+      "pussy",
+      "nipples",
+      "vagina"
+    ],
+    "fluids": [
+      "sweaty",
+      "wet",
+      "precum",
+      "drooling"
+    ],
+    "duo_interaction_nsfw": [
+      "heavy thrusting",
+      "aroused",
+      "panting"
+    ],
+    "duo_interaction_sfw": [
+      "cuddling",
+      "kissing",
+      "licking"
+    ],
+    "style_pairs": [
+      [
+        "2D 动画",
+        [
+          "flat colors",
+          "anime coloring"
+        ]
+      ],
+      [
+        "厚涂",
+        [
+          "impasto",
+          "painterly"
+        ]
+      ],
+      [
+        "3D",
+        [
+          "3d (artwork)",
+          "3d animation"
+        ]
+      ],
+      [
+        "写实",
+        [
+          "realistic",
+          "photorealism"
+        ]
+      ]
+    ],
+    "style_tier": [
+      "flat colors",
+      "anime coloring",
+      "impasto",
+      "painterly",
+      "3d (artwork)",
+      "blender (artwork)",
+      "realistic",
+      "photorealism"
+    ],
+    "quality_ignore": [
+      "furry",
+      "anime coloring",
+      "flat colors",
+      "impasto",
+      "painterly",
+      "3d (artwork)",
+      "blender (artwork)",
+      "realistic",
+      "photorealism",
+      "masterpiece",
+      "best quality",
+      "highres",
+      "absurdres",
+      "very aesthetic",
+      "very awa",
+      "newest",
+      "high quality",
+      "amazing quality",
+      "perfect quality",
+      "score_9",
+      "score_8_up",
+      "score_7_up",
+      "digital painting (artwork)",
+      "painting (artwork)",
+      "oil painting (artwork)",
+      "concept art",
+      "photography",
+      "shaded",
+      "backlighting",
+      "dark background",
+      "blurred background",
+      "depth of field",
+      "wide dynamic range",
+      "detailed background",
+      "cel shading",
+      "gigantic_muscles",
+      "gigantic_pecs",
+      "gigantic_belly",
+      "gigantic_butt",
+      "gigantic_hips",
+      "gigantic_balls",
+      "flared_glans",
+      "gigantic_anus",
+      "himbo",
+      "bimbo",
+      "daddy",
+      "mommy",
+      "imminent_oral_vore",
+      "head_in_mouth",
+      "mawplay",
+      "mouth_shot",
+      "saliva",
+      "taur",
+      "asian",
+      "black",
+      "caucasian",
+      "latino",
+      "arab",
+      "indian",
+      "native_american",
+      "mixed_race",
+      "light_skin",
+      "tan_skin",
+      "brown_skin",
+      "dark_skin",
+      "pale_skin",
+      "bob_cut",
+      "pixie_cut",
+      "buzz_cut",
+      "undercut",
+      "braid",
+      "twin_tails",
+      "curly_hair",
+      "wavy_hair",
+      "straight_hair",
+      "ponytail",
+      "bun",
+      "messy_hair"
+    ],
+    "decor": [
+      "fog",
+      "god rays",
+      "light particles",
+      "dappled sunlight",
+      "rain",
+      "snow",
+      "steam",
+      "falling leaves",
+      "dust",
+      "smoke",
+      "embers",
+      "fireflies",
+      "volumetric lighting",
+      "sunbeam",
+      "sparkles"
+    ],
+    "light_src": [
+      "sunrise",
+      "sunset",
+      "sunlight",
+      "daylight",
+      "moonlight",
+      "lamp",
+      "streetlight",
+      "fluorescent light",
+      "neon light",
+      "candle",
+      "firelight",
+      "god rays",
+      "sunbeam",
+      "dappled sunlight",
+      "window light",
+      "overcast",
+      "volumetric lighting",
+      "light rays",
+      "window",
+      "campfire",
+      "underlighting",
+      "neon lights",
+      "rim light",
+      "backlighting",
+      "street_lamp",
+      "neon_lights",
+      "lantern"
+    ],
+    "scene": [
+      "bedroom",
+      "forest",
+      "alley",
+      "beach",
+      "cafe",
+      "bathroom",
+      "kitchen",
+      "lake",
+      "mountains",
+      "city",
+      "street",
+      "park",
+      "cave",
+      "ruins",
+      "jungle",
+      "swamp",
+      "cathedral",
+      "corridor",
+      "laundromat",
+      "garden",
+      "pavilion",
+      "cliff",
+      "waterfall",
+      "desert",
+      "bar",
+      "pine tree",
+      "window",
+      "table",
+      "bed",
+      "door",
+      "shelf",
+      "scenery",
+      "master bedroom",
+      "guest room",
+      "attic bedroom",
+      "hotel room",
+      "living room",
+      "den",
+      "study",
+      "lounge",
+      "dining room",
+      "pantry",
+      "breakfast nook",
+      "shower stall",
+      "washroom",
+      "spa bath",
+      "courtyard",
+      "backyard",
+      "greenhouse",
+      "lakeside",
+      "riverbank",
+      "ocean shore",
+      "grove",
+      "mountain trail",
+      "cliff edge",
+      "meadow",
+      "hot spring",
+      "onsen",
+      "bathhouse",
+      "spa pool",
+      "abandoned building",
+      "overgrown temple",
+      "collapsed hall",
+      "plaza",
+      "rooftop",
+      "bridge",
+      "restaurant",
+      "bookshop",
+      "market stall",
+      "library",
+      "museum",
+      "gallery",
+      "theatre",
+      "train station",
+      "office",
+      "factory floor",
+      "warehouse",
+      "laboratory",
+      "dungeon cell",
+      "classroom",
+      "chapel",
+      "clinic",
+      "hospital ward",
+      "train interior",
+      "car interior",
+      "airship cabin",
+      "campsite",
+      "log cabin",
+      "tent interior",
+      "ranger hut",
+      "sewer",
+      "tunnel",
+      "mine shaft",
+      "castle hall",
+      "throne room",
+      "ritual chamber",
+      "crystal cavern",
+      "floating island",
+      "cloudscape",
+      "starfield",
+      "dreamscape",
+      "endless void",
+      "motel room",
+      "ryokan room",
+      "inn room",
+      "diner",
+      "izakaya",
+      "tavern",
+      "tea house",
+      "shopping mall",
+      "convenience store",
+      "boutique",
+      "bookstore",
+      "supermarket",
+      "gym",
+      "indoor pool",
+      "locker room",
+      "yoga studio",
+      "dojo",
+      "sauna",
+      "steam room",
+      "onsen bath",
+      "bathhouse interior",
+      "hallway",
+      "staircase",
+      "elevator hall",
+      "dungeon",
+      "sex_dungeon",
+      "bdsm_dungeon",
+      "bdsm_room"
+    ],
+    "compose": [
+      "kneeling",
+      "sitting",
+      "standing",
+      "leaning",
+      "laying",
+      "lying",
+      "crouching",
+      "squatting",
+      "leaning on table",
+      "kneeling on bed"
+    ],
+    "noise_suffix": [
+      "backlighting",
+      "lighting",
+      "shading",
+      "clothing",
+      "coloring",
+      "piercing",
+      "ceiling",
+      "morning",
+      "evening",
+      "during",
+      "stockings",
+      "everything",
+      "something",
+      "nothing"
+    ],
+    "organ_noun": [
+      "penis",
+      "humanoid_penis",
+      "animal_penis",
+      "anatomically_correct",
+      "canine_penis",
+      "equine_penis",
+      "small_penis",
+      "big_penis",
+      "huge_penis",
+      "hyper_penis",
+      "balls",
+      "vulva",
+      "clitoris",
+      "breasts",
+      "nipples",
+      "anus",
+      "cock",
+      "penis_outline",
+      "bulge",
+      "vulva_outline",
+      "camel_toe",
+      "gigantic_penis",
+      "gigantic_breasts",
+      "gigantic_balls",
+      "gigantic_butt",
+      "gigantic_belly",
+      "gigantic_hips",
+      "gigantic_anus",
+      "flared_glans",
+      "spiked_penis",
+      "sheath",
+      "tail_anus",
+      "y_anus",
+      "big_anus",
+      "huge_anus",
+      "hyper_anus",
+      "loose_anus",
+      "anal_tugging",
+      "anal_prolapse"
+    ],
+    "organ_state": [
+      "erection",
+      "erect",
+      "flaccid",
+      "cum",
+      "precum",
+      "climax"
+    ],
+    "age_words": [
+      "mature",
+      "young",
+      "old",
+      "teen",
+      "adult"
+    ],
+    "gender_words": [
+      "male",
+      "female",
+      "gynomorph",
+      "andromorph",
+      "maleherm",
+      "herm",
+      "intersex"
+    ],
+    "optics": [
+      "depth of field",
+      "wide dynamic range",
+      "blurred background",
+      "blurry background",
+      "detailed background"
+    ],
+    "media_prefixes": [
+      "digital painting",
+      "painting",
+      "oil painting",
+      "concept art",
+      "photography",
+      "illustration"
+    ],
+    "duo_genders": [
+      "female",
+      "male",
+      "gynomorph"
+    ],
+    "gender_tags": {
+      "male": [
+        "male"
+      ],
+      "female": [
+        "female"
+      ],
+      "gynomorph": [
+        "intersex",
+        "gynomorph"
+      ],
+      "futa": [
+        "intersex",
+        "herm"
+      ]
+    },
+    "duo_pair_tags": {
+      "male_male": "male/male",
+      "male_female": "male/female",
+      "female_female": "female/female",
+      "male_gynomorph": "gynomorph/male",
+      "female_gynomorph": "gynomorph/female",
+      "gynomorph_gynomorph": "gynomorph/gynomorph",
+      "male_futa": "herm/male",
+      "female_futa": "herm/female",
+      "futa_futa": "herm/herm",
+      "gynomorph_futa": "gynomorph/herm"
+    },
+    "duo_relation_weights": {
+      "male_male": 0.4,
+      "male_female": 0.28,
+      "female_female": 0.1,
+      "male_gynomorph": 0.06,
+      "female_gynomorph": 0.05,
+      "gynomorph_gynomorph": 0.03,
+      "male_futa": 0.03,
+      "female_futa": 0.02,
+      "futa_futa": 0.01,
+      "gynomorph_futa": 0.01
+    },
+    "duo_pride_prob": {},
+    "duo_pride_tags": {},
+    "duo_size_words": {
+      "male": "male",
+      "female": "female",
+      "gynomorph": "gynomorph",
+      "futa": "herm"
+    },
+    "duo_a_extra_by_gender": {
+      "male": "muscular_male",
+      "female": "muscular_female",
+      "gynomorph": "muscular_gynomorph",
+      "futa": "muscular_herm"
+    },
+    "duo_b_extra_by_gender": {
+      "male": "slim_male",
+      "female": "slim_female",
+      "gynomorph": "slim",
+      "futa": "slim"
+    },
+    "solo_gender_weights": {
+      "female": 45,
+      "male": 38,
+      "gynomorph": 11,
+      "futa": 6
+    },
+    "female_present_genders": [
+      "female",
+      "gynomorph",
+      "futa"
+    ],
+    "herm_camera": "rear_view",
+    "herm_requires_camera": true,
+    "age_word_by_gender": {
+      "male": "mature_male",
+      "female": "mature_female",
+      "gynomorph": "mature_gynomorph",
+      "futa": "mature_herm"
+    },
+    "duo_count_tag": "duo",
+    "count_tags_deprecated": [
+      "1boy",
+      "1girl",
+      "2boys",
+      "2girls"
+    ],
+    "pov_camera": "first_person_view",
+    "pov_prob": 0.15,
+    "duo_interspecies_tag": "anthro on anthro",
+    "pov_interspecies_tag": "human_on_anthro",
+    "species_bulk": {
+      "熊科": 3,
+      "马科": 3,
+      "牛/鹿科": 3,
+      "龙/鳞龙": 3,
+      "犬科": 2,
+      "猫科": 2,
+      "鳞类": 2,
+      "爬行/两栖": 2,
+      "鼬科": 1,
+      "有袋": 1,
+      "啮齿/兔": 1,
+      "鸟类": 1,
+      "海洋": 2
+    },
+    "species_bulk_override": {
+      "kobold": 1,
+      "pony": 2,
+      "goat": 2,
+      "deer": 2,
+      "deer_girl": 2
+    },
+    "body_color_fallback": {
+      "fur": [
+        "brown_fur",
+        "grey_fur",
+        "black_fur",
+        "white_fur",
+        "tan_fur",
+        "orange_fur"
+      ],
+      "scales": [
+        "green_scales",
+        "brown_scales",
+        "grey_scales",
+        "black_scales",
+        "yellow_scales",
+        "blue_scales"
+      ],
+      "feathers": [
+        "white_feathers",
+        "grey_feathers",
+        "black_feathers",
+        "brown_feathers",
+        "blue_feathers"
+      ],
+      "skin": [
+        "tan_skin",
+        "grey_skin",
+        "brown_skin",
+        "white_skin",
+        "green_skin",
+        "blue_skin"
+      ],
+      "body": [
+        "white_body",
+        "grey_body",
+        "black_body",
+        "brown_body",
+        "tan_body",
+        "orange_body"
+      ]
+    },
+    "hue_family": {
+      "brown": "brown",
+      "tan": "brown",
+      "grey": "grey",
+      "black": "black",
+      "white": "white",
+      "orange": "warm",
+      "red": "warm",
+      "yellow": "yellow",
+      "blue": "blue",
+      "green": "green",
+      "purple": "purple",
+      "pink": "pink",
+      "multicolored": "multi"
+    },
+    "duo_color_match": "main_color",
+    "gynomorph_clue": [
+      "bulge",
+      "penis_outline"
+    ],
+    "gynomorph_clue_min": 2,
+    "futa_cloth_required": [
+      "nude",
+      "bottomless"
+    ],
+    "futa_requires_nsfw": true,
+    "pov_requires_nsfw": true,
+    "pov_pair_default": "human_on_anthro",
+    "pov_pair_anthro": "anthro_on_anthro",
+    "pov_pair_by_role": {
+      "receiving_pov": "anthro_penetrating_human",
+      "penetrating_pov": "human_on_anthro"
+    },
+    "pov_pair_by_role_feral": {
+      "receiving_pov": "feral_penetrating_human",
+      "penetrating_pov": "human_on_feral"
+    },
+    "pov_vulva_genders": [
+      "female",
+      "futa"
+    ],
+    "pov_body_anthro_prob": 0.15,
+    "pov_role_by_gender": {
+      "female": "penetrating_pov",
+      "gynomorph": "penetrating_pov",
+      "futa": "penetrating_pov",
+      "male": "receiving_pov"
+    },
+    "pov_hands_prob": 0.35,
+    "pov_dom_prob": 0.2,
+    "pov_sub_prob": 0.2,
+    "pov_views": [
+      "front_view",
+      "side_view",
+      "rear_view"
+    ],
+    "pov_viewer_gender": {
+      "male_pov": 0.75,
+      "female_pov": 0.25
+    },
+    "pov_extra_acts": [
+      "penis_worship"
+    ],
+    "pov_extra_act_prob": 0.3,
+    "pov_age_weight": {
+      "young_pov": 0.7,
+      "older_pov": 0.1,
+      "": 0.2
+    },
+    "pov_gate_subbranches": [
+      [
+        "角色",
+        [
+          "receiving_pov",
+          "penetrating_pov"
+        ]
+      ],
+      [
+        "观者性别",
+        [
+          "male_pov",
+          "female_pov"
+        ]
+      ],
+      [
+        "年龄",
+        [
+          "young_pov",
+          "older_pov"
+        ]
+      ],
+      [
+        "主从",
+        [
+          "dominant_pov",
+          "submissive_pov"
+        ]
+      ],
+      [
+        "配对",
+        [
+          "human_on_anthro",
+          "anthro_penetrating_human",
+          "human_on_feral",
+          "feral_penetrating_human"
+        ]
+      ],
+      [
+        "细节",
+        [
+          "first_person_view",
+          "pov_hands"
+        ]
+      ]
+    ],
+    "mouth_variants": {
+      "open": [
+        "open mouth"
+      ],
+      "closed": [
+        "mouth closed"
+      ],
+      "lips": [
+        "licking own lips"
+      ],
+      "none": []
+    },
+    "mouth_weights": {
+      "open": 0.22,
+      "closed": 0.52,
+      "lips": 0.05,
+      "none": 0.21
+    },
+    "knot_groups": [
+      "犬科"
+    ],
+    "organ_erection_prob": 0.35,
+    "gynomorph_cloth_prob": 0.35,
+    "nsfw_cloth_weights": {
+      "nude": 0.35,
+      "bottomless": 0.3,
+      "clothed": 0.35
+    },
+    "nsfw_wet_prob": 0.15,
+    "nsfw_wet_cues": [
+      "wet_clothing",
+      "translucent_clothing"
+    ],
+    "nsfw_clothed_cues_female": [
+      "camel_toe",
+      "vulva_outline"
+    ],
+    "nsfw_clothed_cues_male_base": [
+      "genital_outline",
+      "humanoid_penis",
+      "big_penis"
+    ],
+    "nsfw_clothed_cue_weights": {
+      "bulge": 0.65,
+      "erection_under_clothing": 0.35
+    },
+    "nsfw_tenting_prob": 0.3,
+    "solo_extra_weights": {
+      "": 0.4,
+      "tentacles": 0.22,
+      "vore": 0.1,
+      "bdsm": 0.07,
+      "incest": 0.05,
+      "lgbt": 0.16
+    },
+    "solo_bdsm_tags": {
+      "bdsm": 0.5,
+      "bondage": 0.3,
+      "bound": 0.2
+    },
+    "solo_bdsm_posture_tags": {
+      "kneeling": 0.45,
+      "all_fours": 0.35,
+      "hands_behind_back": 0.2
+    },
+    "solo_bdsm_posture_prob": 0.5,
+    "solo_bdsm_accessories": {
+      "collar": 0.55,
+      "leash": 0.25,
+      "cuff_(restraint)": 0.2
+    },
+    "solo_bdsm_accessory_prob": 0.9,
+    "solo_tentacle_tags": [],
+    "solo_tentacle_nsfw_tags": [],
+    "solo_vore_tags": [
+      "vore"
+    ],
+    "solo_vore_sub_tags": [
+      "oral_vore",
+      "soft_vore",
+      "cock_vore"
+    ],
+    "lgbt_solo_tags": {
+      "male": {
+        "barazoku": 0.5,
+        "femboy": 0.5
+      },
+      "female": {
+        "lesbian": 1.0
+      }
+    },
+    "lgbt_pride_tags": {},
+    "solo_lgbt_pride_prob": 0.0,
+    "duo_lgbt_tags": {
+      "male_male": {
+        "gay_couple": 1.0
+      },
+      "female_female": {
+        "lesbian_couple": 1.0
+      }
+    },
+    "duo_roles": {
+      "larger_dom": {
+        "tail": [
+          "larger_dom"
+        ],
+        "penetrated": "b",
+        "acts": [
+          "smaller_penetrated"
+        ]
+      },
+      "larger_sub": {
+        "tail": [
+          "larger_sub"
+        ],
+        "penetrated": "a",
+        "acts": [
+          "larger_penetrated"
+        ]
+      },
+      "power_bottom": {
+        "tail": [
+          "power_bottom"
+        ],
+        "penetrated": "b",
+        "acts": [
+          "smaller_penetrated"
+        ]
+      },
+      "larger_penetrated": {
+        "tail": [
+          "larger_penetrated"
+        ],
+        "penetrated": "a",
+        "acts": [
+          "larger_penetrated"
+        ]
+      },
+      "big_power_bottom": {
+        "tail": [
+          "big_power_bottom"
+        ],
+        "penetrated": "a",
+        "acts": [
+          "larger_penetrated"
+        ]
+      }
+    },
+    "duo_role_weights": {
+      "larger_dom": 0.42,
+      "larger_sub": 0.26,
+      "power_bottom": 0.19,
+      "larger_penetrated": 0.05,
+      "big_power_bottom": 0.08
+    },
+    "duo_penetration_sites": {
+      "female": [
+        "vaginal_penetration"
+      ],
+      "male": [
+        "anal_penetration"
+      ],
+      "gynomorph": [
+        "anal_penetration",
+        "vaginal_penetration"
+      ],
+      "futa": [
+        "anal_penetration",
+        "vaginal_penetration"
+      ]
+    },
+    "duo_oral_prob": 0.15,
+    "duo_oral_tag": "oral",
+    "duo_deep_prob": 0.6,
+    "duo_positions": {
+      "doggystyle": 0.1,
+      "missionary_position": 0.06,
+      "cowgirl_position": 0.05,
+      "reverse_cowgirl_position": 0.04,
+      "full_nelson": 0.035,
+      "mating_press": 0.04,
+      "standing_sex": 0.04,
+      "against_wall": 0.03,
+      "spoon_position": 0.03,
+      "bent_spoon_position": 0.02,
+      "69_position": 0.03,
+      "prone_bone_position": 0.03,
+      "amazon_position": 0.02,
+      "piledriver_position": 0.02,
+      "stand_and_carry_position": 0.02,
+      "reverse_stand_and_carry_position": 0.02,
+      "wheelbarrow_position": 0.015,
+      "standing_doggystyle": 0.02,
+      "platform_standing_doggystyle": 0.01,
+      "bodyguard_position": 0.015,
+      "chair_position": 0.02,
+      "bumper_cars_position": 0.005,
+      "jockey_position": 0.01,
+      "speed_bump_position": 0.015,
+      "prison_guard_position": 0.01,
+      "leapfrog_position": 0.01,
+      "mounting": 0.02,
+      "perching_position": 0.015,
+      "rear_admiral_position": 0.01,
+      "reverse_facesitting": 0.005,
+      "south_pole_position": 0.005,
+      "throat_swabbing": 0.01,
+      "anvil_position": 0.02,
+      "arch_position": 0.005,
+      "dancer_position": 0.003,
+      "deck_chair_position": 0.005,
+      "eagle_position": 0.005,
+      "lotus_position": 0.007,
+      "mastery_position": 0.02,
+      "mermaid_position": 0.003,
+      "reclined_table_lotus": 0.005,
+      "reverse_missionary_position": 0.02,
+      "reverse_wheelbarrow_position": 0.005,
+      "saint_position": 0.003,
+      "standing_missionary_position": 0.008,
+      "table_lotus_position": 0.02,
+      "victory_position": 0.005
+    },
+    "duo_female_bottom_positions": [
+      "cowgirl_position",
+      "reverse_cowgirl_position",
+      "amazon_position"
+    ],
+    "duo_force_order": {
+      "male_gynomorph": [
+        "gynomorph",
+        "male"
+      ]
+    },
+    "duo_force_age": {
+      "male_gynomorph": {
+        "a": "older_gynomorph",
+        "b": "younger_male"
+      }
+    },
+    "mouth_extra": {
+      "open": {
+        "tag": "tongue out",
+        "prob": 0.35
+      },
+      "closed": {
+        "tag": "blep",
+        "prob": 0.15
+      },
+      "none": {}
+    },
+    "male_top_exclude": [
+      "crop_top"
+    ],
+    "penis_kind_weights": {
+      "humanoid_penis": 0.4,
+      "animal_penis": 0.2,
+      "canine_penis": 0.13,
+      "equine_penis": 0.1,
+      "feline_penis": 0.06,
+      "hybrid_penis": 0.11
+    },
+    "anatomically_correct_prob": 0.15,
+    "penis_size_weights": {
+      "small_penis": 0.12,
+      "big_penis": 0.32,
+      "huge_penis": 0.26,
+      "gigantic_penis": 0.2,
+      "hyper_penis": 0.1
+    },
+    "foreskin_words": [
+      "unretracted_foreskin",
+      "retracted_foreskin"
+    ],
+    "breast_size_weights": {
+      "small_breasts": 0.12,
+      "medium_breasts": 0.1,
+      "big_breasts": 0.32,
+      "huge_breasts": 0.24,
+      "gigantic_breasts": 0.14,
+      "hyper_breasts": 0.08
+    },
+    "breast_branch_probs": {
+      "nipple_size": 0.35,
+      "areola": 0.3,
+      "erect_nipples": 0.25
+    },
+    "nipple_size_words": [
+      "big_nipples",
+      "huge_nipples",
+      "hyper_nipples",
+      "puffy_nipples",
+      "inverted_nipples",
+      "long_nipples"
+    ],
+    "areola_words": [
+      "big_areola",
+      "huge_areola",
+      "hyper_areola",
+      "puffy_areola"
+    ],
+    "vulva_branch_probs": {
+      "clitoris": 0.35,
+      "clitoral_hood": 0.15
+    },
+    "butt_size_weights": {
+      "": 0.4,
+      "big_butt": 0.3,
+      "huge_butt": 0.22,
+      "hyper_butt": 0.08
+    },
+    "belly_size_weights": {
+      "": 0.45,
+      "big_belly": 0.28,
+      "huge_belly": 0.19,
+      "hyper_belly": 0.08
+    },
+    "hips_size_weights": {
+      "": 0.45,
+      "wide_hips": 0.28,
+      "huge_hips": 0.17,
+      "hyper_hips": 0.1
+    },
+    "balls_size_weights": {
+      "": 0.32,
+      "small_balls": 0.05,
+      "big_balls": 0.3,
+      "huge_balls": 0.22,
+      "gigantic_balls": 0.07,
+      "hyper_balls": 0.04
+    },
+    "anus_state_weights": {
+      "": 0.14,
+      "puckered_anus": 0.12,
+      "tight_anus": 0.06,
+      "stretched_anus": 0.2,
+      "loose_anus": 0.12,
+      "anal_tugging": 0.16,
+      "gaping_anus": 0.1,
+      "anal_prolapse": 0.1
+    },
+    "bsize_prob": {
+      "butt": 0.35,
+      "belly": 0.25,
+      "hips": 0.3,
+      "anus": 0.25
+    },
+    "anus_shape_weights": {
+      "": 0.5,
+      "y_anus": 0.15,
+      "puffy_anus": 0.35
+    },
+    "anus_size_weights": {
+      "big_anus": 0.45,
+      "huge_anus": 0.3,
+      "gigantic_anus": 0.15,
+      "hyper_anus": 0.1
+    },
+    "anus_tail_prob": 0.25,
+    "tail_groups": [
+      "犬科",
+      "猫科",
+      "鼬科",
+      "鼠科",
+      "兔科",
+      "马科",
+      "牛科",
+      "鹿科",
+      "熊科",
+      "龙",
+      "爬行/两栖"
+    ],
+    "tail_action_families": [
+      "canid",
+      "felid",
+      "猫科",
+      "犬科",
+      "bovid",
+      "牛/鹿科",
+      "牛科",
+      "鹿科",
+      "equid",
+      "马科",
+      "鬣狗科",
+      "猪/河马",
+      "猪科",
+      "suid",
+      "犀科",
+      "giraffid",
+      "长颈鹿科",
+      "camelid",
+      "河狸科",
+      "procyonid",
+      "mephitid",
+      "eulipotyphlan",
+      "鼹鼠科",
+      "豚鼠科",
+      "caviid",
+      "sciurid",
+      "murid",
+      "啮齿/兔",
+      "leporid",
+      "负鼠科",
+      "袋鼠科",
+      "袋狸科",
+      "ailurid",
+      "熊科",
+      "mustelid",
+      "鼬科",
+      "海豹科",
+      "elephantid",
+      "蝙蝠科",
+      "灵长类",
+      "架空种族",
+      "龙/鳞龙",
+      "dragon",
+      "龙族",
+      "龙裔小妖",
+      "独角兽",
+      "半人半兽",
+      "鳞类",
+      "蜥蜴亚目",
+      "壁虎科",
+      "蛇亚目",
+      "眼镜蛇科",
+      "crocodilian",
+      "alligatorid",
+      "龟科",
+      "蝾螈科",
+      "角龙科",
+      "ceratopsid",
+      "剑龙科",
+      "tyrannosaurid",
+      "暴龙科",
+      "dromaeosaurid",
+      "鸟类",
+      "corvid",
+      "accipitrid",
+      "anatid",
+      "phasianid",
+      "鸥科",
+      "鸮科",
+      "鹦鹉科",
+      "神话禽兽",
+      "鲨总目",
+      "cetacean",
+      "鲶科",
+      "怪物猎人",
+      "地狱犬",
+      "狐妖",
+      "异形",
+      "辐射"
+    ],
+    "tail_action_banned_cams": [
+      "front_view",
+      "first_person_view"
+    ],
+    "hybrid_penis_prob": 0.1,
+    "penis_feats_humanoid": {
+      "foreskin": 0.3,
+      "glans": 0.4,
+      "urethra": 0.15,
+      "medial_ring": 0.1
+    },
+    "penis_feats_animal": {
+      "glans": 0.3,
+      "sheath": 0.15,
+      "penile_spines": 0.06
+    },
+    "penis_feats_canine": {
+      "knot": 0.6,
+      "glans": 0.3
+    },
+    "penis_feats_equine": {
+      "flared_glans": 0.3,
+      "sheath": 0.25,
+      "glans": 0.3
+    },
+    "penis_feats_feline": {
+      "spiked_penis": 0.25,
+      "glans": 0.35
+    },
+    "hybrid_feature_pool": [
+      "knot",
+      "flared_glans",
+      "sheath",
+      "spiked_penis",
+      "glans"
+    ],
+    "solo_goo_tags": [
+      "goo_tentacles"
+    ],
+    "solo_goo_creature_tag": "goo_creature",
+    "solo_goo_creature_prob": 0.05,
+    "solo_goo_nsfw_tags": [
+      "goo_penetration"
+    ],
+    "solo_goo_nsfw_prob": 0.4,
+    "body_scale_weights": {
+      "": 1.0
+    },
+    "body_scale_exclude": [
+      "slim",
+      "lithe",
+      "short",
+      "thin",
+      "skinny"
+    ],
+    "vore_body_gate": [
+      "gigantic",
+      "overweight"
+    ],
+    "solo_vore_prob": 0.8,
+    "solo_vore_sub_prob": 0.85,
+    "body_build_male": {
+      "muscular": 0.26,
+      "athletic": 0.22,
+      "muscular_male": 0.18,
+      "stocky": 0.07,
+      "broad_shoulders": 0.07,
+      "slim": 0.05,
+      "skinny": 0.03,
+      "musclegut": 0.06,
+      "slightly_chubby_male": 0.06
+    },
+    "body_build_female": {
+      "slim": 0.3714,
+      "athletic": 0.2286,
+      "slightly_chubby_female": 0.1714,
+      "muscular_female": 0.1143,
+      "skinny": 0.0714,
+      "stocky": 0.0429
+    },
+    "body_build_intersex": {
+      "slim": 0.3077,
+      "athletic": 0.2308,
+      "muscular": 0.2308,
+      "slightly_chubby_intersex": 0.1026,
+      "skinny": 0.1282
+    },
+    "body_shape_weights": {
+      "": 0.63,
+      "wide_hips": 0.2,
+      "thick_thighs": 0.14,
+      "narrow_hips": 0.03
+    },
+    "body_shape_female_only": [
+      "wide_hips"
+    ],
+    "identity_weights": {
+      "": 0.6,
+      "himbo": 0.08,
+      "bimbo": 0.08,
+      "tomboy": 0.08,
+      "daddy": 0.08,
+      "mommy": 0.08
+    },
+    "identity_tags": {
+      "himbo": [
+        "himbo"
+      ],
+      "bimbo": [
+        "bimbo"
+      ],
+      "tomboy": [
+        "tomboy"
+      ],
+      "daddy": [
+        "daddy_kink"
+      ],
+      "mommy": [
+        "mommy_kink"
+      ]
+    },
+    "identity_gender": {
+      "himbo": [
+        "male"
+      ],
+      "daddy": [
+        "male"
+      ],
+      "bimbo": [
+        "female",
+        "gynomorph",
+        "futa"
+      ],
+      "tomboy": [
+        "female",
+        "gynomorph",
+        "futa"
+      ],
+      "mommy": [
+        "female",
+        "gynomorph",
+        "futa"
+      ]
+    },
+    "identity_note": "himbo/bimbo/daddy/mommy 原词在 e621 无效（cat=6/消歧页），此处写视觉等价真词",
+    "penetration_depths": {
+      "shallow_penetration": 0.4,
+      "deep_penetration": 0.6
+    },
+    "solo_penetration_acts": [
+      "tentacle_sex",
+      "tentacle_penetration",
+      "slime_sex",
+      "penis_in_slime",
+      "goo_penetration"
+    ],
+    "solo_depth_prob": 0.85,
+    "pov_depth_prob": 0.85,
+    "pov_site_weights_vulva": {
+      "oral_penetration": 0.25,
+      "vaginal_penetration": 0.45,
+      "anal_penetration": 0.3
+    },
+    "pov_site_weights_no_vulva": {
+      "oral_penetration": 0.35,
+      "anal_penetration": 0.65
+    },
+    "pov_oral_umbrella_tag": "oral",
+    "pov_oral_stage_weights": {
+      "prodding": 0.3,
+      "shallow": 0.22,
+      "deep": 0.48
+    },
+    "pov_oral_prodding_weights": {
+      "penis_lick": 0.45,
+      "kissing_penis": 0.15,
+      "holding_in_mouth": 0.2,
+      "mouth_play": 0.12,
+      "suckling": 0.08
+    },
+    "pov_oral_shallow_weights": {
+      "fellatio": 0.4,
+      "irrumatio": 0.2,
+      "sucking": 0.2
+    },
+    "pov_oral_deep_tags": [
+      "fellatio",
+      "deep_throat"
+    ],
+    "duo_depth_prob": 0.85,
+    "duo_imminent_prob": 0.12,
+    "duo_imminent_tags": [
+      "imminent_sex",
+      "prodding"
+    ],
+    "duo_imminent_extras": [
+      "penis_on_anus",
+      "touching_penis",
+      "grinding"
+    ],
+    "duo_imminent_extra_prob": 0.6,
+    "duo_organ_penis_genders": [
+      "male",
+      "gynomorph"
+    ],
+    "duo_organ_tags": {
+      "penis": "penis",
+      "vulva": "vulva",
+      "anus": "anus"
+    },
+    "duo_strapon_tags": [
+      "strapon",
+      "strapon_harness"
+    ],
+    "duo_strapon_site_tags": {
+      "vaginal": "strapon_in_vagina",
+      "anal": "strapon_in_ass",
+      "cloaca": "strapon_in_cloaca"
+    },
+    "duo_strapon_act_tag": "strapon_sex",
+    "duo_penis_size_by_diff": {
+      "1": {
+        "big_penis": 0.5,
+        "huge_penis": 0.28,
+        "gigantic_penis": 0.15,
+        "hyper_penis": 0.07
+      },
+      "2": {
+        "big_penis": 0.15,
+        "huge_penis": 0.35,
+        "gigantic_penis": 0.3,
+        "hyper_penis": 0.2
+      }
+    },
+    "duo_breast_size_by_diff": {
+      "1": {
+        "big_breasts": 0.55,
+        "huge_breasts": 0.27,
+        "gigantic_breasts": 0.13,
+        "hyper_breasts": 0.05
+      },
+      "2": {
+        "big_breasts": 0.15,
+        "huge_breasts": 0.4,
+        "gigantic_breasts": 0.3,
+        "hyper_breasts": 0.15
+      }
+    },
+    "duo_extra_size_belly_prob": 0.3,
+    "duo_extra_size_hips_prob": 0.3,
+    "duo_extra_size_butt_prob": 0.25,
+    "duo_extra_size_balls_prob": 0.3,
+    "duo_theme_weights": {
+      "": 0.34,
+      "tentacles": 0.2,
+      "vore": 0.09,
+      "incest": 0.11,
+      "feral": 0.04,
+      "lgbt": 0.22
+    },
+    "duo_relation_anal_tag": "penis_in_ass",
+    "duo_relation_vaginal_tag": "penis_in_vagina",
+    "muscle_grades": {
+      "big_muscles": 0.18,
+      "huge_muscles": 0.22,
+      "gigantic_muscles": 0.24,
+      "hyper_muscles": 0.36
+    },
+    "muscle_grade_prob": 1.0,
+    "muscle_builds": [
+      "muscular",
+      "muscular_male",
+      "muscular_female",
+      "muscular_intersex"
+    ],
+    "musclegut_belly": "big_belly",
+    "pecs_prob": 0.55,
+    "pecs_weights": {
+      "pecs": 0.4,
+      "big_pecs": 0.26,
+      "huge_pecs": 0.16,
+      "gigantic_pecs": 0.11,
+      "hyper_pecs": 0.07
+    },
+    "moobs_prob": 0.5,
+    "moobs_weights": {
+      "moobs": 0.7,
+      "big_moobs": 0.3
+    },
+    "male_nipple_prob": 0.35,
+    "male_areola_prob": 0.15,
+    "abs_prob": 0.35,
+    "abs_variants": {
+      "abs": 0.55,
+      "soft_abs": 0.3,
+      "muscle_tone": 0.15
+    },
+    "small_waist_prob": 0.18,
+    "love_handles_prob": 0.5,
+    "fat_builds": [
+      "fat",
+      "chubby",
+      "overweight",
+      "stocky",
+      "slightly_chubby_male",
+      "slightly_chubby_female",
+      "slightly_chubby_intersex",
+      "fat_male",
+      "fat_female",
+      "chubby_male",
+      "chubby_female",
+      "overweight_male",
+      "overweight_female",
+      "overweight_intersex",
+      "morbidly_obese_male",
+      "morbidly_obese_female",
+      "morbidly_obese_intersex",
+      "obese_male",
+      "obese_female",
+      "obese_intersex"
+    ],
+    "duo_muscle_grade_prob": 0.5,
+    "light_positions": {
+      "backlighting": 0.26,
+      "rim light": 0.18,
+      "contre-jour": 0.12,
+      "window light": 0.12,
+      "dappled sunlight": 0.1,
+      "dramatic lighting": 0.1,
+      "soft lighting": 0.07,
+      "hard lighting": 0.05
+    },
+    "gaze_tags": {
+      "looking at viewer": 0.3,
+      "looking back": 0.15,
+      "looking_down": 0.12,
+      "looking_up": 0.08,
+      "looking_aside": 0.1,
+      "eye_contact": 0.08,
+      "looking_back_at_viewer": 0.05,
+      "glancing_back": 0.03,
+      "looking_through_legs_at_viewer": 0.02,
+      "eye_roll": 0.035
+    },
+    "gaze_prob": 1.0,
+    "expression_tags": {
+      "smile": 0.16,
+      "grin": 0.12,
+      "smirk": 0.1,
+      "frown": 0.09,
+      "happy": 0.08,
+      "angry": 0.06,
+      "laugh": 0.05,
+      "wink": 0.06,
+      "half-closed_eyes": 0.08,
+      "lidded_eyes": 0.04,
+      "scowl": 0.04,
+      "pouting": 0.04,
+      "smug": 0.095
+    },
+    "expression_prob": 0.7,
+    "action_trait_tags": {
+      "submissive": 0.28,
+      "dominant": 0.18,
+      "seductive": 0.14,
+      "shy": 0.08,
+      "playful": 0.08,
+      "serious": 0.06,
+      "confident": 0.06
+    },
+    "action_trait_prob": 0.35,
+    "tentacle_sfw_features": {
+      "back_tentacles": 0.24,
+      "tentacle_tail": 0.14,
+      "tentacle_arms": 0.1,
+      "tentacle_tongue": 0.1,
+      "tentacle_wings": 0.05,
+      "tentacles_under_clothing": 0.05
+    },
+    "tentacle_colors": {
+      "black_tentacles": 0.12,
+      "green_tentacles": 0.14,
+      "purple_tentacles": 0.14,
+      "pink_tentacles": 0.12,
+      "blue_tentacles": 0.1,
+      "red_tentacles": 0.08,
+      "teal_tentacles": 0.06,
+      "orange_tentacles": 0.06,
+      "white_tentacles": 0.05,
+      "multicolored_tentacles": 0.08,
+      "dark_tentacles": 0.05
+    },
+    "tentacle_color_prob": 0.35,
+    "tentacle_nsfw_actions": {
+      "tentacle_sex": 0.45,
+      "tentacle_penetration": 0.35,
+      "tentaclejob": 0.12,
+      "tentacle_fellatio": 0.08
+    },
+    "tentacle_type_weights": {
+      "goo_tentacles": 0.34,
+      "penis_tentacles": 0.33,
+      "tentacle_ovipositor": 0.33
+    },
+    "tentacle_ovipositor_tags": [
+      "oviposition"
+    ],
+    "tentacle_nsfw_wrap": {
+      "tentacle_around_waist": 0.25,
+      "tentacle_around_leg": 0.25,
+      "tentacle_around_neck": 0.15,
+      "tentacle_around_breast": 0.15,
+      "tentacle_around_arm": 0.12,
+      "tentacle_around_penis": 0.08
+    },
+    "tentacle_wrap_prob": 0.4,
+    "tentacle_restrain_prob": 0.25,
+    "tentacle_restrain_tag": "restrained_by_tentacles",
+    "forbidden_tags": [
+      "face_tentacles",
+      "tentacle_hair"
+    ],
+    "gas_prob": 0.18,
+    "gas_tags": {
+      "musk": 0.34,
+      "odor": 0.12,
+      "pheromones": 0.24,
+      "hyper_fart": 0.1,
+      "fart_cloud": 0.08,
+      "excessive_musk": 0.1,
+      "excessive_farts": 0.03
+    },
+    "excessive_fluid_prob": 0.05,
+    "excessive_fluid_map": {
+      "cum": "excessive_cum",
+      "precum": "excessive_precum",
+      "drooling": "excessive_saliva",
+      "wet": "excessive_genital_fluids",
+      "sweaty": "excessive_sweat",
+      "saliva": "excessive_saliva",
+      "urine": "excessive_urine",
+      "urine_stream": "excessive_urine",
+      "vaginal_fluids": "excessive_vaginal_fluids",
+      "anal_fluids": "excessive_anal_juice",
+      "milk": "excessive_lactation",
+      "genital_fluids": "excessive_genital_fluids",
+      "bodily_fluids": "excessive_bodily_fluids",
+      "sweat": "excessive_sweat",
+      "musk": "excessive_musk",
+      "fart_cloud": "excessive_farts",
+      "hyper_fart": "excessive_farts",
+      "vaginal_fluid_string": "excessive_vaginal_fluids",
+      "vaginal_fluid_drip": "excessive_vaginal_fluids",
+      "saliva_string": "excessive_saliva",
+      "saliva_drip": "excessive_saliva",
+      "urine_pool": "excessive_urine",
+      "clear_urine": "excessive_urine",
+      "wetting": "excessive_urine",
+      "wetting_self": "excessive_urine",
+      "tears": "excessive_tears"
+    },
+    "light_prob": 0.75,
+    "media_reroll_prob": 0.3,
+    "foreground_prob": 0.25,
+    "light_direction_prob": 0.55,
+    "light_intensity_prob": 0.3,
+    "light_quality_prob": 0.55,
+    "light_occluder_prob": 0.2,
+    "light_sources": {
+      "sunlight": 40,
+      "lamp": 20,
+      "moonlight": 8,
+      "neon_lights": 6,
+      "candle": 4,
+      "lantern": 1,
+      "street_lamp": 3,
+      "firelight": 2,
+      "sunrise": 7,
+      "sunset": 7
+    },
+    "light_directions": {
+      "backlighting": 55,
+      "rim_light": 40,
+      "contre-jour": 5
+    },
+    "light_intensities": {
+      "darkness": 30,
+      "low_light": 40,
+      "dimly_lit": 30
+    },
+    "light_qualities": {
+      "soft_light": 8,
+      "dramatic_lighting": 18,
+      "cinematic_lighting": 6,
+      "volumetric_lighting": 16,
+      "sunbeam": 12,
+      "dappled_sunlight": 8,
+      "lens_flare": 14,
+      "caustics": 6,
+      "bloom": 8,
+      "chiaroscuro": 7,
+      "dynamic_lighting": 7,
+      "dim_lighting": 5,
+      "sidelighting": 5,
+      "magic_light": 5,
+      "backlighting": 4,
+      "rim_lighting": 4
+    },
+    "light_occluders": {
+      "curtains": 30,
+      "branch": 20,
+      "railing": 15,
+      "vines": 15,
+      "light_spots": 10,
+      "blinds": 10
+    },
+    "media_pools": {
+      "sparse": [
+        "dust",
+        "sparkles",
+        "embers",
+        "fireflies"
+      ],
+      "medium": [
+        "particles",
+        "snowflake",
+        "haze",
+        "petals",
+        "bubbles"
+      ],
+      "dense": [
+        "fog",
+        "steam",
+        "smoke",
+        "ash"
+      ]
+    },
+    "media_density_weights": {
+      "sparse": 30,
+      "medium": 45,
+      "dense": 25
+    },
+    "foreground_occluders": {
+      "branch": 25,
+      "curtains": 25,
+      "railing": 20,
+      "light_spots": 15,
+      "vines": 15
+    },
+    "media_only_words": [
+      "raining",
+      "snowing",
+      "snowflake",
+      "fog",
+      "smoke",
+      "steam",
+      "dust",
+      "particles",
+      "sparkles",
+      "embers",
+      "haze",
+      "rain",
+      "snow",
+      "sleet"
+    ],
+    "light_only_words": [
+      "night",
+      "moonlight",
+      "sunlight",
+      "sunrise",
+      "sunset"
+    ],
+    "scene_dlc_prob": 0.65,
+    "fluid_umbrellas": [
+      "bodily_fluids",
+      "genital_fluids"
+    ],
+    "fluid_umbrella_prob": 0.18,
+    "holding_prob": 0.05,
+    "holding_sfw": [
+      "holding_weapon",
+      "holding_phone",
+      "holding_cup",
+      "holding_food",
+      "holding_container",
+      "holding_beverage",
+      "holding_book",
+      "holding_leash",
+      "holding_sword",
+      "holding_gun",
+      "holding_spear",
+      "holding_staff",
+      "holding_umbrella",
+      "holding_flower",
+      "holding_tool",
+      "holding_camera",
+      "holding_bag"
+    ],
+    "holding_nsfw": [
+      "holding_penis",
+      "holding_breast",
+      "holding_butt",
+      "holding_leg",
+      "holding_balls",
+      "holding_sex_toy",
+      "holding_own_penis",
+      "holding_belly",
+      "holding_tail",
+      "holding_thigh"
+    ],
+    "artist_prob": 0.6,
+    "artist_count_weights": {
+      "2": 0.6,
+      "3": 0.4
+    },
+    "effect_verbs": {
+      "holding": {
+        "sfw": [
+          "holding_weapon",
+          "holding_phone",
+          "holding_cup",
+          "holding_food",
+          "holding_container",
+          "holding_beverage",
+          "holding_book",
+          "holding_leash",
+          "holding_sword",
+          "holding_gun",
+          "holding_spear",
+          "holding_staff",
+          "holding_umbrella",
+          "holding_flower",
+          "holding_tool",
+          "holding_camera",
+          "holding_bag"
+        ],
+        "nsfw": [
+          "holding_penis",
+          "holding_breast",
+          "holding_butt",
+          "holding_leg",
+          "holding_balls",
+          "holding_sex_toy",
+          "holding_own_penis",
+          "holding_belly",
+          "holding_tail",
+          "holding_thigh"
+        ]
+      },
+      "grabbing": {
+        "sfw": [
+          "grabbing_head",
+          "grabbing_hand",
+          "hand_on_shoulder",
+          "hand_on_arm",
+          "hand_on_neck"
+        ],
+        "nsfw": [
+          "hand_on_breast",
+          "hand_on_butt",
+          "hand_on_thigh",
+          "hand_on_penis",
+          "hand_on_crotch",
+          "hand_on_tail",
+          "hand_on_belly"
+        ]
+      },
+      "touching": {
+        "sfw": [
+          "touching_face",
+          "touching_hair",
+          "touching_neck",
+          "touching_leg",
+          "touching_tail"
+        ],
+        "nsfw": [
+          "touching_penis",
+          "touching_breast",
+          "touching_butt",
+          "touching_pussy",
+          "touching_balls",
+          "touching_own_chest"
+        ]
+      }
+    },
+    "effect_verb_prob": 0.05,
+    "effect_verb_weights": {
+      "holding": 0.45,
+      "grabbing": 0.3,
+      "touching": 0.25
+    },
+    "scale_up": {
+      "prob": 0.62,
+      "prob2": 0.28,
+      "size_kinds": [
+        "penis",
+        "breasts",
+        "balls",
+        "butt",
+        "belly",
+        "hips",
+        "anus"
+      ],
+      "bsize_prob": {
+        "butt": 0.62,
+        "belly": 0.55,
+        "hips": 0.55,
+        "anus": 0.45
+      },
+      "nipple_size_prob": 0.62,
+      "areola_prob": 0.5
+    },
+    "expression_exclude": [
+      "bedroom_eyes",
+      "lustful_gaze",
+      "seductive_look"
+    ],
+    "duo_rimming_prob": 0.3,
+    "duo_rimming_tag": "rimming",
+    "fat_grades": {
+      "morbidly_obese_": 0.4,
+      "obese_": 0.3,
+      "overweight_": 0.3
+    },
+    "duo_sfw_smile_prob": 0.6,
+    "duo_rimming_positions": {
+      "doggystyle": 0.3,
+      "standing_doggystyle": 0.15,
+      "bent_spoon_position": 0.15,
+      "prone_bone_position": 0.15,
+      "spoon_position": 0.15,
+      "arch_position": 0.1
+    },
+    "duo_positions_legless": {
+      "coiling": 1.0
+    },
+    "duo_positions_taur_feral": {
+      "mounting": 0.4,
+      "belly_riding": 0.3,
+      "doggystyle": 0.3
+    },
+    "wet_weather_tags": [
+      "rain",
+      "snowing",
+      "drizzle",
+      "snow",
+      "fog",
+      "overcast",
+      "storm",
+      "thunderstorm",
+      "blizzard",
+      "hail"
+    ],
+    "vore_belly_tag": "abdominal_bulge",
+    "vore_after_tag": "after_vore",
+    "cock_vore_after_prob": 0.5,
+    "solo_oral_after_prob": 0.7,
+    "solo_oral_imminent_prob": 0.18,
+    "vore_imminent_oral_tag": "imminent_oral_vore",
+    "vore_imminent_tag": "imminent_vore",
+    "vore_mouth_shot_tag": "mouth_shot",
+    "penis_feats_by_group": {
+      "犬科": [
+        "knot",
+        "sheath"
+      ],
+      "猫科": [
+        "penile_spines",
+        "sheath"
+      ],
+      "马科": [
+        "sheath",
+        "glans"
+      ],
+      "海洋": [
+        "glans"
+      ],
+      "爬行": [],
+      "龙": []
+    },
+    "duo_vore_tag": "imminent_oral_vore",
+    "duo_vore_head_tag": "head_in_mouth",
+    "duo_vore_mawplay_tag": "mawplay",
+    "duo_vore_mawplay_prob": 0.5,
+    "duo_vore_shot_tag": "mouth_shot",
+    "duo_vore_shot_prob": 0.7,
+    "duo_vore_predator_tags": [
+      "open_mouth",
+      "tongue"
+    ],
+    "duo_vore_prey_tremble_prob": 0.4,
+    "duo_vore_saliva_prob": 0.7,
+    "penetration_bulge_prob": 0.15,
+    "penetration_bulge_organs": [
+      "big_penis",
+      "huge_penis",
+      "gigantic_penis",
+      "hyper_penis",
+      "hybrid_penis"
+    ],
+    "style_weights": {
+      "2D": 45,
+      "厚涂": 40,
+      "3D": 5,
+      "写实": 10
+    },
+    "light_positions_indoor": {
+      "backlighting": 0.24,
+      "rim light": 0.16,
+      "contre-jour": 0.1,
+      "window light": 0.22,
+      "dramatic lighting": 0.12,
+      "soft lighting": 0.1,
+      "hard lighting": 0.06
+    },
+    "light_positions_outdoor": {
+      "backlighting": 0.26,
+      "rim light": 0.18,
+      "contre-jour": 0.12,
+      "dappled sunlight": 0.12,
+      "dramatic lighting": 0.1,
+      "soft lighting": 0.08,
+      "hard lighting": 0.06
+    },
+    "light_qualities_indoor": {
+      "soft_light": 8,
+      "dramatic_lighting": 18,
+      "cinematic_lighting": 6,
+      "volumetric_lighting": 16,
+      "sunbeam": 12,
+      "bloom": 8,
+      "chiaroscuro": 8,
+      "dynamic_lighting": 7,
+      "dim_lighting": 5,
+      "sidelighting": 5,
+      "magic_light": 5,
+      "backlighting": 3,
+      "rim_lighting": 3
+    },
+    "light_qualities_outdoor": {
+      "soft_light": 8,
+      "dramatic_lighting": 18,
+      "cinematic_lighting": 6,
+      "volumetric_lighting": 16,
+      "sunbeam": 12,
+      "dappled_sunlight": 8,
+      "lens_flare": 14,
+      "caustics": 6,
+      "bloom": 8,
+      "chiaroscuro": 6,
+      "dynamic_lighting": 7,
+      "sidelighting": 5,
+      "magic_light": 4,
+      "backlighting": 5,
+      "rim_lighting": 5
+    },
+    "season_media_forbid": {
+      "winter": [
+        "rain",
+        "raindrops",
+        "rainstorm",
+        "downpour",
+        "snow",
+        "snowflake",
+        "snowing",
+        "snowfall"
+      ],
+      "spring": [
+        "snow",
+        "snowflake",
+        "snowing",
+        "snowfall"
+      ],
+      "summer": [
+        "snow",
+        "snowflake",
+        "snowing",
+        "snowfall"
+      ],
+      "autumn": [
+        "snow",
+        "snowflake",
+        "snowing",
+        "snowfall"
+      ]
+    },
+    "species_weight_override": {
+      "fish": 0.0,
+      "orca": 1.8,
+      "dolphin": 1.8,
+      "shark": 1.5,
+      "sergal": 1.6,
+      "furred_dragon": 1.6,
+      "naga": 1.6,
+      "taur": 1.5,
+      "protogen": 1.4,
+      "generation_1_pokemon": 0.0,
+      "generation_2_pokemon": 0.0,
+      "generation_3_pokemon": 0.0,
+      "generation_4_pokemon": 0.0,
+      "generation_5_pokemon": 0.0,
+      "generation_6_pokemon": 0.0,
+      "generation_7_pokemon": 0.0,
+      "generation_8_pokemon": 0.0,
+      "generation_9_pokemon": 0.0,
+      "pokemon_(species": 0.0,
+      "legendary_pokemon": 0.0,
+      "hypno_(pokemon": 0.0,
+      "ancient_pokemon": 0.0,
+      "regional_form_(pokemon": 0.0,
+      "pokemon_(species)": 0.0,
+      "shiny_pokemon": 0.0,
+      "regional_form_(pokemon)": 0.0,
+      "paradox_pokemon": 0.0,
+      "human": 1.0
+    },
+    "extra_species": [
+      {
+        "物种": "naga",
+        "类群": "爬行/两栖",
+        "posts": 9640,
+        "体表": "scales"
+      },
+      {
+        "物种": "lucario",
+        "类群": "虚构物种",
+        "posts": 39250,
+        "体表": "fur"
+      },
+      {
+        "物种": "umbreon",
+        "类群": "虚构物种",
+        "posts": 25704,
+        "体表": "fur"
+      },
+      {
+        "物种": "gardevoir",
+        "类群": "虚构物种",
+        "posts": 25628,
+        "体表": "skin"
+      },
+      {
+        "物种": "eevee",
+        "类群": "虚构物种",
+        "posts": 24057,
+        "体表": "fur"
+      },
+      {
+        "物种": "pikachu",
+        "类群": "虚构物种",
+        "posts": 22972,
+        "体表": "fur"
+      },
+      {
+        "物种": "sylveon",
+        "类群": "虚构物种",
+        "posts": 21776,
+        "体表": "fur"
+      },
+      {
+        "物种": "braixen",
+        "类群": "虚构物种",
+        "posts": 20310,
+        "体表": "fur"
+      },
+      {
+        "物种": "lopunny",
+        "类群": "虚构物种",
+        "posts": 19445,
+        "体表": "fur"
+      },
+      {
+        "物种": "zoroark",
+        "类群": "虚构物种",
+        "posts": 14942,
+        "体表": "fur"
+      },
+      {
+        "物种": "charizard",
+        "类群": "虚构物种",
+        "posts": 13178,
+        "体表": "scales"
+      },
+      {
+        "物种": "meowscarada",
+        "类群": "虚构物种",
+        "posts": 10847,
+        "体表": "fur"
+      },
+      {
+        "物种": "krystal_(star_fox)",
+        "类群": "犬科",
+        "posts": 20248,
+        "体表": "fur",
+        "默认体色": "blue_fur"
+      },
+      {
+        "物种": "loona_(helluva_boss)",
+        "类群": "犬科",
+        "posts": 33709,
+        "体表": "fur",
+        "默认体色": "grey_fur"
+      },
+      {
+        "物种": "human",
+        "类群": "人类",
+        "posts": 0,
+        "体表": "skin",
+        "默认体色": ""
+      }
+    ],
+    "species_group_damp": {
+      "犬科": 0.65,
+      "猫科": 0.22,
+      "鸟类": 0.8
+    },
+    "species_detail_boost": {
+      "husky": 2.5,
+      "shiba_inu": 2.5,
+      "golden_retriever": 2.5,
+      "german_shepherd": 2.5,
+      "border_collie": 2.5,
+      "dobermann": 2.5,
+      "welsh_corgi": 2.5,
+      "maine_coon": 2.5,
+      "siamese_cat": 2.5,
+      "tabby_cat": 2.5,
+      "calico_cat": 2.5,
+      "tuxedo_cat": 2.5,
+      "persian_cat": 2.5,
+      "bengal_cat": 2.5
+    },
+    "species_gender_hint": {
+      "krystal_(star_fox)": {
+        "female": 0.7,
+        "gynomorph": 0.3
+      },
+      "loona_(helluva_boss)": {
+        "female": 0.75,
+        "gynomorph": 0.25
+      }
+    },
+    "night_light_words": [
+      "firelight",
+      "neon light",
+      "neon_lights",
+      "moonlight",
+      "lantern",
+      "street_lamp",
+      "streetlight",
+      "candle"
+    ],
+    "sun_only_words": [
+      "sunlight",
+      "daylight",
+      "dappled sunlight",
+      "dappled_sunlight",
+      "sunbeam",
+      "sunrise",
+      "sunset",
+      "god rays"
+    ],
+    "moon_prob": 0.35,
+    "species_gender_hint_prob": 1.0,
+    "form_weights": {
+      "anthro": 0.8,
+      "feral": 0.05,
+      "taur": 0.1,
+      "serpentine": 0.05
+    },
+    "serpentine_species": [
+      "snake",
+      "cobra",
+      "naga"
+    ],
+    "penis_animal_by_group": {
+      "浣熊科": "raccoon_penis",
+      "犬科": "canine_penis",
+      "猫科": "feline_penis",
+      "马科": "equine_penis",
+      "牛/鹿科": "bovine_penis",
+      "海洋": "cetacean_penis",
+      "鼬科": "mustelid_penis",
+      "熊科": "ursine_penis",
+      "啮齿兔": "lagomorph_penis",
+      "有袋": "marsupial_penis",
+      "鳞类": "hemipenes"
+    },
+    "taur_humanoid_penis_prob": 0.2,
+    "feral_busty_prob": 0.01,
+    "feral_build_map": {
+      "muscular": "muscular_feral",
+      "slim": "slim_feral",
+      "athletic": "athletic_feral",
+      "slightly_chubby": "slightly_chubby_feral",
+      "overweight": "overweight_feral",
+      "obese": "obese_feral",
+      "skinny": "skinny_feral",
+      "morbidly_obese": "morbidly_obese_feral",
+      "musclegut": "muscular_feral",
+      "stocky": "slightly_chubby_feral"
+    },
+    "feral_forbid_body": [
+      "wide_hips",
+      "hourglass_figure",
+      "small_waist",
+      "love_handles",
+      "pecs",
+      "big_pecs",
+      "huge_pecs",
+      "hyper_pecs",
+      "moobs",
+      "big_moobs",
+      "abs",
+      "soft_abs",
+      "muscle_tone",
+      "thick_thighs",
+      "narrow_hips",
+      "top_heavy",
+      "broad_shoulders",
+      "curvy_figure",
+      "voluptuous",
+      "venus_figure",
+      "bottom_heavy",
+      "gigantic_pecs",
+      "bimbo",
+      "himbo"
+    ],
+    "feral_forbid_actions": [
+      "holding_object",
+      "holding_weapon",
+      "holding_phone",
+      "holding_cup",
+      "holding_food",
+      "holding_container",
+      "holding_beverage",
+      "holding_book",
+      "holding_leash",
+      "holding_sword",
+      "holding_gun",
+      "holding_spear",
+      "holding_staff",
+      "holding_umbrella",
+      "holding_flower",
+      "holding_tool",
+      "holding_camera",
+      "holding_bag",
+      "holding_penis",
+      "holding_breast",
+      "holding_butt",
+      "holding_leg",
+      "holding_balls",
+      "holding_sex_toy",
+      "holding_own_penis",
+      "holding_belly",
+      "holding_tail",
+      "holding_thigh",
+      "grabbing_object",
+      "grabbing_head",
+      "grabbing_hand",
+      "hand_on_shoulder",
+      "hand_on_arm",
+      "hand_on_neck",
+      "hand_on_breast",
+      "hand_on_butt",
+      "hand_on_thigh",
+      "hand_on_penis",
+      "hand_on_crotch",
+      "hand_on_tail",
+      "hand_on_belly",
+      "touching_face",
+      "touching_hair",
+      "touching_neck",
+      "touching_leg",
+      "touching_tail",
+      "touching_penis",
+      "touching_breast",
+      "touching_butt",
+      "touching_pussy",
+      "touching_balls",
+      "touching_own_chest",
+      "reaching",
+      "shrugging",
+      "leaning",
+      "leaning on table",
+      "dancing",
+      "all_fours",
+      "hands_behind_back",
+      "arms_behind_back",
+      "arms_crossed",
+      "crossed_arms",
+      "hand_on_hip",
+      "hands_on_hips",
+      "hand_on_own_cheek",
+      "waving",
+      "pointing",
+      "holding",
+      "grabbing",
+      "touching",
+      "kneeling",
+      "squatting",
+      "kneeling on bed"
+    ],
+    "feral_ing_fallback_actions": [
+      "smiling",
+      "stretching"
+    ],
+    "taur_build_map": {
+      "muscular": "muscular_taur",
+      "slim": "slim_taur",
+      "athletic": "athletic_taur",
+      "slightly_chubby": "slightly_chubby_taur",
+      "overweight": "overweight_taur",
+      "obese": "obese_taur"
+    },
+    "muscle_detail_weights": {
+      "veiny_muscles": 0.18,
+      "biceps": 0.15,
+      "back_muscles": 0.1,
+      "thick_neck": 0.12,
+      "neck_muscles": 0.05,
+      "trapezius": 0.08,
+      "serratus": 0.05,
+      "obliques": 0.05
+    },
+    "fat_detail_weights": {
+      "fat_rolls": 0.12,
+      "belly_rolls": 0.08,
+      "cellulite": 0.06,
+      "skin_folds": 0.04
+    },
+    "duo_taur_prob": 0.08,
+    "duo_taur_size_word": "larger_taur",
+    "body_silhouette_weights": {
+      "": 0.56,
+      "curvy_figure": 0.12,
+      "voluptuous": 0.1,
+      "hourglass_figure": 0.07,
+      "venus_figure": 0.06,
+      "bottom_heavy": 0.05,
+      "top_heavy": 0.04
+    },
+    "body_silhouette_female_only": [
+      "curvy_figure",
+      "voluptuous",
+      "hourglass_figure",
+      "bottom_heavy",
+      "venus_figure",
+      "top_heavy"
+    ],
+    "genitalia_kind_by_form": {
+      "feral": {
+        "animal_genitalia": 0.95,
+        "anatomically_correct_genitalia": 0.05
+      },
+      "taur": {
+        "animal_genitalia": 0.85,
+        "humanoid_genitalia": 0.1,
+        "anatomically_correct_genitalia": 0.05
+      },
+      "anthro": {
+        "humanoid_genitalia": 0.52,
+        "animal_genitalia": 0.43,
+        "anatomically_correct_genitalia": 0.05
+      }
+    },
+    "genitalia_subtype_by_group": {
+      "犬科": {
+        "penis": "canine_penis",
+        "vulva": "canine_vulva"
+      },
+      "猫科": {
+        "penis": "feline_penis",
+        "vulva": "feline_vulva"
+      },
+      "马科": {
+        "penis": "equine_penis",
+        "vulva": "equine_vulva"
+      },
+      "牛/鹿科": {
+        "penis": "bovine_penis",
+        "vulva": "bovine_vulva"
+      },
+      "海洋": {
+        "penis": "cetacean_penis",
+        "vulva": "cetacean_vulva"
+      },
+      "鼬科": {
+        "penis": "mustelid_penis",
+        "vulva": "mustelid_vulva"
+      },
+      "熊科": {
+        "penis": "ursine_penis",
+        "vulva": "ursine_vulva"
+      },
+      "鳞类": {
+        "penis": "hemipenes",
+        "vulva": "cloaca"
+      },
+      "爬行/两栖": {
+        "penis": "hemipenes",
+        "vulva": "cloaca"
+      },
+      "龙/鳞龙": {
+        "penis": "hemipenes",
+        "vulva": "cloaca"
+      },
+      "鸟类": {
+        "penis": "cloaca",
+        "vulva": "cloaca"
+      }
+    },
+    "butt_detail_weights": {
+      "": 0.86,
+      "bubble_butt": 0.14
+    },
+    "belly_detail_weights": {
+      "": 0.83,
+      "belly_rolls": 0.12,
+      "underbelly": 0.05
+    },
+    "hips_detail_weights": {
+      "": 0.77,
+      "love_handles": 0.1,
+      "hip_dips": 0.05,
+      "pubic_mound": 0.08
+    },
+    "duo_cloacal_site_tag": "cloacal_penetration",
+    "duo_relation_cloacal_tag": "penis_in_cloaca",
+    "duo_cloacalingus_tag": "cloacalingus",
+    "duo_no_size_penis_kinds": [
+      "cloaca",
+      "hemipenes"
+    ],
+    "breast_detail_weights": {
+      "": 0.56,
+      "sagging_breasts": 0.12,
+      "hanging_breasts": 0.09,
+      "breasts_apart": 0.04,
+      "cleavage": 0.1,
+      "veiny_breasts": 0.05,
+      "pointy_breasts": 0.04
+    },
+    "areola_color_weights": {
+      "pink_areola": 0.36,
+      "brown_areola": 0.18,
+      "black_areola": 0.16,
+      "blue_areola": 0.06,
+      "purple_areola": 0.06,
+      "red_areola": 0.05,
+      "grey_areola": 0.04,
+      "green_areola": 0.03,
+      "orange_areola": 0.02,
+      "tan_areola": 0.02,
+      "white_areola": 0.01,
+      "yellow_areola": 0.01
+    },
+    "areola_color_prob": 0.55,
+    "balls_detail_weights": {
+      "": 0.58,
+      "saggy_balls": 0.13,
+      "heavy_balls": 0.06,
+      "veiny_balls": 0.09,
+      "hairy_balls": 0.09,
+      "tight_balls": 0.03,
+      "uneven_balls": 0.02
+    },
+    "penis_feats_by_kind": {
+      "humanoid_penis": {
+        "glans": 0.4,
+        "foreskin": 0.3,
+        "urethra": 0.15,
+        "medial_ring": 0.1
+      },
+      "canine_penis": {
+        "knot": 1.0,
+        "sheath": 1.0
+      },
+      "feline_penis": {
+        "penile_spines": 1.0,
+        "sheath": 1.0
+      },
+      "equine_penis": {
+        "sheath": 1.0,
+        "glans": 1.0
+      },
+      "bovine_penis": {
+        "sheath": 0.6,
+        "glans": 0.5
+      },
+      "cetacean_penis": {
+        "glans": 1.0,
+        "genital_slit": 0.5
+      },
+      "mustelid_penis": {
+        "sheath": 0.6,
+        "glans": 0.35
+      },
+      "ursine_penis": {
+        "sheath": 0.55,
+        "glans": 0.4
+      },
+      "raccoon_penis": {
+        "sheath": 0.5,
+        "glans": 0.35
+      },
+      "animal_penis": {
+        "glans": 0.3,
+        "sheath": 0.15,
+        "penile_spines": 0.06
+      },
+      "hemipenes": {},
+      "cloaca": {}
+    },
+    "cloth_top_subcats": {
+      "shirt": [
+        "shirt",
+        "dress_shirt",
+        "t-shirt",
+        "tank_top",
+        "crop_top",
+        "blouse",
+        "polo_shirt",
+        "jersey",
+        "sleeveless_shirt",
+        "tube_top",
+        "halter_top",
+        "tight_shirt",
+        "undershirt",
+        "aloha_shirt",
+        "tunic",
+        "tabard",
+        "leaf_clothing"
+      ],
+      "sweater": [
+        "sweater",
+        "turtleneck",
+        "sweatshirt",
+        "virgin_killer_sweater"
+      ],
+      "hoodie": [
+        "hoodie",
+        "sleeveless_hoodie"
+      ],
+      "jacket": [
+        "jacket",
+        "blazer",
+        "denim_jacket",
+        "leather_jacket",
+        "letterman_jacket",
+        "suit_jacket"
+      ],
+      "coat": [
+        "lab_coat",
+        "trenchcoat",
+        "tailcoat",
+        "raincoat",
+        "long_coat"
+      ],
+      "vest": [
+        "vest",
+        "sweater_vest",
+        "denim_vest"
+      ],
+      "lingerie_top": [
+        "bra",
+        "sports_bra",
+        "corset",
+        "bustier",
+        "shelf_bra",
+        "bandeau",
+        "camisole"
+      ],
+      "swimsuit_top": [
+        "bikini_top"
+      ]
+    },
+    "cloth_top_subcat_weights": {
+      "shirt": 0.4,
+      "sweater": 0.14,
+      "hoodie": 0.14,
+      "jacket": 0.16,
+      "coat": 0.04,
+      "vest": 0.08,
+      "lingerie_top": 0.03,
+      "swimsuit_top": 0.01
+    },
+    "cloth_bottom_subcats": {
+      "pants": [
+        "pants",
+        "jeans",
+        "cargo_pants",
+        "leather_pants",
+        "sweatpants",
+        "tight_pants",
+        "yoga_pants",
+        "harem_pants",
+        "crotchless_pants",
+        "sagging_pants",
+        "oversized_pants",
+        "camo_pants"
+      ],
+      "shorts": [
+        "shorts",
+        "denim_shorts",
+        "cargo_shorts",
+        "gym_shorts",
+        "daisy_dukes",
+        "hotpants",
+        "spandex_shorts"
+      ],
+      "skirt": [
+        "skirt",
+        "miniskirt",
+        "microskirt",
+        "pencil_skirt",
+        "pleated_skirt",
+        "plaid_skirt",
+        "denim_skirt",
+        "long_skirt",
+        "grass_skirt",
+        "leaf_skirt"
+      ],
+      "kilt": [
+        "kilt"
+      ],
+      "diaper": [
+        "diaper",
+        "adult_diaper"
+      ],
+      "underwear_f": [
+        "panties",
+        "thong",
+        "striped_panties",
+        "bow_panties",
+        "g-string",
+        "side-tie_panties",
+        "crotchless_panties",
+        "backless_panties",
+        "bloomers",
+        "boy_shorts"
+      ],
+      "underwear_m": [
+        "fundoshi",
+        "jockstrap",
+        "briefs",
+        "boxer_briefs"
+      ],
+      "swimsuit_bottom_f": [
+        "bikini_bottom"
+      ],
+      "swimsuit_m": [
+        "speedo"
+      ]
+    },
+    "cloth_bottom_subcat_weights": {
+      "pants": 0.48,
+      "shorts": 0.2,
+      "skirt": 0.22,
+      "kilt": 0.01,
+      "diaper": 0.01,
+      "underwear_f": 0.06,
+      "swimsuit_bottom_f": 0.02
+    },
+    "cloth_bottom_subcat_weights_male": {
+      "pants": 0.66,
+      "shorts": 0.22,
+      "kilt": 0.05,
+      "underwear_m": 0.05,
+      "swimsuit_m": 0.02
+    },
+    "cloth_fullbody_subcats": {
+      "dress": [
+        "dress",
+        "sundress",
+        "long_dress",
+        "short_dress",
+        "strapless_dress",
+        "backless_dress",
+        "frilly_dress",
+        "wedding_dress",
+        "corset_dress",
+        "chinese_dress",
+        "sideless_dress"
+      ],
+      "leotard": [
+        "leotard",
+        "unitard"
+      ],
+      "bodysuit": [
+        "bodysuit"
+      ],
+      "jumpsuit": [
+        "jumpsuit",
+        "coveralls",
+        "onesie",
+        "overalls"
+      ],
+      "robe": [
+        "robe",
+        "kimono",
+        "yukata"
+      ],
+      "suit": [
+        "skinsuit",
+        "latex_bodysuit",
+        "full_body_suit",
+        "plugsuit",
+        "zentai",
+        "wetsuit",
+        "spacesuit",
+        "hazmat_suit",
+        "skintight_suit",
+        "business_suit",
+        "straitjacket"
+      ],
+      "uniform": [
+        "maid_uniform",
+        "school_uniform",
+        "police_uniform",
+        "military_uniform",
+        "nurse_uniform",
+        "cheerleader_outfit",
+        "prison_uniform",
+        "wrestling_singlet",
+        "basketball_uniform",
+        "martial_arts_uniform",
+        "baseball_uniform",
+        "sailor_uniform",
+        "soccer_uniform",
+        "scout_uniform",
+        "racing_suit",
+        "chef_uniform",
+        "firefighter_uniform",
+        "gym_uniform"
+      ],
+      "sleepwear": [
+        "pajamas",
+        "nightgown"
+      ],
+      "lingerie": [
+        "babydoll",
+        "negligee",
+        "chemise",
+        "translucent_lingerie"
+      ],
+      "swimsuit": [
+        "bikini",
+        "one-piece_swimsuit",
+        "school_swimsuit",
+        "striped_swimwear",
+        "string_bikini",
+        "bikini_thong",
+        "side-tie_bikini",
+        "flag_bikini",
+        "sling_bikini"
+      ]
+    },
+    "cloth_fullbody_subcat_weights": {
+      "dress": 0.34,
+      "leotard": 0.08,
+      "bodysuit": 0.1,
+      "jumpsuit": 0.08,
+      "robe": 0.06,
+      "suit": 0.16,
+      "uniform": 0.08,
+      "sleepwear": 0.02,
+      "lingerie": 0.04,
+      "swimsuit": 0.04
+    },
+    "cloth_outer_subcats": {
+      "cape": [
+        "cape",
+        "cloak",
+        "shawl",
+        "capelet",
+        "poncho",
+        "hooded_cloak",
+        "mantle"
+      ],
+      "coat": [
+        "long_coat",
+        "trenchcoat",
+        "raincoat",
+        "overcoat",
+        "parka"
+      ],
+      "jacket": [
+        "cardigan",
+        "bomber_jacket",
+        "haori"
+      ],
+      "robe": [
+        "bathrobe"
+      ]
+    },
+    "cloth_outer_subcat_weights": {
+      "cape": 0.33,
+      "coat": 0.45,
+      "jacket": 0.17,
+      "robe": 0.05
+    },
+    "cloth_accessory_subcats": {
+      "neck": [
+        "choker",
+        "necklace",
+        "collar"
+      ],
+      "waist": [
+        "belt",
+        "suspenders",
+        "sash",
+        "apron"
+      ],
+      "hand": [
+        "gloves",
+        "fingerless_gloves"
+      ],
+      "arm": [
+        "arm_warmers",
+        "armband",
+        "bracelet"
+      ],
+      "leg": [
+        "socks",
+        "stockings",
+        "thigh_highs",
+        "leggings",
+        "garter_belt",
+        "garter",
+        "garter_straps",
+        "leg_warmers",
+        "thigh_socks",
+        "pantyhose",
+        "tights",
+        "leg_wraps"
+      ],
+      "head": [
+        "hat",
+        "beanie",
+        "beret",
+        "hood",
+        "scarf",
+        "headband"
+      ],
+      "harness": [
+        "harness",
+        "chest_harness",
+        "body_harness"
+      ]
+    },
+    "cloth_accessory_weights": {
+      "": 0.4,
+      "head": 0.1,
+      "leg": 0.08,
+      "waist": 0.06,
+      "arm": 0.08,
+      "harness": 0.08,
+      "neck": 0.1,
+      "hand": 0.1
+    },
+    "cloth_effect_weights": {
+      "": 0.43,
+      "tight_clothing": 0.14,
+      "open_clothing": 0.1,
+      "clothing_lift": 0.08,
+      "raised_clothing": 0.06,
+      "wet_clothing": 0.06,
+      "translucent_clothing": 0.05,
+      "torn_clothing": 0.02,
+      "oversized_clothing": 0.02,
+      "cutout": 0.02,
+      "furgonomics": 0.02
+    },
+    "cloth_female_only_subcats": [
+      "skirt",
+      "dress",
+      "lingerie_top",
+      "swimsuit_top",
+      "underwear_f",
+      "swimsuit_bottom_f",
+      "lingerie",
+      "swimsuit"
+    ],
+    "crossdress_prob": 0.04,
+    "crossdress_word": "crossdressing",
+    "action_solo_sfw": [
+      "standing",
+      "sitting",
+      "lying",
+      "on_back",
+      "on_side",
+      "all_fours",
+      "kneeling",
+      "crouching",
+      "pose",
+      "walking",
+      "running",
+      "stretching",
+      "leaning_forward",
+      "dancing",
+      "arched_back",
+      "hand_on_hip",
+      "crossed_arms",
+      "crossed_legs",
+      "legs_together",
+      "waving",
+      "pointing",
+      "spread_legs",
+      "spread_butt",
+      "reaching"
+    ],
+    "action_solo_nsfw": [
+      "masturbation",
+      "penile_masturbation",
+      "vaginal_masturbation",
+      "anal_masturbation",
+      "clitoral_masturbation",
+      "urethral_masturbation",
+      "cloacal_masturbation",
+      "slit_masturbation",
+      "fingering_self",
+      "oral_masturbation",
+      "autofellatio",
+      "autocunnilingus",
+      "autopenetration",
+      "autotitfuck",
+      "autofootjob",
+      "autofisting",
+      "autorimming",
+      "tail_masturbation",
+      "toying_self",
+      "sex_toy_insertion",
+      "dildo",
+      "vibrator",
+      "buttplug",
+      "anal_beads",
+      "magic_wand",
+      "improvised_sex_toy",
+      "public_masturbation",
+      "group_masturbation",
+      "caught_masturbating",
+      "masturbating_while_penetrated",
+      "two-handed_masturbation",
+      "stealth_masturbation",
+      "casual_masturbation",
+      "forced_masturbation",
+      "after_masturbation",
+      "imminent_masturbation",
+      "pillow_humping",
+      "spreading",
+      "spread_legs",
+      "spread_butt",
+      "spread_vulva",
+      "spread_anus",
+      "spread_slit",
+      "raised_tail",
+      "bent_over",
+      "ass_up",
+      "tail_aside",
+      "legs_up",
+      "presenting",
+      "presenting_vulva",
+      "presenting_anus",
+      "presenting_penis",
+      "presenting_hindquarters",
+      "presenting_balls",
+      "presenting_breasts",
+      "presenting_cloaca",
+      "urine",
+      "fart",
+      "cum",
+      "squirt",
+      "golden_shower",
+      "mounting"
+    ],
+    "action_solo_masturbation": [
+      "masturbation",
+      "penile_masturbation",
+      "vaginal_masturbation",
+      "anal_masturbation",
+      "clitoral_masturbation",
+      "urethral_masturbation",
+      "cloacal_masturbation",
+      "slit_masturbation",
+      "fingering_self",
+      "oral_masturbation",
+      "autofellatio",
+      "autocunnilingus",
+      "autopenetration",
+      "autotitfuck",
+      "autofootjob",
+      "autofisting",
+      "autorimming",
+      "tail_masturbation",
+      "public_masturbation",
+      "group_masturbation",
+      "caught_masturbating",
+      "masturbating_while_penetrated",
+      "two-handed_masturbation",
+      "stealth_masturbation",
+      "casual_masturbation",
+      "forced_masturbation",
+      "after_masturbation",
+      "imminent_masturbation",
+      "pillow_humping"
+    ],
+    "action_solo_toy": [
+      "toying_self",
+      "sex_toy_insertion",
+      "dildo",
+      "vibrator",
+      "buttplug",
+      "anal_beads",
+      "magic_wand",
+      "improvised_sex_toy"
+    ],
+    "action_solo_present": [
+      "spreading",
+      "spread_legs",
+      "spread_butt",
+      "spread_vulva",
+      "spread_anus",
+      "spread_slit",
+      "raised_tail",
+      "bent_over",
+      "ass_up",
+      "tail_aside",
+      "legs_up",
+      "presenting",
+      "presenting_vulva",
+      "presenting_anus",
+      "presenting_penis",
+      "presenting_hindquarters",
+      "presenting_balls",
+      "presenting_breasts",
+      "presenting_cloaca"
+    ],
+    "mouth_sfw": [
+      "open_mouth",
+      "tongue_out",
+      "licking_lips",
+      "biting_lip",
+      "blowing_kiss",
+      "whistling",
+      "yawn",
+      "kissing",
+      "kissing_neck"
+    ],
+    "mouth_nsfw": [
+      "fellatio",
+      "cunnilingus",
+      "rimming",
+      "oral",
+      "deep_throat",
+      "irrumatio",
+      "sucking",
+      "licking",
+      "gagged",
+      "gagging",
+      "swallowing",
+      "cum_in_mouth",
+      "cum_in_throat",
+      "precum_in_mouth",
+      "cheek_bulge",
+      "mouth_play",
+      "suckling",
+      "breastfeeding",
+      "vomiting"
+    ],
+    "expression_sfw": [
+      "smile",
+      "grin",
+      "smirk",
+      "smug",
+      "happy",
+      "laugh",
+      "wink",
+      "playful",
+      "embarrassed",
+      "surprised",
+      "frown",
+      "sad",
+      "scowl",
+      "angry",
+      "cocky",
+      "nervous_smile",
+      "mischievous_smile"
+    ],
+    "expression_nsfw": [
+      "ahegao",
+      "orgasm_face",
+      "aroused",
+      "aroused_face",
+      "in_heat",
+      "slutty_face",
+      "panting",
+      "afterglow"
+    ],
+    "eye_tags": [
+      "eye_contact",
+      "eye_roll",
+      "eyes_closed",
+      "half-closed_eyes",
+      "lidded_eyes",
+      "bedroom_eyes",
+      "heart_eyes",
+      "glowing_eyes",
+      "dilated_pupils",
+      "tears",
+      "crying"
+    ],
+    "updated": "2026-12-12",
+    "fluids_genital_weights": {
+      "precum": 0.14,
+      "cum_drip": 0.08,
+      "excessive_cum": 0.07,
+      "genital_fluids": 0.09,
+      "ejaculation": 0.05,
+      "cum_in_mouth": 0.05,
+      "cum_in_vagina": 0.05,
+      "cum_in_ass": 0.04,
+      "cum_on_face": 0.03,
+      "cum_in_throat": 0.02,
+      "cum_on_body": 0.01,
+      "cum_on_breasts": 0.01,
+      "cum_overflow": 0.01,
+      "vaginal_fluids": 0.05,
+      "anal_fluids": 0.03,
+      "vaginal_fluid_string": 0.02,
+      "vaginal_fluid_drip": 0.02,
+      "glowing_cum": 0.02,
+      "excessive_precum": 0.04,
+      "excessive_vaginal_fluids": 0.03,
+      "excessive_anal_juice": 0.02,
+      "excessive_genital_fluids": 0.01,
+      "excessive_fluids": 0.01
+    },
+    "fluids_bodily_weights": {
+      "sweat": 0.15,
+      "sweaty": 0.11,
+      "wet": 0.12,
+      "sweatdrop": 0.05,
+      "saliva": 0.09,
+      "saliva_string": 0.05,
+      "saliva_drip": 0.04,
+      "drooling": 0.1,
+      "excessive_saliva": 0.02,
+      "tears": 0.06,
+      "urine_stream": 0.03,
+      "urine_pool": 0.02,
+      "soaked": 0.02,
+      "glistening": 0.02,
+      "wet_skin": 0.03,
+      "wet_fur": 0.03,
+      "wetting": 0.03,
+      "wetting_self": 0.02,
+      "clear_urine": 0.02,
+      "urine_steam": 0.015,
+      "excessive_sweat": 0.03,
+      "excessive_drooling": 0.02,
+      "excessive_urine": 0.02,
+      "excessive_lactation": 0.02,
+      "excessive_bodily_fluids": 0.01,
+      "excessive_tears": 0.005,
+      "excessive_milk": 0.01
+    },
+    "fluid_genital_prob": 0.55,
+    "duo_oral_action_prob": 1.0,
+    "duo_oral_penis_weights": {
+      "fellatio": 0.52,
+      "deep_throat": 0.16,
+      "irrumatio": 0.12,
+      "gagging": 0.08,
+      "mouth_play": 0.07,
+      "holding_in_mouth": 0.05
+    },
+    "duo_oral_vulva_weights": {
+      "cunnilingus": 0.8,
+      "licking": 0.12,
+      "mouth_play": 0.08
+    },
+    "pov_receiving_viewer_weights": {
+      "female_pov": 0.75,
+      "male_pov": 0.25
+    },
+    "taur_pov_back_views": [
+      "rear_view",
+      "from_side"
+    ],
+    "taur_pov_female_viewer_prob": 0.05,
+    "form_extra_tags": {
+      "taur": [
+        "quadruped"
+      ],
+      "feral": [
+        "quadruped"
+      ],
+      "serpentine": [
+        "legless",
+        "naga"
+      ]
+    },
+    "feral_no_quadruped_groups": [
+      "海洋",
+      "鸟类",
+      "虫/蛛"
+    ],
+    "feral_bipedal_groups": [
+      "鸟类"
+    ],
+    "mouth_sfw_extra_prob": 0.1,
+    "mouth_sfw_extra_weights": {
+      "biting_lip": 0.38,
+      "kissing": 0.28,
+      "blowing_kiss": 0.16,
+      "whistling": 0.1,
+      "yawn": 0.08
+    },
+    "eye_expression_prob": 0.18,
+    "eye_expression_weights": {
+      "bedroom_eyes": 0.3,
+      "heart_eyes": 0.24,
+      "glowing_eyes": 0.18,
+      "tears": 0.13,
+      "dilated_pupils": 0.09,
+      "crying": 0.06
+    },
+    "duo_vore_flavor_weights": {
+      "soft": 0.83,
+      "hard": 0.17
+    },
+    "duo_vore_flavor_tags": {
+      "soft": [],
+      "hard": []
+    },
+    "duo_incest_tags": {
+      "incest_(lore)": 0.68,
+      "pseudo_incest_(lore)": 0.12,
+      "incest_play": 0.08,
+      "indirect_incest_(lore)": 0.05,
+      "incestuous_fantasy": 0.04,
+      "sibling_incest": 0.03
+    },
+    "duo_incest_kink_prob": 0.55,
+    "duo_incest_kink_tags": {
+      "mommy_kink": 0.5,
+      "daddy_kink": 0.5
+    },
+    "solo_incest_kink_tags": {
+      "mommy_kink": 0.5,
+      "daddy_kink": 0.5
+    },
+    "solo_incest_fantasy_prob": 0.45,
+    "solo_incest_fantasy_tag": "incestuous_fantasy",
+    "duo_feral_size_word": "larger_feral",
+    "duo_bestiality_core_tags": [
+      "bestiality"
+    ],
+    "duo_bestiality_relation_tag": "anthro on feral",
+    "duo_bestiality_taur_relation_tag": "feral on taur",
+    "duo_bestiality_feral_relation_tag": "feral on feral",
+    "duo_bestiality_focus_prob": 0.75,
+    "duo_bestiality_focus_tag": "feral_focus",
+    "duo_bestiality_penetrated_tag": "feral_penetrated",
+    "duo_bestiality_penetrating_tag": "feral_penetrating",
+    "duo_bestiality_size_word": "smaller_feral",
+    "human_races": [
+      "asian",
+      "black",
+      "caucasian",
+      "latino",
+      "arab",
+      "indian",
+      "native_american",
+      "mixed_race"
+    ],
+    "human_skin_tones": [
+      "light_skin",
+      "tan_skin",
+      "brown_skin",
+      "dark_skin",
+      "pale_skin"
+    ],
+    "human_hair_styles": [
+      "bob_cut",
+      "pixie_cut",
+      "buzz_cut",
+      "undercut",
+      "braid",
+      "twin_tails",
+      "curly_hair",
+      "wavy_hair",
+      "straight_hair",
+      "ponytail",
+      "bun",
+      "messy_hair"
+    ],
+    "media_word_weights": {
+      "dust": 0.35,
+      "sparkles": 1.0,
+      "embers": 1.0,
+      "particles": 2.0,
+      "snowflake": 1.0,
+      "haze": 1.0,
+      "fog": 1.0,
+      "steam": 1.0,
+      "smoke": 1.0
+    },
+    "legless_species": [
+      "naga",
+      "lamia"
+    ],
+    "legless_forbidden_acts": [
+      "standing",
+      "kneeling",
+      "squatting",
+      "crouching",
+      "all_fours",
+      "sitting",
+      "spread_legs",
+      "legs_up",
+      "legs_apart",
+      "legs_together",
+      "crossed_legs",
+      "walking",
+      "running",
+      "jumping",
+      "dancing",
+      "bent_over",
+      "on_back",
+      "lying",
+      "on_stomach",
+      "against_wall",
+      "leaning",
+      "rearing",
+      "rearing_up",
+      "standing_on_hind_legs",
+      "on_hind_legs",
+      "hind_legs",
+      "mounting"
+    ],
+    "legless_fallback_acts": [
+      "coiling",
+      "slithering"
+    ],
+    "legless_only_acts": [
+      "coiling"
+    ],
+    "cloaca_vulva_weights": {
+      "cloaca": 0.6,
+      "horizontal_cloaca": 0.25,
+      "vertical_cloaca": 0.15
+    },
+    "nsfw_clothed_cues_cloaca": [],
+    "theme_weights": {
+      "街拍": 0.08,
+      "森林": 0.15,
+      "海边": 0.15,
+      "雪山": 0.12,
+      "室内": 0.38,
+      "咖啡馆": 0.12
+    },
+    "duo_incest_relation_tags": {
+      "father_and_daughter": 0.18,
+      "mother_and_son": 0.14,
+      "brother_and_sister": 0.16,
+      "uncle_and_niece": 0.09,
+      "aunt_and_nephew": 0.07,
+      "cousins": 0.09,
+      "twincest": 0.07,
+      "ancestor_and_descendant": 0.05,
+      "parent_and_child": 0.08,
+      "sibling": 0.07
+    },
+    "feral_no_quadruped_families": [
+      "海洋",
+      "鲨总目",
+      "cetacean",
+      "海豹科",
+      "鲶科",
+      "海星纲",
+      "coleoid",
+      "软体动物",
+      "环节动物",
+      "鸟类",
+      "鹦鹉科",
+      "鸮科",
+      "phasianid",
+      "corvid",
+      "accipitrid",
+      "anatid",
+      "鸥科",
+      "虫/蛛",
+      "蝶类",
+      "elateroid",
+      "萤科",
+      "鞘翅目",
+      "螳螂目",
+      "scarabaeid",
+      "蛾类",
+      "昆虫纲",
+      "arachnid",
+      "蜜蜂科",
+      "节肢动物"
+    ],
+    "feral_bipedal_families": [
+      "鸟类",
+      "鹦鹉科",
+      "鸮科",
+      "phasianid",
+      "corvid",
+      "accipitrid",
+      "anatid",
+      "鸥科"
+    ],
+    "eye_roll_ahegao_prob": 0.35,
+    "pov_anal_stage_weights": {
+      "prodding": 0.3,
+      "shallow": 0.22,
+      "deep": 0.48
+    },
+    "pov_vaginal_stage_weights": {
+      "prodding": 0.3,
+      "shallow": 0.22,
+      "deep": 0.48
+    },
+    "pov_anal_prodding_tag": "anal_prodding",
+    "pov_vaginal_prodding_tag": "vaginal_prodding",
+    "pov_vaginal_cervical_weights": {
+      "": 0.65,
+      "cervical_contact": 0.2,
+      "cervical_penetration": 0.15
+    },
+    "pov_anal_knotting_tag": "anal_knotting",
+    "pov_vaginal_knotting_tag": "vaginal_knotting",
+    "pov_knotting_prob": 0.35,
+    "pov_anal_state_extra_weights": {
+      "": 0.85,
+      "anal_tugging": 0.08,
+      "gaping_anus": 0.07
+    },
+    "pov_vaginal_state_extra_weights": {
+      "": 0.85,
+      "vaginal_tugging": 0.08,
+      "gaping_vagina": 0.07
+    },
+    "state_nsfw_only": [
+      "messy_sex",
+      "after_sex",
+      "after_orgasm",
+      "after_anal",
+      "after_vaginal",
+      "after_oral",
+      "after_masturbation",
+      "after_vore",
+      "after_vaginal_penetration",
+      "after_anal_penetration",
+      "after_oral_penetration",
+      "after_penetration",
+      "after_fellatio",
+      "after_rimming",
+      "after_cunnilingus",
+      "after_fingering",
+      "after_footjob",
+      "after_cum_kiss",
+      "after_anal_masturbation",
+      "after_autofellatio",
+      "after_tribadism",
+      "after_cloacal",
+      "after_titfuck",
+      "after_spanking",
+      "after_deep_throat",
+      "after_oviposition",
+      "after_inflation",
+      "after_birth",
+      "after_gangbang",
+      "after_sex_smoking",
+      "after_sex_sleeping",
+      "after_sex_cuddling",
+      "after_fisting",
+      "after_facesitting",
+      "after_tentacle_sex",
+      "after_urethral",
+      "after_vaginal_masturbation",
+      "after_penile_masturbation",
+      "after_threesome",
+      "after_oral_masturbation",
+      "after_anus_kiss"
     ]
-   }
   },
-  {
-   "id": "G03",
-   "kind": "surface_suffix",
-   "params": {
-    "suffixes_param": "color_suffixes",
-    "field": "体表"
-   }
+  "aliases": {
+    "fat": "overweight",
+    "plump": "overweight",
+    "chubby": "slightly_chubby",
+    "curvy": "curvy_figure"
   },
-  {
-   "id": "G04",
-   "kind": "hair_color_required",
-   "params": {
-    "required_param": "hair_colors",
-    "slot": "发/眼"
-   }
+  "themes": {
+    "街拍": {
+      "scene": [
+        "alley",
+        "street",
+        "rain"
+      ],
+      "light": [
+        "night",
+        "neon light"
+      ],
+      "cloth": [
+        "jacket",
+        "jeans",
+        "combat boots"
+      ],
+      "act": [
+        "standing",
+        "looking at viewer"
+      ],
+      "media": [
+        "rain",
+        "fog"
+      ]
+    },
+    "森林": {
+      "scene": [
+        "forest",
+        "tree",
+        "fog"
+      ],
+      "light": [
+        "sunrise",
+        "god rays"
+      ],
+      "cloth": [
+        "hoodie",
+        "jeans"
+      ],
+      "act": [
+        "walking",
+        "looking back"
+      ],
+      "media": [
+        "fog",
+        "particles"
+      ]
+    },
+    "咖啡馆": {
+      "scene": [
+        "cafe",
+        "table",
+        "window"
+      ],
+      "light": [
+        "daylight",
+        "window light"
+      ],
+      "cloth": [
+        "sweater",
+        "skirt"
+      ],
+      "act": [
+        "sitting"
+      ],
+      "media": [
+        "particles",
+        "steam"
+      ]
+    },
+    "海边": {
+      "scene": [
+        "beach",
+        "ocean",
+        "sunset"
+      ],
+      "light": [
+        "sunset",
+        "daylight"
+      ],
+      "cloth": [
+        "swimsuit"
+      ],
+      "act": [
+        "sitting",
+        "smiling"
+      ],
+      "media": [
+        "light particles"
+      ]
+    },
+    "室内": {
+      "scene": [
+        "bedroom",
+        "window",
+        "bed"
+      ],
+      "light": [
+        "lamp",
+        "window light"
+      ],
+      "cloth": [
+        "shirt"
+      ],
+      "act": [
+        "leaning",
+        "smiling"
+      ],
+      "media": [
+        "particles"
+      ]
+    },
+    "雪山": {
+      "scene": [
+        "mountain",
+        "winter",
+        "tree"
+      ],
+      "light": [
+        "overcast",
+        "daylight"
+      ],
+      "cloth": [
+        "coat",
+        "boots"
+      ],
+      "act": [
+        "standing",
+        "shrugging"
+      ],
+      "media": [
+        "snowing",
+        "fog",
+        "particles"
+      ]
+    }
   },
-  {
-   "id": "G05",
-   "kind": "hue_distinct",
-   "params": {
-    "body_prefixes": [
-     "_fur",
-     "_skin",
-     "_scales",
-     "_feathers",
-     "_body"
-    ],
-    "hair_param": "hair_colors"
-   }
-  },
-  {
-   "id": "G06",
-   "kind": "female_body_gate",
-   "params": {
-    "male_gender": "male",
-    "forbid_param": "female_body",
-    "slot": "体型"
-   }
-  },
-  {
-   "id": "G07",
-   "kind": "fat_musc_exclusive",
-   "params": {
-    "fat_param": "body_fat",
-    "musc_param": "body_musc",
-    "slot": "体型"
-   }
-  },
-  {
-   "id": "G08",
-   "kind": "cloth_logic",
-   "params": {
-    "female": "female",
-    "thin_param": "thin_materials",
-    "cue_param": "thin_material_cue",
-    "clothed_param": "clothed_cues",
-    "coat_param": "coat_map",
-    "shoes_param": "shoes",
-    "slot": "服装"
-   }
-  },
-  {
-   "id": "G09",
-   "kind": "signature",
-   "params": {
-    "horn_groups_param": "horn_ok_groups",
-    "horn_words": [
-     "horn",
-     "antlers"
-    ],
-    "mane_groups_param": "mane_groups",
-    "mane_word_param": "mane_word",
-    "slot": "特征"
-   }
-  }
- ]
+  "check": [
+    {
+      "id": "C01",
+      "kind": "break_count",
+      "level": "ERROR",
+      "params": {
+        "exact": 1
+      },
+      "msg_ok": "{n} 个 BREAK",
+      "msg_bad": "BREAK 数量 {n}，06 要求恰好 1 个",
+      "label": "①结构"
+    },
+    {
+      "id": "C02",
+      "kind": "style_pair",
+      "params": {
+        "pairs_param": "style_pairs"
+      },
+      "msg_none": "无画风档（允许零档）",
+      "msg_multi": "跨档混写： {names}",
+      "msg_miss": "{name} 档缺 {miss}，四档必须成对",
+      "msg_ok": "{name} 档成对",
+      "label": "②画风"
+    },
+    {
+      "id": "C03",
+      "kind": "weight_group",
+      "params": {
+        "max": 1,
+        "forbid_inner_param": "style_tier"
+      },
+      "msg_multi": "{n} 个 ::权重 串，会互相对冲，一版只留一个",
+      "msg_bad": "装了画风概念 {bad}，该位只装微装饰",
+      "msg_ok": "1 个串（{n} 词）",
+      "label": "③限时串"
+    },
+    {
+      "id": "C04",
+      "kind": "light_source",
+      "params": {
+        "shade": [
+          "shaded",
+          "backlighting"
+        ],
+        "sources_param": "light_src"
+      },
+      "msg_warn": "只有 shaded/backlighting，没有光源（sunrise/lamp/...）",
+      "msg_ok": "有光源词",
+      "label": "④光"
+    },
+    {
+      "id": "C05",
+      "kind": "artist_max",
+      "params": {
+        "max": 3,
+        "prefix": "by "
+      },
+      "msg_warn": "画师位 {n} 个（{names}），规则 07 §E24 允许 2–3 个",
+      "msg_ok": "1 个（{name}）",
+      "label": "④画师"
+    },
+    {
+      "id": "C06",
+      "kind": "background",
+      "params": {
+        "detail_word": "detailed background",
+        "scene_max": 6,
+        "scene_param": "scene",
+        "optics_param": "optics"
+      },
+      "msg_detail": "出现 detailed background，纯风景/人物图里通常冗余",
+      "msg_many": "场景词 {n} 个，超过 5 建议上限，会分走注意力",
+      "msg_ok": "场景词 {n} 个",
+      "label": "⑤背景"
+    },
+    {
+      "id": "C07",
+      "kind": "compose_ing",
+      "params": {
+        "compose_param": "compose",
+        "noise_param": "noise_suffix"
+      },
+      "msg_warn": "有构图词（sitting/leaning…）但没有具体动作（ing 词）",
+      "label": "⑥动作"
+    },
+    {
+      "id": "C08",
+      "kind": "organ_state",
+      "params": {
+        "states_param": "organ_state",
+        "nouns_param": "organ_noun"
+      },
+      "msg_warn": "只写了状态（erection/cum），缺器官定性词",
+      "label": "⑦器官"
+    },
+    {
+      "id": "C09",
+      "kind": "mature_gender",
+      "params": {
+        "word": "mature",
+        "genders_param": "gender_words"
+      },
+      "msg_warn": "mature 单独出现是歧义别名，写 mature female / mature male",
+      "label": "⑦年龄"
+    },
+    {
+      "id": "C10",
+      "kind": "female_short_hair",
+      "params": {
+        "gender": "female",
+        "hair": "short hair"
+      },
+      "msg_warn": "female 配 short hair 会出 tomboy；要 tomboy 就显式写 tomboy",
+      "label": "⑦发长"
+    },
+    {
+      "id": "C11",
+      "kind": "depth_chain",
+      "params": {
+        "hdr": "hdr",
+        "dr": [
+          "wide dynamic range",
+          "high dynamic range"
+        ],
+        "dof": "depth of field"
+      },
+      "msg_hdr": "写了 hdr，偏冷偏蓝，禁止",
+      "msg_dr": "与 depth of field 同用",
+      "msg_dof": "depth of field 单独用，合规",
+      "label": "⑧景深"
+    },
+    {
+      "id": "C12",
+      "kind": "teeth",
+      "params": {
+        "word": "teeth",
+        "unless": [
+          "maw shot",
+          "mawshot"
+        ]
+      },
+      "msg": "全身/半身不写 teeth（会抢注意力），改 open mouth+tongue 或省略；只有 maw shot 才写",
+      "label": "⑩牙齿"
+    },
+    {
+      "id": "C13",
+      "kind": "absolute_words",
+      "params": {
+        "words": [
+          "定稿",
+          "最终"
+        ]
+      },
+      "msg_warn": "出现绝对词「{w}」",
+      "label": "附·措辞"
+    },
+    {
+      "id": "C14",
+      "kind": "lexicon",
+      "params": {
+        "ignore_param": "quality_ignore",
+        "media_param": "media_prefixes",
+        "min_len": 3,
+        "max_preview": 8
+      },
+      "msg_warn": "{n} 个词不在官方词库/别名/wiki 名单： {list}",
+      "msg_ok": "全部命中官方词库 / 别名 / wiki 名单",
+      "label": "⑨词库"
+    },
+    {
+      "id": "C15",
+      "kind": "nudity_cover",
+      "params": {
+        "nude": [
+          "nude"
+        ],
+        "genital": [
+          "penis",
+          "balls",
+          "testicles",
+          "testicle",
+          "vulva",
+          "cloaca",
+          "anus",
+          "hemipenes"
+        ],
+        "cover": [
+          "crotch_tuft",
+          "featureless_crotch"
+        ]
+      },
+      "msg_ok": "nude 裸体判定完成",
+      "msg_warn": "nude 视为裸体：无生殖器（SFW）时应带 crotch_tuft 或 featureless_crotch",
+      "label": "⑪裸体"
+    }
+  ],
+  "gate": [
+    {
+      "id": "G01",
+      "kind": "species_pool",
+      "params": {
+        "groups_param": "species_groups",
+        "min_authors_param": "species_min_authors"
+      }
+    },
+    {
+      "id": "G02",
+      "kind": "feature_gate",
+      "params": {
+        "always_forbid_param": "feature_always_forbid",
+        "non_fur_param": "non_fur_features",
+        "unless": [
+          {
+            "words_param": "horn_forbid_words",
+            "groups_param": "horn_ok_groups"
+          },
+          {
+            "words_param": "fang_forbid_words",
+            "groups_param": "fang_ok_groups"
+          },
+          {
+            "words": [
+              "mane"
+            ],
+            "groups_param": "mane_groups"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G03",
+      "kind": "surface_suffix",
+      "params": {
+        "suffixes_param": "color_suffixes",
+        "field": "体表"
+      }
+    },
+    {
+      "id": "G04",
+      "kind": "hair_color_required",
+      "params": {
+        "required_param": "hair_colors",
+        "slot": "发/眼"
+      }
+    },
+    {
+      "id": "G05",
+      "kind": "hue_distinct",
+      "params": {
+        "body_prefixes": [
+          "_fur",
+          "_skin",
+          "_scales",
+          "_feathers",
+          "_body"
+        ],
+        "hair_param": "hair_colors"
+      }
+    },
+    {
+      "id": "G06",
+      "kind": "female_body_gate",
+      "params": {
+        "male_gender": "male",
+        "forbid_param": "female_body",
+        "slot": "体型"
+      }
+    },
+    {
+      "id": "G07",
+      "kind": "fat_musc_exclusive",
+      "params": {
+        "fat_param": "body_fat",
+        "musc_param": "body_musc",
+        "slot": "体型"
+      }
+    },
+    {
+      "id": "G08",
+      "kind": "cloth_logic",
+      "params": {
+        "female": "female",
+        "thin_param": "thin_materials",
+        "cue_param": "thin_material_cue",
+        "clothed_param": "clothed_cues",
+        "coat_param": "coat_map",
+        "shoes_param": "shoes",
+        "slot": "服装"
+      }
+    },
+    {
+      "id": "G09",
+      "kind": "signature",
+      "params": {
+        "horn_groups_param": "horn_ok_groups",
+        "horn_words": [
+          "horn",
+          "antlers"
+        ],
+        "mane_groups_param": "mane_groups",
+        "mane_word_param": "mane_word",
+        "slot": "特征"
+      }
+    }
+  ]
 }

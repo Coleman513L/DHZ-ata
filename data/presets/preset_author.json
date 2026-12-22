@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "name": "安全预置档（ver0.57）",
-  "name_en": "Safe preset (ver0.57)",
+  "name": "安全预置档（ver0.58）",
+  "name_en": "Safe preset (ver0.58)",
   "saved_at": "2026-12-20T07:04:51",
   "note": "新基线：禁画质 4（2D 动画/厚涂/3D/写实）+ 主题 9（tentacles/vore/bdsm/incest/lgbt/gigantic/hyper/taur/feral/serpentine）+ 性别 gynomorph/futa；male/female 与 POV/None 主题默认；画师门全部默认；加载会先重置全部状态再套用，并关闭一键人类 / 一键 furry / BREAK 分段三个开关。",
   "states": [

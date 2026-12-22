@@ -27,7 +27,7 @@ import dhz_paths as DP  # noqa: E402
 from dhz_i18n import tr, gate_label, sub_label, cat_label, param_label, spec_label, LANG_DEFAULT  # noqa: E402
 
 APP = "DHZ 组装器"
-VER = "ver0.57"
+VER = "ver0.58"
 
 DISCLAIMER = ("本工具仅为提示词分类与拼装工具，不内置任何画师标签，也不包含任何图片或模型。"
               "左栏全部词条可由使用者自行添加、改名、删除；使用者录入的内容、生成的提示词及由此产生的图片，"
@@ -281,6 +281,8 @@ def build_gates():
             ("形状", _uniq([(k, 0) for k in dkeys("body_shape_weights") if k])),
             ("肌肉细节", _uniq([(k, 0) for k in dkeys("muscle_detail_weights")])),
             ("脂肪细节", _uniq([(k, 0) for k in dkeys("fat_detail_weights")])),
+            ("胸肌", _uniq([(k, 0) for k in dkeys("pecs_weights")]
+                        + [(k, 0) for k in dkeys("moobs_weights")])),
             ("腹", _uniq([(k, 0) for k in (dkeys("belly_size_weights") + dkeys("belly_detail_weights"))])),
             ("臀", _uniq([(k, 0) for k in (dkeys("butt_size_weights") + dkeys("butt_detail_weights"))])),
             ("胯", _uniq([(k, 0) for k in (dkeys("hips_size_weights") + dkeys("hips_detail_weights"))])),
@@ -315,6 +317,7 @@ def build_gates():
                               + [(x, 0) for v in (P.get("duo_penetration_sites") or {}).values() for x in v]
                               + [(w, 0) for w in ckeys("duo_oral_tag", "duo_rimming_tag",
                                       "duo_imminent_tags", "duo_imminent_extras")])),
+            ("行为/状态", _uniq([(k, 0) for k in dkeys("action_trait_tags")])),
         ]),
         ("机位", "camera", _uniq([(w, 0) for w in dkeys("camera")])),
         ("景别", "shot", _uniq([(w, 0) for w in ckeys("shot")])),
@@ -329,6 +332,10 @@ def build_gates():
             ("表情·SFW", _uniq([(w, 0) for w in ckeys("expression_sfw")])),
             ("表情·NSFW", _uniq([(w, 0) for w in ckeys("expression_nsfw")])
              or _uniq([(w, 0) for w in dkeys("expression_tags")])),
+            ("expression_status·SFW", _uniq([(w, 0) for w in (P.get("state_ok") or [])
+                if str(w).startswith("after_") and w not in (P.get("state_nsfw_only") or ())])),
+            ("expression_status·NSFW", _uniq([(w, 0) for w in (P.get("state_ok") or [])
+                if str(w).startswith("after_") and w in (P.get("state_nsfw_only") or ())])),
         ]),
         ("气体", "gas", _uniq([(w, 0) for w in dkeys("gas_tags")])),
         ("液体", "fluids", [
@@ -2020,7 +2027,7 @@ class App:
         label = label or str(meta.get("name") or "").strip() or note.split("：")[0] or os.path.splitext(os.path.basename(path))[0]
         if not self._ask(self.T("preset_btn"), self.T("preset_confirm") % label):
             return
-        # 预置档是完整基线（重置后套用）；加载时按 preset 的 ui 字段
+        # 预置档是完整基线（重置后套用）；：加载时按 preset 的 ui 字段
         # 关闭 一键人类 / 一键 furry / BREAK 分段 三个开关（缺省均关）。
         self._apply_states(states, "", merge=False)
         ui = meta.get("ui") or {}

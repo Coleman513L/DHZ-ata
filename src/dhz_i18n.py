@@ -12,7 +12,7 @@ LANG_DEFAULT = "en"
 
 TEXT = {
     "zh": {
-        "app": "DHZ 组装器", "ver": "ver0.57",
+        "app": "DHZ 组装器", "ver": "ver0.58",
         "solo": "单人", "duo": "双人", "seeds": "种子", "rand": "随机",
         "count": "条数", "nsfw": "NSFW 分支", "generate": "生成",
         "copy_all": "复制全部", "save_jsonl": "保存",
@@ -55,7 +55,7 @@ TEXT = {
         "mode": "模式", "seed_label": "种子", "style": "文风", "none_theme": "无（不加特殊主题）",
     },
     "en": {
-        "app": "DHZ Assembler", "ver": "ver0.57",
+        "app": "DHZ Assembler", "ver": "ver0.58",
         "solo": "Solo", "duo": "Duo", "seeds": "Seed", "rand": "Random",
         "count": "Count", "nsfw": "NSFW", "generate": "Generate",
         "copy_all": "Copy", "save_jsonl": "Save",
@@ -169,6 +169,7 @@ SUB_EN = {
     "体质基底": "Base build", "肌肉量": "Muscle", "脂肪量": "Fat", "体型档": "Silhouette",
     "形状": "Shape", "肌肉细节": "Muscle detail", "脂肪细节": "Fat detail",
     "胸": "Breasts", "乳首": "Nipples", "阴茎": "Penis", "球": "Balls", "肛": "Anus",
+    "胸肌": "Pecs / moobs",
     "臀": "Butt", "腹": "Belly", "胯": "Hips", "上装": "Top", "下装": "Bottom",
     "连体": "Full-body", "外搭": "Outer", "配饰": "Accessory", "状态": "State",
     "自慰": "Masturbation", "玩具": "Toys", "展示": "Presenting",
@@ -179,6 +180,7 @@ SUB_EN = {
     "海边": "Seaside", "街拍": "Street", "雪山": "Snowy mountain",
     "生殖液体": "Genital fluids", "身体液体": "Bodily fluids",
     "表情·SFW": "Expression · SFW", "表情·NSFW": "Expression · NSFW",
+    "expression_status·SFW": "Expression status · SFW", "expression_status·NSFW": "Expression status · NSFW",
     "人形生殖器": "Humanoid genitals", "动物生殖器": "Animal genitals",
     "解剖正解": "Anatomically correct", "阴茎尺寸": "Penis size", "外阴细支": "Vulva detail",
     "猪/河马": "Pigs & hippos", "天马": "Pegasus", "地狱犬": "Hellhounds", "狐妖": "Fox spirits",
@@ -382,8 +384,10 @@ SUB_EN.update({
     "阴茎细支": "Penis details", "生殖液体": "Genital fluids", "身体液体": "Bodily fluids",
     "单人·SFW": "Solo · SFW", "单人·展示": "Solo · Display", "单人·玩具": "Solo · Toys",
     "单人·自慰": "Solo · Masturbation", "双人·SFW": "Duo · SFW", "双人·NSFW": "Duo · NSFW",
+    "行为/状态": "Behavior / traits",
     "嘴部·SFW": "Mouth · SFW", "嘴部·NSFW": "Mouth · NSFW",
     "表情·SFW": "Expression · SFW", "表情·NSFW": "Expression · NSFW",
+    "expression_status·SFW": "Expression status · SFW", "expression_status·NSFW": "Expression status · NSFW",
     "公共室内": "Public indoor", "商业": "Commercial", "地下": "Underground", "地牢": "Dungeon",
     "城市街道": "City streets", "天界异境": "Celestial realm", "奇幻": "Fantasy",
     "宝可梦": "Pokémon", "数码宝贝": "Digimon", "居住·卧室": "Home · Bedroom",
@@ -530,6 +534,7 @@ def gate_label(gkey, zh_name, lang):
 # 这里补中文显示名；只影响界面显示，树内 key 与搜索仍保留英文原名。
 SUB_ZH = {
     "POV": "POV（全部）", "hippopotamid": "河马科",
+    "expression_status·SFW": "表情状态·SFW", "expression_status·NSFW": "表情状态·NSFW",
     "UNDERTALE": "传说之下", "SCP": "SCP基金会",
     "accipitrid": "鹰科", "agamid": "鬣蜥科", "ailurid": "小熊猫科",
     "alligatorid": "短吻鳄科", "anatid": "鸭科", "arachnid": "蛛形纲",

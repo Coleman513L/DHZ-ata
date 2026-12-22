@@ -1,7 +1,7 @@
 DHZ-ata · Depth Hazard Zone 自动标签组装器 / automatic tag assembler
 =====================================================================
 
-版本 ver0.57（发布档，2026-12-20） / Version ver0.57 (release build, 2026-12-20)
+版本 ver0.58（发布档，2026-12-23） / Version ver0.58 (release build, 2026-12-23)
 
 离线提示词组装器：本地生成 e621 风格标签 prompt，不联网、不接 WebUI、不调用任何在线模型。
 Offline prompt assembler: builds e621-style tag prompts locally. No network, no WebUI, no online models.
@@ -11,18 +11,18 @@ Full guide in USAGE.md; boundaries and disclaimer in NOTICE.md (both Chinese + E
 
 启动 / Launch
 -------------
-中文：双击 DHZ-ata-v0.57.exe 打开图形界面。命令行（不弹窗）：
-English: Double-click DHZ-ata-v0.57.exe for the GUI. Command line (no window):
+中文：双击 DHZ-ata-v0.58.exe 打开图形界面。命令行（不弹窗）：
+English: Double-click DHZ-ata-v0.58.exe for the GUI. Command line (no window):
 
-  DHZ-ata-v0.57.exe --count 20 --seed 1
-  DHZ-ata-v0.57.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-  DHZ-ata-v0.57.exe --count 10 --mode duo --nsfw
-  DHZ-ata-v0.57.exe --selftest
+  DHZ-ata-v0.58.exe --count 20 --seed 1
+  DHZ-ata-v0.58.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+  DHZ-ata-v0.58.exe --count 10 --mode duo --nsfw
+  DHZ-ata-v0.58.exe --selftest
 
-ver0.57 更新摘要 / Highlights in ver0.57
+ver0.58 更新摘要 / Highlights in ver0.58
 ----------------------------------------
-- 本版本主要是针对 NSFW 相关内容的拓展与修补，另含若干缺陷修复与数据更新；详见 CHANGELOG_ver0.57.md。
-  This release is mainly NSFW-related expansions and fixes, plus assorted bug fixes and data updates; see CHANGELOG_ver0.57.md.
+- 在 ver0.57 基础上：整理并扩充词池与门类（含状态、液体、胸肌/男性乳房等组），调整若干动作词的归类与出现频率（如降低 stretching 的出场率），移除不宜再出现的相关标签；另含少量修复与措辞调整。详见 CHANGELOG_ver0.58.md。
+  Building on ver0.57: pools and gate groups are expanded and tidied (including status, fluids, pecs/moobs and related groups); some action tags are reclassified or made less frequent (e.g. stretching appears less often), and certain tags are removed; plus minor fixes and wording clean-up. See CHANGELOG_ver0.58.md.
 
 画幅建议 / Canvas suggestion
 ---------------------------
@@ -64,7 +64,7 @@ ver0.57 更新摘要 / Highlights in ver0.57
 
 目录说明 / Files
 ----------------
-  DHZ-ata-v0.57.exe   启动器 / launcher
+  DHZ-ata-v0.58.exe   启动器 / launcher
   _internal\          运行时与打包代码（不要删、不要单独搬走） / runtime, keep together
   data\               规则与词库数据，可直接编辑（改完不用重打） / editable data:
                         150_rules.json               主规则表 / main rules
@@ -91,7 +91,8 @@ Move the whole folder; any path (spaces/CJK ok). Do not move the exe alone.
 
 版本 / Version
 --------------
-2026-12-20 · ver0.57（发布档 / release）—— 见 CHANGELOG_ver0.57.md
+2026-12-23 · ver0.58（发布档 / release）—— 见 CHANGELOG_ver0.58.md
+2026-12-20 · ver0.57（发布档 / release）
 2026-12-19 · ver0.56（发布档 / release）—— 见 CHANGELOG_ver0.56.md
 2026-12-18 · ver0.55（发布 / release）
 2026-12-14/15 · ver0.54（发布 / release）

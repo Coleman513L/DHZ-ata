@@ -20,7 +20,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='DHZ-ata-v0.57',
+    name='DHZ-ata-v0.58',
     icon='dhz.ico',
     debug=False,
     bootloader_ignore_signals=False,
@@ -40,8 +40,9 @@ coll = COLLECT(
     strip=False,
     upx=True,
     upx_exclude=[],
-    name='DHZ-ata-v0.57',
+    name='DHZ-ata-v0.58',
 )
+
 
 
 
