@@ -57,7 +57,8 @@
     "gaze_min_docs": 8,
     "action_min_docs": 8,
     "ing_action_weights": {
-      "stretching": 0.05
+      "stretching": 0.05,
+      "reaching": 0.08
     },
     "feature_always_forbid": [
       "open mouth",
@@ -4107,6 +4108,32 @@
       "after_threesome",
       "after_oral_masturbation",
       "after_anus_kiss"
+    ],
+    "solo_nsfw_action_prob": 0.85,
+    "solo_nsfw_action_weights": {
+      "masturbation": 0.5,
+      "present": 0.3,
+      "toy": 0.2
+    },
+    "body_hair_status_tags": [
+      "body_hair",
+      "chest_hair",
+      "arm_hair",
+      "hairy_legs",
+      "hairy_body",
+      "hairy",
+      "hairless",
+      "fluffy",
+      "fluffy_fur",
+      "fluffy_tail",
+      "fluffy_ears",
+      "fluffy_chest",
+      "fluffy_hair",
+      "fluffy_paws",
+      "fluffy_body",
+      "thick_fur",
+      "long_fur",
+      "short_fur"
     ]
   },
   "aliases": {

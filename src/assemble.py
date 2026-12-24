@@ -58,6 +58,13 @@ QUALITY = "masterpiece,best quality,highres,very aesthetic"
 # BREAK 是 A1111 分段符，ComfyUI 不认。GUI 可关；关时装配阶段就不发。
 BREAK_ENABLED = True
 
+# ver0.60 r7：两项输出开关（默认与旧版一致）——
+# WEIGHTS_ENABLED=False：光位/限时不带权重语法，变成 "shaded, x" 与 "a, b"。
+# PREPEND_QUALITY=True：[质量][画师][画风] 三块按原顺序前置到主体槽（solo/duo）之前；
+# 尾部块（光位/限时/场景/光/前景）继续留在末尾（BREAK 之后）。
+WEIGHTS_ENABLED = True
+PREPEND_QUALITY = False
+
 STYLE_PAIRS = {
     "2D": ("flat colors", "anime coloring"),
     "厚涂": ("impasto", "painterly"),
@@ -198,24 +205,44 @@ def assemble(spec, idx):
     lp = spec.get("光位", ["on"])[0]
     if lp not in ("off", "关", "关闭", "0", "no"):
         tag = LIGHT_POSITION_TAG if lp in ("on", "开") else lp
-        rest.append("(shaded, %s:0.55)" % tag)
-        used.append(("光位", "shaded + %s:0.55" % tag))
+        if WEIGHTS_ENABLED:
+            rest.append("(shaded, %s:0.55)" % tag)
+            used.append(("光位", "shaded + %s:0.55" % tag))
+        else:
+            rest.append("shaded, %s" % tag)
+            used.append(("光位", "shaded + %s" % tag))
 
     deco = spec.get("限时", [])
     if deco:
-        rest.append("[" + ", ".join(deco) + ",::0.35]")
+        if WEIGHTS_ENABLED:
+            rest.append("[" + ", ".join(deco) + ",::0.35]")
+        else:
+            rest.append(", ".join(deco))
         for t in deco:
             used.append(("限时", t))
     for slot in ("场景", "光", "前景"):
         for t in spec.get(slot, []):
             rest.append(t)
             used.append((slot, t))
-    if rest:
-        blocks.append(",".join(rest))
-    tail = ",\n".join([b for b in blocks if b])
-    head = (",".join(seg1) + ",\n") if seg1 else ""
-    sep = "BREAK,\n" if BREAK_ENABLED else ""
-    prompt = head + sep + tail + ","
+    rest_block = ",".join(rest) if rest else ""
+    if PREPEND_QUALITY:
+        # ver0.60 r7：画质/画师/画风三块前置到主体之前；尾部块留在 BREAK 之后。
+        seq = [b for b in blocks if b]
+        body = ",".join(seg1) if seg1 else ""
+        if body:
+            seq.append(body)
+        if BREAK_ENABLED:
+            seq.append("BREAK")
+        if rest_block:
+            seq.append(rest_block)
+        prompt = ",\n".join(seq) + ","
+    else:
+        if rest_block:
+            blocks.append(rest_block)
+        tail = ",\n".join([b for b in blocks if b])
+        head = (",".join(seg1) + ",\n") if seg1 else ""
+        sep = "BREAK,\n" if BREAK_ENABLED else ""
+        prompt = head + sep + tail + ","
     return prompt, used
 
 
@@ -253,7 +280,7 @@ def main():
     spec = parse_spec(spec_text)
     prompt, used = assemble(spec, idx)
     prov = provenance(used, idx, corpus)
-    checks = CP.check(prompt)
+    checks = CP.check(prompt, break_required=BREAK_ENABLED)
 
     if a.json:
         print(json.dumps({

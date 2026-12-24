@@ -12,7 +12,7 @@ LANG_DEFAULT = "en"
 
 TEXT = {
     "zh": {
-        "app": "DHZ 组装器", "ver": "ver0.58",
+        "app": "DHZ 组装器", "ver": "ver0.60",
         "solo": "单人", "duo": "双人", "seeds": "种子", "rand": "随机",
         "count": "条数", "nsfw": "NSFW 分支", "generate": "生成",
         "copy_all": "复制全部", "save_jsonl": "保存",
@@ -55,7 +55,7 @@ TEXT = {
         "mode": "模式", "seed_label": "种子", "style": "文风", "none_theme": "无（不加特殊主题）",
     },
     "en": {
-        "app": "DHZ Assembler", "ver": "ver0.58",
+        "app": "DHZ Assembler", "ver": "ver0.60",
         "solo": "Solo", "duo": "Duo", "seeds": "Seed", "rand": "Random",
         "count": "Count", "nsfw": "NSFW", "generate": "Generate",
         "copy_all": "Copy", "save_jsonl": "Save",
@@ -121,6 +121,9 @@ TEXT["zh"].update({
     "break_on": "BREAK 分段：开", "break_off": "BREAK 分段：关（ComfyUI）",
     "furry_on": "furry 自动生成：开", "furry_off": "furry 自动生成：关",
     "human_on": "人类：开", "human_off": "人类：关（默认）",
+    "caption_mode": "衔接器", "caption_on": "衔接器：开（显示/复制 Caption）", "caption_off": "衔接器：关（显示/复制标签提示词）",
+    "weights_mode": "权重", "weights_on": "权重：开（光位/限时带权重语法）", "weights_off": "权重：关（去掉括号与权重）",
+    "prepend_mode": "前置", "prepend_on": "前置：质量/画师/画风移到主体之前", "prepend_off": "前置：关",
     "guide_open_fail": "打不开说明文件：%s",
     "guide_missing": "找不到 USAGE.md / NOTICE.md",
 })
@@ -147,6 +150,9 @@ TEXT["en"].update({
     "break_on": "BREAK segments: on", "break_off": "BREAK segments: off (ComfyUI)",
     "furry_on": "One-click furry: on", "furry_off": "One-click furry: off",
     "human_on": "Human: on", "human_off": "Human: off (default)",
+    "caption_mode": "Caption", "caption_on": "Caption: on", "caption_off": "Caption: off",
+    "weights_mode": "Weights", "weights_on": "Weights: on", "weights_off": "Weights: off (no bracket/weight syntax)",
+    "prepend_mode": "Prepend", "prepend_on": "Prepend: quality/artist/style before subject", "prepend_off": "Prepend: off",
     "guide_open_fail": "Could not open the guide: %s",
     "guide_missing": "USAGE.md / NOTICE.md not found",
 })
@@ -156,7 +162,7 @@ GATE_EN = {
     "organs": "Organs", "clothes": "Clothing", "action": "Actions", "camera": "Camera",
     "shot": "Shot", "camera_aux": "View angle", "gaze": "Gaze", "eye": "Eyes",
     "mouth": "Mouth", "expression": "Expression", "gas": "Gas", "fluids": "Fluids",
-    "scene": "Scene", "light": "Light", "media": "Media", "quality": "Quality",
+    "scene": "Scene", "light_pos": "Light position", "light": "Light", "media": "Media", "quality": "Quality",
     "artist": "Artist",
 }
 
@@ -181,6 +187,7 @@ SUB_EN = {
     "生殖液体": "Genital fluids", "身体液体": "Bodily fluids",
     "表情·SFW": "Expression · SFW", "表情·NSFW": "Expression · NSFW",
     "expression_status·SFW": "Expression status · SFW", "expression_status·NSFW": "Expression status · NSFW",
+    "行为之后·SFW": "After action · SFW", "行为之后·NSFW": "After action · NSFW",
     "人形生殖器": "Humanoid genitals", "动物生殖器": "Animal genitals",
     "解剖正解": "Anatomically correct", "阴茎尺寸": "Penis size", "外阴细支": "Vulva detail",
     "猪/河马": "Pigs & hippos", "天马": "Pegasus", "地狱犬": "Hellhounds", "狐妖": "Fox spirits",
@@ -388,6 +395,7 @@ SUB_EN.update({
     "嘴部·SFW": "Mouth · SFW", "嘴部·NSFW": "Mouth · NSFW",
     "表情·SFW": "Expression · SFW", "表情·NSFW": "Expression · NSFW",
     "expression_status·SFW": "Expression status · SFW", "expression_status·NSFW": "Expression status · NSFW",
+    "行为之后·SFW": "After action · SFW", "行为之后·NSFW": "After action · NSFW",
     "公共室内": "Public indoor", "商业": "Commercial", "地下": "Underground", "地牢": "Dungeon",
     "城市街道": "City streets", "天界异境": "Celestial realm", "奇幻": "Fantasy",
     "宝可梦": "Pokémon", "数码宝贝": "Digimon", "居住·卧室": "Home · Bedroom",
@@ -433,6 +441,9 @@ SUB_EN.update({
     "地狱客栈": "Hazbin Hotel", "星际火狐": "Star Fox",
     "阿凡达": "Avatar", "魔界战记": "Disgaea",
     "人种": "Race", "肤色": "Skin tone", "发型": "Hairstyle", "人数": "Count",
+    "发色": "Hair color", "瞳色": "Eye color", "发长": "Hair length",
+    "体色": "Body color", "毛色": "Fur color", "鳞色": "Scale color",
+    "羽色": "Feather color", "毛发状态": "Body hair & fur",
     "2D 动画": "2D animation", "厚涂": "Impasto", "写实": "Realistic",
 })
 
@@ -535,6 +546,7 @@ def gate_label(gkey, zh_name, lang):
 SUB_ZH = {
     "POV": "POV（全部）", "hippopotamid": "河马科",
     "expression_status·SFW": "表情状态·SFW", "expression_status·NSFW": "表情状态·NSFW",
+    "行为之后·SFW": "行为之后·SFW", "行为之后·NSFW": "行为之后·NSFW",
     "UNDERTALE": "传说之下", "SCP": "SCP基金会",
     "accipitrid": "鹰科", "agamid": "鬣蜥科", "ailurid": "小熊猫科",
     "alligatorid": "短吻鳄科", "anatid": "鸭科", "arachnid": "蛛形纲",

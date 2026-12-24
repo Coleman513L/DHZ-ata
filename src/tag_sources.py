@@ -26,7 +26,7 @@ GATE_SLOT = {
     "camera": "机位", "shot": "景别", "camera_aux": "辅助视角", "gaze": "视线",
     "eye": "发/眼", "mouth": "表情", "expression": "表情",
     "gas": "气液", "fluids": "气液",
-    "scene": "场景", "light": "光", "media": "限时",
+    "scene": "场景", "light_pos": "光位", "light": "光", "media": "限时",
     "artist": "画师", "species": "物种", "human": "物种",
 }
 
@@ -398,7 +398,8 @@ def _text_apply(text, hidden, renames):
 
 
 def apply_result(d, seed, mode="solo", states=None, break_enabled=True,
-                 overlay=None, human_enabled=False):
+                 overlay=None, human_enabled=False,
+                 weights_enabled=None, prepend_quality=None):
     """把改名/删除/新增落到一条生成结果；solo 重装配，duo 只做文本层。"""
     if not isinstance(d, dict):
         return d
@@ -487,12 +488,20 @@ def apply_result(d, seed, mode="solo", states=None, break_enabled=True,
         try:
             import assemble as _as
             old_break = getattr(_as, "BREAK_ENABLED", True)
+            old_w = getattr(_as, "WEIGHTS_ENABLED", True)
+            old_p = getattr(_as, "PREPEND_QUALITY", False)
             _as.BREAK_ENABLED = bool(break_enabled)
+            if weights_enabled is not None:
+                _as.WEIGHTS_ENABLED = bool(weights_enabled)
+            if prepend_quality is not None:
+                _as.PREPEND_QUALITY = bool(prepend_quality)
             try:
                 idx = _as.load_pools()
                 prompt, _used = _as.assemble(spec, idx)
             finally:
                 _as.BREAK_ENABLED = old_break
+                _as.WEIGHTS_ENABLED = old_w
+                _as.PREPEND_QUALITY = old_p
             d["spec"] = spec
             d["prompt"] = prompt
             try:
@@ -501,7 +510,7 @@ def apply_result(d, seed, mode="solo", states=None, break_enabled=True,
                 pass
             try:
                 import check_prompt as _cp
-                res = _cp.check(prompt)
+                res = _cp.check(prompt, break_required=break_enabled)
                 d["errors"] = [r for r in res if r[0] == "ERROR"]
                 d["warns"] = [r for r in res if r[0] == "WARN"]
             except Exception:

@@ -199,6 +199,12 @@ def find_bracket_groups(prompt):
 # ---------------- 规则处理器 ----------------
 def _break_count(ctx, rp, msg):
     n = len(re.findall(r"\bBREAK\b", ctx["plain"]))
+    # ver0.60 r9：BREAK 开关关闭时允许 0 个 BREAK（开关本身会关 BREAK）；
+    # 默认（break_required=True）行为不变：必须恰好 rp["exact"] 个。
+    if not ctx.get("break_required", True):
+        if n == 0:
+            return [("OK", msg["ok"].format(n=n))]
+        return [("ERROR", msg["bad"].format(n=n))]
     if n == rp["exact"]:
         return [("OK", msg["ok"].format(n=n))]
     return [("ERROR", msg["bad"].format(n=n))]
@@ -381,9 +387,10 @@ MSG_KEYS = ("ok", "bad", "none", "multi", "miss", "warn", "detail", "many",
             "hdr", "dr", "dof", "msg")
 
 
-def check(prompt):
+def check(prompt, break_required=True):
     toks = norm_tokens(prompt)
-    ctx = {"toks": toks, "set": set(toks), "plain": prompt}
+    ctx = {"toks": toks, "set": set(toks), "plain": prompt,
+           "break_required": bool(break_required)}
     out = []
     for rule in RULES["check"]:
         fn = HANDLERS.get(rule["kind"])

@@ -16,6 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import assemble_random as A
+import assemble_caption as CAP
 
 
 def _utf8_console():
@@ -52,8 +53,8 @@ def _p(s):
         print(s.encode(enc, "replace").decode(enc, "replace"))
 
 
-def _emit(d, nsfw):
-    return {
+def _emit(d, nsfw, caption=False):
+    rec = {
         "seed": d.get("seed"),
         "mode": d.get("mode", "solo"),
         "nsfw": nsfw,
@@ -61,6 +62,12 @@ def _emit(d, nsfw):
         "spec": d.get("spec", {}),
         "warnings": d.get("warnings") or [],
     }
+    if caption:
+        try:
+            rec["caption"] = CAP.render_caption(d.get("spec") or {}, nsfw=nsfw)
+        except Exception:
+            rec["caption"] = ""
+    return rec
 
 
 def main(argv=None):
@@ -71,8 +78,13 @@ def main(argv=None):
     ap.add_argument("--mode", choices=("solo", "duo"), default="solo")
     ap.add_argument("--nsfw", action="store_true", help="NSFW 分支")
     ap.add_argument("--out", default="", help="输出 JSONL 路径（默认打印到 stdout）")
+    ap.add_argument("--caption", action="store_true", help="ver0.60：附加 caption 字段（衔接器渲染，80–200 词英文段落）")
+    ap.add_argument("--no-weights", action="store_true", help="ver0.60 r7：去掉光位/限时的括号权重语法")
+    ap.add_argument("--prepend", action="store_true", help="ver0.60 r7：把质量/画师/画风三块前置到主体之前")
     ap.add_argument("--selftest", action="store_true", help="自检：跑 3 条并打印警告")
     a = ap.parse_args(argv)
+    A.set_weights(not a.no_weights)
+    A.set_prepend(a.prepend)
 
     # windowed exe 没有 stdout：默认落到当前目录的 jsonl，避免静默丢结果
     if not a.out and sys.stdout is None:
@@ -96,7 +108,7 @@ def main(argv=None):
     for s in range(a.seed, a.seed + a.count):
         d = (A.design_duo(s, verbose=False, nsfw=a.nsfw) if a.mode == "duo"
              else A.design(s, verbose=False, nsfw=a.nsfw))
-        rows.append(_emit(d, a.nsfw))
+        rows.append(_emit(d, a.nsfw, caption=a.caption))
 
     if a.out:
         out = os.path.abspath(a.out)

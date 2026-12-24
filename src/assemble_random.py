@@ -33,6 +33,16 @@ def set_break(enabled):
     A.BREAK_ENABLED = bool(enabled)
 
 
+def set_weights(enabled):
+    """ver0.60 r7：权重开关——False 时光位/限时不发括号/权重语法。"""
+    A.WEIGHTS_ENABLED = bool(enabled)
+
+
+def set_prepend(enabled):
+    """ver0.60 r7：前置开关——质量/画师/画风移到主体之前。"""
+    A.PREPEND_QUALITY = bool(enabled)
+
+
 # 两个一键门。furry 默认开；人类默认关（默认 0 人类相关）。
 FURRY_ENABLED = True
 HUMAN_ENABLED = False
@@ -91,14 +101,73 @@ STATE_OK = set(P["state_ok"])
 
 
 def _state_pool(by, nsfw=False, acts=None, cloaca=False):
-    """状态池：state_ok ∩ 139 状态行；NSFW-only 状态加门；已被动作占用的词不重复。"""
+    """状态池：state_ok ∩ 139 状态行，不含 after_*（ver0.60 r10 起 after_* 走 _after_pool，进动作槽）；NSFW-only 状态加门；已被动作占用的词不重复。"""
     _no = set(P.get("state_nsfw_only") or ())
     _used = set(acts or ())
     return [v for v in STATE_ORDER
-            if v not in _used
+            if not str(v).startswith("after_")
+            and v not in _used
             and (nsfw or v not in _no)
             and (cloaca or "cloaca" not in str(v).lower())
             and any(r["_v"] == v for r in by.get("状态", []))]
+
+
+_AFTER_KW = {
+    "oral": ("oral", "fellatio", "cunnilingus", "rimming", "deep_throat", "irrumatio",
+             "autocunnilingus", "autofellatio", "autocloacalingus", "autotonguejob",
+             "autobeakjob", "auto_penis_lick", "autorimming", "anilingus"),
+    "oral_masturbation": ("oral_masturbation", "autofellatio", "autocunnilingus",
+                          "autocloacalingus", "autotonguejob", "autobeakjob"),
+    "masturbation": ("masturbat", "fingering", "fisting", "autofellatio", "autocunnilingus",
+                     "autocloacalingus", "toying_self", "autotitfuck", "autofootjob",
+                     "pillow_humping"),
+    "fingering": ("fingering", "fisting"),
+    "fisting": ("fisting", "fingering"),
+    "anal": ("anal",),
+    "vaginal": ("vaginal",),
+    "urethral": ("urethral",),
+    "footjob": ("footjob",),
+    "titfuck": ("titfuck",),
+    "tribadism": ("tribadism",),
+    "spanking": ("spanking",),
+    "vore": ("vore",),
+    "gangbang": ("gangbang",),
+    "threesome": ("threesome",),
+    "facesitting": ("facesitting",),
+    "oviposition": ("oviposition",),
+    "inflation": ("inflation",),
+    "tentacle_sex": ("tentacle",),
+    "cloacal": ("cloacal", "cloaca"),
+    "clitoral": ("clitoral",),
+}
+_AFTER_GENERIC = {"after_orgasm", "after_sex", "after_kiss", "after_penetration",
+                  "after_transformation", "after_sex_cuddling", "after_sex_sleeping",
+                  "after_sex_smoking", "after_birth", "after_rape", "after_cum_kiss",
+                  "after_anus_kiss"}
+
+
+def _after_fits(w, acts_text):
+    """after_* 需与动作相符（after_fingering 只配 fingering/fisting）。"""
+    if w in _AFTER_GENERIC:
+        return True
+    k = str(w)[6:]
+    kws = _AFTER_KW.get(k, (k,))
+    return any(kw in acts_text for kw in kws)
+
+
+def _after_pool(by, nsfw=False, acts=None, cloaca=False):
+    """after_* 池：state_ok 的 after_* 经动作相容过滤，命中后进「动作」槽末尾。"""
+    _no = set(P.get("state_nsfw_only") or ())
+    _used = set(acts or ())
+    _at = " ".join(str(a).lower() for a in (acts or ()))
+    return [v for v in STATE_ORDER
+            if str(v).startswith("after_")
+            and v not in _used
+            and (nsfw or v not in _no)
+            and (cloaca or "cloaca" not in str(v).lower())
+            and (not cloaca or not any(_k in str(v).lower() for _k in ("anus", "anal")))
+            and any(r["_v"] == v for r in by.get("状态", []))
+            and _after_fits(v, _at)]
 BODY_FAT = set(P["body_fat"])
 BODY_MUSC = set(P["body_musc"])
 # 女性向体型词：雄性写它会画出「长着胸的男兽」，体型槽必须按性别过门
@@ -1257,6 +1326,61 @@ def _cloth_material(w):
     for m in _MATERIAL_WORDS:
         if m in toks:
             return m
+    return ""
+
+
+_SOLO_NSFW_ACT_PENIS = {"penile_masturbation", "autofellatio", "presenting_penis",
+                        "presenting_balls"}
+_SOLO_NSFW_ACT_VULVA = {"vaginal_masturbation", "clitoral_masturbation", "autocunnilingus",
+                        "spread_vulva", "presenting_vulva"}
+_SOLO_NSFW_ACT_CLOACA = {"cloacal_masturbation", "slit_masturbation", "spread_slit",
+                         "presenting_cloaca", "spread_cloaca"}
+_SOLO_NSFW_ACT_BREAST = {"autotitfuck", "presenting_breasts"}
+_SOLO_NSFW_ACT_TAIL = {"tail_masturbation", "raised_tail", "tail_aside"}
+_SOLO_NSFW_ACT_NO_LEGLESS = {"spread_legs", "spread_butt", "bent_over", "ass_up", "legs_up",
+                             "presenting_hindquarters", "autofootjob", "spread_slit"}
+
+
+def _solo_nsfw_act_pick(rng, P, gender, fem_present, cloaca, legless, has_tail):
+    """ver0.60 r6：单人 NSFW 动作（自慰 / 展示 / 玩具）接线。
+    此前 action_solo_masturbation / present / toy 三池从未被主抽，NSFW 开关只换器官/液体，
+    动作槽仍是主题那几句 standing/walking/sitting——所以开跟不开差不多。
+    类别权重（masturbation / present / toy）决定先抽哪一类，类内等概率。"""
+    _w = P.get("solo_nsfw_action_weights") or {"masturbation": 0.5, "present": 0.3, "toy": 0.2}
+    _kmap = {"masturbation": "action_solo_masturbation", "present": "action_solo_present",
+             "toy": "action_solo_toy"}
+    _has_penis = gender in ("male", "gynomorph", "futa")
+    _cats = []
+    for _cat, _wt in _w.items():
+        try:
+            _wt = float(_wt)
+        except Exception:
+            _wt = 0.0
+        if _wt > 0 and _cat in _kmap:
+            _cats.append((_cat, _wt))
+    while _cats:
+        _cat = _wpick(rng, {k: v for k, v in _cats})
+        _list = []
+        for _raw in (P.get(_kmap[_cat]) or ()):
+            _x = str(_raw).strip().lower()
+            if not _x:
+                continue
+            if _x in _SOLO_NSFW_ACT_PENIS and not _has_penis:
+                continue
+            if _x in _SOLO_NSFW_ACT_VULVA and (cloaca or not fem_present):
+                continue
+            if _x in _SOLO_NSFW_ACT_CLOACA and not cloaca:
+                continue
+            if _x in _SOLO_NSFW_ACT_BREAST and not fem_present:
+                continue
+            if _x in _SOLO_NSFW_ACT_TAIL and not has_tail:
+                continue
+            if legless and (_x in _SOLO_NSFW_ACT_NO_LEGLESS or _is_legless_bad_word(_x)):
+                continue
+            _list.append(_x)
+        if _list:
+            return rng.choice(_list)
+        _cats = [(k, v) for k, v in _cats if k != _cat]
     return ""
 
 
@@ -2625,11 +2749,29 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         _iw = P.get("ing_action_weights") or {}
         _w = {w: max(0.0, float(_iw.get(w, 1.0))) for w in pool}
         return _wpick(rng, _w)
+
+    def _ing_fallback_pool():
+        # ver0.60 r5：补位池不再只从 ing_actions(6) 采样（那会把池限制成 2 个词），
+        # 改为「139 里全部 ing 真动作 + solo 动作池（含 NSFW）里的 ing 词」，滤掉位移/构成/情绪词。
+        _cands = list(ing_actions(999))
+        _keys = ["action_solo_sfw", "action_solo_nsfw", "action_solo_masturbation",
+                 "action_solo_present"] if nsfw else ["action_solo_sfw"]
+        for _k in _keys:
+            _cands.extend(x for x in (P.get(_k) or ()) if isinstance(x, str))
+        _mv = set(P.get("movement_actions") or ())
+        _tr = set(P.get("action_trait_tags") or {}) | {"smiling", "smile"}
+        _out = []
+        for _w in _cands:
+            if _w in _mv or _w in _tr or not _is_action(_w):
+                continue
+            if _w not in _out:
+                _out.append(_w)
+        return _out
+
     if (set(acts) & _compose) and not any(_is_action(a) for a in acts):
         # I：静态姿势优先——补「真动作」ing 词时排除位移动作，
         # 不许出现 sitting + walking/dancing 这类并存。
-        _ic = [w for w in ing_actions(6)
-               if _is_action(w) and w not in P.get("movement_actions", [])]
+        _ic = _ing_fallback_pool()
         if _ic:
             acts.append(_ing_pick(_ic) or rng.choice(_ic))
     if _static_move_conflict(acts, P):
@@ -2637,7 +2779,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         _mv = set(P.get("movement_actions") or ())
         acts = [a for a in acts if a not in _mv]
         if (set(acts) & _compose) and not any(_is_action(a) for a in acts):
-            _fb = [w for w in ing_actions(6) if _is_action(w) and w not in _mv]
+            _fb = _ing_fallback_pool()
             if _fb:
                 acts.append(_ing_pick(_fb) or rng.choice(_fb))
     # ver0.57：ing 补位可能再次带入情绪词（smiling 等）——再互斥一次
@@ -3025,6 +3167,29 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
                     _gender_extra.append(_lt)
                 if theme_hint == "lgbt" and "homosexual" not in _gender_extra:
                     _gender_extra.append("homosexual")
+    # ver0.60 r6：单人 NSFW 动作接线——开 NSFW 时高概率从
+    # 「单人·自慰 / 展示 / 玩具」三池抽一个替掉主题那几句简单动作。
+    # 之前三池只出现在 gate / 兜底里，主抽从未调用，所以 NSFW 开与不开动作槽没差别。
+    if nsfw and not pov and rng.random() < P.get("solo_nsfw_action_prob", 0.0):
+        _na = _solo_nsfw_act_pick(rng, P, gender, fem_present, _cloaca, _legless, _tail_ok)
+        if _na == "oral_masturbation":
+            # ver0.60 r10：oral_masturbation 太泛——按解剖写成具体动作（e621：autofellatio→autocunnilingus→autocloacalingus）
+            if gender in ("male", "gynomorph", "futa"):
+                _na = "autofellatio"
+            elif _cloaca:
+                _na = "autocloacalingus"
+            else:
+                _na = "autocunnilingus"
+        if _na:
+            _th_acts = {str(w).strip().lower() for w in (th.get("act") or ()) if str(w).strip()}
+            acts = [a for a in acts if str(a).strip().lower() not in _th_acts]
+            if _na not in acts:
+                acts.insert(0, _na)
+        # ver0.60 r10：oral 自慰动作不该挂腿/大腿 effect 词（holding_leg 会把构图拉成 fingering_self）
+        if any(str(a).lower() in ("autofellatio", "autocunnilingus", "autocloacalingus", "oral_masturbation") for a in acts):
+            acts = [a for a in acts if str(a).strip().lower() not in (
+                "holding_leg", "holding_thigh", "hand_on_thigh", "holding_ankle",
+                "holding_own_leg", "touching_leg")]
     # tentacle/goo 的 NSFW 必须绑身体液体槽（不强制湿衣）
     if nsfw and ekey in ("tentacles", "goo") and not fluids:
         fluids = _fluid_pool(rng, gender=gender, site="solo")
@@ -3352,9 +3517,25 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     state = []
     if rng.random() < P["state_prob"]:
         pool_state = _state_pool(by, nsfw, acts, cloaca=_cloaca)
+        pool_state = list(pool_state) + _after_pool(by, nsfw, acts, cloaca=_cloaca)
         pick = rng.choice(pool_state) if pool_state else None
         if pick == "glistening":
             pick = _glisten_word(rng, gender, organs, body, features, form=form)
+        if pick and str(pick).startswith("after_"):
+            # ver0.60 r10：after_* 是行为之后的状态——抽中后进「动作」槽末尾，状态槽不再放
+            # 若动作槽尾部已有 POV/触手的贯穿部位→深度（必须留在最末），插在它们之前
+            if pick not in acts:
+                _tailq = {"oral_penetration", "anal_penetration", "vaginal_penetration",
+                          "cloacal_penetration", "strapon_in_vagina", "strapon_in_ass",
+                          "strapon_in_cloaca", "tentacle_in_vagina", "tentacle_in_anus",
+                          "goo_penetration", "tentacle_penetration", "oral",
+                          "shallow_penetration", "deep_penetration"}
+                _qix = next((_i for _i, _a in enumerate(acts) if str(_a) in _tailq), None)
+                if _qix is None:
+                    acts.append(pick)
+                else:
+                    acts.insert(_qix, pick)
+            pick = None
         state = [pick] if pick else []
     if _cloaca and state:
         state = [w for w in (_to_cloaca_tag(s) for s in state) if w]
@@ -3653,7 +3834,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     if prompt != _p0:
         prompt, used = A.assemble(spec, idx)
     prov = A.provenance(used, idx, corpus)
-    res = check_prompt.check(prompt)
+    res = check_prompt.check(prompt, break_required=getattr(A, "BREAK_ENABLED", True))
     errs = [r for r in res if r[0] == "ERROR"]
     warns = [r for r in res if r[0] == "WARN"]
 
@@ -4206,7 +4387,7 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
     _any_breast = ((_a_form != "feral" and ga in _fem_g)
                    or (_b_form != "feral" and gb in _fem_g))
     _any_vulva = receiver in _fem_g
-    # 双人关系块：「关系块」= 配对词 + 跨物种词 + size difference + 角色关系词。
+    # 「关系块」= 配对词 + 跨物种词 + size difference + 角色关系词。
     # 从表头后移到互动段：深度/abdominal_bulge 之后，<gender>_penetrated / _racts / incest / kink 之前。
     # bestiality 时配对关系词换成「anthro on feral / feral on taur / feral on feral」。
     _inter_tag = P["duo_interspecies_tag"]
@@ -4627,7 +4808,7 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
         a_block = [w for w in a_block if str(w).strip().lower() not in _sweep]
         b_block = [w for w in b_block if str(w).strip().lower() not in _sweep]
         inter = [w for w in inter if str(w).strip().lower() not in _sweep]
-    # 双人关系块：表头只留 duo / duo focus（+ 数量词）；关系块已移入 BREAK 后的互动段
+    # 表头只留 duo / duo focus（+ 数量词）；关系块已移入 BREAK 后的互动段
     head = ",".join([counts, "duo focus"])
     seg1 = head + ",\n" + ",".join(a_block) + ",\n" + ",".join(b_block)
     seg3 = [A.QUALITY]
@@ -4929,7 +5110,308 @@ def _vocab_sets():
     return light, media, scene
 
 
+def _light_slot_words():
+    """ver0.60 r5：光槽（light）实际会出现的词集合——区别于光位（light_positions）。"""
+    out = set()
+    for _k in ("light_sources", "light_intensities", "light_qualities",
+               "light_directions", "light_occluders"):
+        out.update(str(x).strip().lower() for x in (P.get(_k) or ()))
+    out.update(("overcast", "daylight", "god rays"))
+    return out
+
+
+def _light_pos_norm(w):
+    """把词归一到 light_positions 的 canonical 键；不在光位池则返回 None（ver0.60 r5）。
+    只做字面匹配（空格归一）：soft_light/rim_light 是光槽词，soft lighting/rim light 才是光位词。"""
+    _ws = re.sub(r"\s+", " ", str(w or "").strip().lower())
+    for _k in (P.get("light_positions") or {}):
+        if re.sub(r"\s+", " ", str(_k).strip().lower()) == _ws:
+            return _k
+    return None
+
+
+def _word_slot_map():
+    """ver0.60 r5：must 补词写回 spec 用——词（lower）→ 槽名。"""
+    m = {}
+
+    def _flat(v):
+        if isinstance(v, dict):
+            out = [str(x) for x in v.keys()]
+            for vv in v.values():
+                out.extend(_flat(vv))
+            return out
+        if isinstance(v, (list, tuple, set)):
+            out = []
+            for x in v:
+                out.extend(_flat(x))
+            return out
+        if isinstance(v, str):
+            return [v]
+        return []
+
+    def _add(slot, *vals):
+        for v in vals:
+            for x in _flat(v):
+                xs = x.strip().lower()
+                if xs and xs not in m:
+                    m[xs] = slot
+
+    _add("服装", _cloth_vocab())
+    _add("视线", P.get("gaze_tags"), {"looking at viewer"})
+    _add("光位", P.get("light_positions"))
+    _add("光", P.get("light_sources"), P.get("light_intensities"), P.get("light_qualities"),
+         P.get("light_directions"), P.get("light_occluders"), P.get("light_src"),
+         P.get("light_only_words"), P.get("night_light_words"),
+         ["overcast", "daylight", "god rays", "sunlight", "sunrise", "sunset", "moonlight"])
+    try:
+        _bank = _load_scene_bank() or {}
+        for _cat in (_bank.get("categories") or {}).values():
+            for _kk in ("spaces", "ground", "anchors", "env"):
+                _add("场景", _cat.get(_kk))
+    except Exception:
+        pass
+    _add("状态", [w for w in (P.get("state_ok") or ()) if not str(w).startswith("after_")],
+         [w for w in (P.get("state_nsfw_only") or ()) if not str(w).startswith("after_")])
+    _add("气液", P.get("fluids_genital_weights"), P.get("fluids_bodily_weights"),
+         P.get("gas_tags"), P.get("fluids"))
+    _add("动作", P.get("action_solo_sfw"), P.get("action_solo_nsfw"), P.get("action_solo_masturbation"),
+         P.get("action_solo_toy"), P.get("action_solo_present"), P.get("solo_penetration_acts"),
+         P.get("solo_bdsm_posture_tags"), P.get("solo_bdsm_tags"), P.get("holding_sfw"),
+         P.get("holding_nsfw"), P.get("movement_actions"), P.get("tentacle_nsfw_actions"),
+         P.get("solo_tentacle_tags"), P.get("solo_goo_nsfw_tags"), P.get("solo_vore_tags"))
+    # ver0.60 r10：after_* 归「动作·行为之后」，不再归状态
+    _add("动作", [w for w in (P.get("state_ok") or ()) if str(w).startswith("after_")],
+         [w for w in (P.get("state_nsfw_only") or ()) if str(w).startswith("after_")])
+    _add("表情", P.get("expression_sfw"), P.get("expression_nsfw"), P.get("expression_tags"),
+         P.get("mouth_sfw"), P.get("mouth_nsfw"), P.get("mouth_weights"),
+         P.get("mouth_sfw_extra_weights"), P.get("eye_expression_weights"))
+    _add("体型", P.get("body_build_male"), P.get("body_build_female"), P.get("body_build_intersex"),
+         P.get("body_shape_weights"), P.get("body_shape_female_only"), P.get("body_silhouette_weights"),
+         P.get("body_silhouette_female_only"), P.get("body_scale_weights"), P.get("muscle_builds"),
+         P.get("muscle_grades"), P.get("muscle_detail_weights"), P.get("fat_grades"),
+         P.get("fat_builds"), P.get("fat_detail_weights"), P.get("abs_variants"),
+         P.get("pecs_weights"), P.get("moobs_weights"), P.get("butt_size_weights"),
+         P.get("butt_detail_weights"), P.get("hips_size_weights"), P.get("hips_detail_weights"),
+         P.get("belly_size_weights"), P.get("belly_detail_weights"),
+         ["body_musc", "body_fat", "love_handles", "musclegut",
+          "obese", "morbidly_obese", "slightly_chubby"])
+    _add("器官", P.get("organs_male"), P.get("organs_female"), P.get("breast_size_weights"),
+         P.get("breast_detail_weights"), P.get("areola_words"), P.get("nipple_size_words"),
+         P.get("penis_size_weights"), P.get("balls_size_weights"), P.get("balls_detail_weights"),
+         P.get("cloaca_vulva_weights"), P.get("anus_state_weights"), P.get("anus_shape_weights"),
+         P.get("anus_size_weights"), P.get("areola_color_weights"), P.get("penis_feats_by_kind"),
+         P.get("penis_feats_animal"), P.get("penis_feats_canine"), P.get("penis_feats_equine"),
+         P.get("penis_feats_feline"), P.get("penis_feats_humanoid"), P.get("organ_state"))
+    _add("机位", P.get("camera"))
+    _add("景别", P.get("shot"))
+    _add("辅助视角", P.get("camera_aux"))
+    _add("限时", P.get("media_only_words"), P.get("decor"), P.get("media_word_weights"))
+    _add("前景", P.get("foreground_occluders"), ["depth of field", "wide dynamic range", "bokeh"])
+    _add("画风", P.get("style_pairs"))
+    _add("性别", P.get("gender_tags"))
+    _add("年龄", P.get("age_words"))
+    _add("特征", P.get("pattern_feat"), P.get("non_fur_features"), P.get("form_extra_tags"),
+         P.get("extra_species"))
+    _add("发/眼", P.get("hair_colors"), P.get("eye_colors"), P.get("eye_tags"),
+         P.get("hair_styles"), P.get("human_hair_styles"), P.get("hair_len_male"),
+         P.get("hair_len_female"), P.get("hair_style_short"), P.get("hair_style_medium"))
+    return m
+
+
+def _sync_spec_repair(spec, injected, removed):
+    """ver0.60 r5：把 _repair_prompt 的加词/删词写回 spec。
+    之后 tag_sources.apply_result 或任何从 spec 重拼 prompt 的路径都不会把禁词复活、把 must 丢掉。"""
+    if not isinstance(spec, dict):
+        return spec
+    _rem = {str(x).strip().lower() for x in (removed or ()) if str(x).strip()}
+    _lp_keys = set(P.get("light_positions") or {})
+    _lp_norms = {_light_key(k) for k in _lp_keys}
+    if _rem:
+        _lp_hit = False
+        for _k, _vs in list(spec.items()):
+            if not isinstance(_vs, list):
+                continue
+            _nv = []
+            for _x in _vs:
+                _xs = str(_x).strip()
+                if _xs.lower() in _rem or _xs in _rem:
+                    if _light_key(_xs) in _lp_norms:
+                        _lp_hit = True
+                    continue
+                _nv.append(_x)
+            if len(_nv) != len(_vs):
+                spec[_k] = _nv
+        if _lp_hit and not spec.get("光位"):
+            spec["光位"] = ["off"]
+    if injected:
+        _slotmap = _word_slot_map()
+        for _w in sorted(set(str(x).strip() for x in injected if str(x).strip())):
+            _wl = _w.lower()
+            _done = False
+            for _vs in spec.values():
+                if isinstance(_vs, list) and any(str(x).strip().lower() == _wl for x in _vs):
+                    _done = True
+                    break
+            if _done:
+                continue
+            _lpn = _light_pos_norm(_w)
+            if _lpn is not None:
+                spec["光位"] = [_lpn]
+                continue
+            _slot = _slotmap.get(_wl)
+            if not _slot or _slot == "光位":
+                continue
+            if not isinstance(spec.get(_slot), list):
+                spec[_slot] = []
+            spec[_slot] = list(spec[_slot]) + [_w]
+    return spec
+
+
 def _repair_prompt(prompt, must, forbid, forbid_tokens=(), anatomy_ban=False, spec=None):
+    lines = prompt.split("\n")
+    # ver0.60 r9：PREPEND_QUALITY 开启时首行是 [质量]（其后画师/画风），
+    # 主体槽不在 lines[_sid]——修补必须写进主体行，否则 must 词会塞进质量块。
+    _sid = 0
+    if getattr(A, "PREPEND_QUALITY", False) and lines:
+        if isinstance(spec, dict):
+            _sid = 1 + (1 if spec.get("画师") else 0) + (1 if spec.get("画风") else 0)
+            _sid = max(0, min(_sid, len(lines) - 1))
+        else:
+            _sid = next((_i for _i, _ln in enumerate(lines)
+                         if any(x.strip() in ("solo", "duo", "duo focus") for x in _ln.split(","))), 0)
+    removed = []
+    # ver0.60 r5：先处理括号修饰（光位 `(shaded, x:0.55)` / 限时 `[deco,::0.35]`），
+    # 再按普通逗号删禁词——否则 forbid backlighting / particles 这类词永远删不掉。
+    _br_re = re.compile(r"\([^()]*:0\.55\)|\[[^\[\]]*::0\.35\]")
+
+    def _br_clean(mt):
+        raw = mt.group(0)
+        if raw.startswith("("):
+            parts = [p.strip() for p in raw[1:-1].split(",") if p.strip()]
+            if len(parts) < 2:
+                return raw
+            lp0 = re.sub(r":\d+(?:\.\d+)?$", "", parts[-1]).strip()
+            if lp0 and _forbid_hit(lp0, forbid, forbid_tokens, anatomy_ban):
+                removed.append(lp0)
+                return ""
+            return raw
+        parts = [p.strip() for p in raw[1:-1].split(",")]
+        tail = parts[-1] if parts and parts[-1] else "::0.35"
+        kept = []
+        for t in parts[:-1]:
+            if not t:
+                continue
+            if _forbid_hit(t, forbid, forbid_tokens, anatomy_ban):
+                removed.append(t)
+            else:
+                kept.append(t)
+        if not kept:
+            return ""
+        return "[" + ", ".join(kept) + "," + tail + "]"
+
+    for i in range(len(lines)):
+        lines[i] = _br_re.sub(_br_clean, lines[i])
+    for i, ln in enumerate(lines):
+        keep = []
+        for p in ln.split(","):
+            if _forbid_hit(p, forbid, forbid_tokens, anatomy_ban):
+                removed.append(p.strip())
+                continue
+            keep.append(p)
+        lines[i] = ",".join(keep)
+    light_pos, media, scene = _vocab_sets()
+    light_slot = _light_slot_words()
+    _slotmap = _word_slot_map()
+    injected = []
+    for w in sorted(must):
+        if any(w == x.strip() for ln in lines for x in ln.split(",")):
+            continue
+        _tlw = str(w).strip().lower()
+        _vslot = _view_slot_of(w)
+        if _vslot and lines:
+            _toks0 = [x.strip() for x in lines[_sid].split(",") if x.strip()]
+            _pos = _view_insert_pos(_toks0, _vslot, spec or {})
+            _toks0.insert(_pos, w)
+            lines[_sid] = ",".join(_toks0) + ","
+            injected.append(w)
+            continue
+        if lines and spec is not None and _tlw in (set((P.get("gaze_tags") or {}).keys()) | {"looking at viewer"}):
+            # ver0.57：eye_roll 并入视线池；缺失的视线词补进视线槽
+            _toks0 = [x.strip() for x in lines[_sid].split(",") if x.strip()]
+            _pos = _slot_insert_pos(_toks0, "视线", spec)
+            _pos = len(_toks0) if _pos is None else _pos
+            _toks0.insert(_pos, w)
+            lines[_sid] = ",".join(_toks0) + ","
+            injected.append(w)
+            continue
+        if lines and spec is not None and _tlw in _cloth_vocab():
+            # ver0.57：补进服装槽（在器官槽之前），不再一律追加到行末
+            _toks0 = [x.strip() for x in lines[_sid].split(",") if x.strip()]
+            _pos = _slot_insert_pos(_toks0, "服装", spec)
+            _pos = len(_toks0) if _pos is None else _pos
+            _toks0.insert(_pos, w)
+            lines[_sid] = ",".join(_toks0) + ","
+            injected.append(w)
+            continue
+        # ver0.60 r5：光位词补进 `(shaded, x:0.55)` 括号位（进 光位槽，不进 光 槽）
+        _lpn = _light_pos_norm(w)
+        if lines and _lpn is not None:
+            _w_on = getattr(A, "WEIGHTS_ENABLED", True)
+            _hit = False
+            for _li, _ln in enumerate(lines):
+                if _w_on:
+                    _m = re.search(r"\(shaded,\s*[^()]*:0\.55\)", _ln)
+                    if _m:
+                        lines[_li] = _ln[:_m.start()] + "(shaded, %s:0.55)" % _lpn + _ln[_m.end():]
+                        _hit = True
+                        break
+                else:
+                    _m = re.search(r"(shaded,\s*)([^,\n]+)", _ln)
+                    if _m:
+                        lines[_li] = _ln[:_m.start(2)] + _lpn + _ln[_m.end(2):]
+                        _hit = True
+                        break
+            if not _hit:
+                _le = max(i for i, ln in enumerate(lines) if ln.strip())
+                _lt = lines[_le].rstrip()
+                if _lt.endswith(","):
+                    _lt = _lt[:-1]
+                if _w_on:
+                    lines[_le] = _lt + ",(shaded, %s:0.55)," % _lpn
+                else:
+                    lines[_le] = _lt + ",shaded, %s," % _lpn
+            if spec is not None and isinstance(spec, dict) and "光位" in spec:
+                spec["光位"] = [_lpn]
+            injected.append(w)
+            continue
+        _slot = _slotmap.get(_tlw)
+        if _slot in ("光", "场景", "限时", "前景") or (w in light_pos or w in scene or w in light_slot):
+            # 场景/光/限时/前景都落在最后一行（装配器实际布局）；光位已在上面处理
+            idx = max(i for i, ln in enumerate(lines) if ln.strip())
+        elif _slot and lines and spec is not None:
+            _toks0 = [x.strip() for x in lines[_sid].split(",") if x.strip()]
+            _pos = _slot_insert_pos(_toks0, _slot, spec)
+            if _pos is not None:
+                _toks0.insert(_pos, w)
+                lines[_sid] = ",".join(_toks0) + ","
+                injected.append(w)
+                continue
+            idx = _sid
+        elif w in media:
+            idx = next((i for i, ln in enumerate(lines) if ln.lstrip().startswith("[")), len(lines) - 1)
+        elif w in light_pos or w in scene or w in light_slot:
+            idx = max(i for i, ln in enumerate(lines) if ln.strip())
+        else:
+            idx = _sid
+        ln = lines[idx].rstrip()
+        if ln.endswith(","):
+            ln = ln[:-1]
+        lines[idx] = ln + "," + w + ","
+        injected.append(w)
+    return "\n".join(lines), injected, removed
+
+
+
     lines = prompt.split("\n")
     removed = []
     for i, ln in enumerate(lines):
@@ -5282,6 +5764,12 @@ def _constrain(fn, seed, verbose, nsfw, constraints):
                                   spec=best.get("spec"))
     pr, _cap_spec = _cap_super(pr, prefer=_rep_must)
     best["prompt"] = pr
+    if fn is _design_once:
+        # ver0.60 r5：repair 写回 spec，apply_result 重拼时禁词不复活、must 不丢
+        try:
+            _sync_spec_repair(best.get("spec"), inj, rem)
+        except Exception:
+            pass
     best["constraint"] = {"mode": "repaired", "injected": inj, "removed": rem}
     if _legless_req and best is not None:
         best = _legless_clean_result(best)

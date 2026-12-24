@@ -22,12 +22,13 @@ ROOT = Path(os.environ.get("DHZ_ROOT") or Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 import assemble_random as A  # noqa: E402
+import assemble_caption as CAP  # noqa: E402
 import tag_sources as TS
 import dhz_paths as DP  # noqa: E402
 from dhz_i18n import tr, gate_label, sub_label, cat_label, param_label, spec_label, LANG_DEFAULT  # noqa: E402
 
 APP = "DHZ 组装器"
-VER = "ver0.58"
+VER = "ver0.60"
 
 DISCLAIMER = ("本工具仅为提示词分类与拼装工具，不内置任何画师标签，也不包含任何图片或模型。"
               "左栏全部词条可由使用者自行添加、改名、删除；使用者录入的内容、生成的提示词及由此产生的图片，"
@@ -268,8 +269,21 @@ def build_gates():
         ("人类", "human", [
             ("人数", _uniq([(k, 0) for k in ("1boy", "1girl", "2boys", "2girls")])),
             ("人种", _uniq([(k, 0) for k in (P.get("human_races") or [])])),
-            ("肤色", _uniq([(k, 0) for k in (P.get("human_skin_tones") or [])])),
-            ("发型", _uniq([(k, 0) for k in (P.get("human_hair_styles") or [])])),
+            ("肤色", _uniq([(k, 0) for k in (P.get("human_skin_tones") or [])]
+                           + [(f"{h}_skin", 0) for h in (P.get("surface_hues") or [])])),
+            ("发色", _uniq([(k, 0) for k in (P.get("hair_colors") or [])])),
+            ("瞳色", _uniq([(k, 0) for k in (P.get("eye_colors") or [])])),
+            ("发长", _uniq([(k, 0) for k in (list(P.get("hair_len_male") or [])
+                                          + list(P.get("hair_len_female") or []))])),
+            ("发型", _uniq([(k, 0) for k in (list(P.get("human_hair_styles") or [])
+                                          + list(P.get("hair_styles") or [])
+                                          + list(P.get("hair_style_short") or [])
+                                          + list(P.get("hair_style_medium") or []))])),
+            ("体色", _uniq([(f"{h}_body", 0) for h in (P.get("surface_hues") or [])])),
+            ("毛色", _uniq([(f"{h}_fur", 0) for h in (P.get("surface_hues") or [])])),
+            ("鳞色", _uniq([(f"{h}_scales", 0) for h in (P.get("surface_hues") or [])])),
+            ("羽色", _uniq([(f"{h}_feathers", 0) for h in (P.get("surface_hues") or [])])),
+            ("毛发状态", _uniq([(k, 0) for k in (P.get("body_hair_status_tags") or [])])),
         ]),
         ("性别", "gender", [(k, pct(v)) for k, v in (P.get("solo_gender_weights") or {}).items()]),
         ("体型", "body", [
@@ -318,6 +332,10 @@ def build_gates():
                               + [(w, 0) for w in ckeys("duo_oral_tag", "duo_rimming_tag",
                                       "duo_imminent_tags", "duo_imminent_extras")])),
             ("行为/状态", _uniq([(k, 0) for k in dkeys("action_trait_tags")])),
+            ("行为之后·SFW", _uniq([(w, 0) for w in (P.get("state_ok") or [])
+                if str(w).startswith("after_") and w not in (P.get("state_nsfw_only") or ())])),
+            ("行为之后·NSFW", _uniq([(w, 0) for w in (P.get("state_ok") or [])
+                if str(w).startswith("after_") and w in (P.get("state_nsfw_only") or ())])),
         ]),
         ("机位", "camera", _uniq([(w, 0) for w in dkeys("camera")])),
         ("景别", "shot", _uniq([(w, 0) for w in ckeys("shot")])),
@@ -332,10 +350,6 @@ def build_gates():
             ("表情·SFW", _uniq([(w, 0) for w in ckeys("expression_sfw")])),
             ("表情·NSFW", _uniq([(w, 0) for w in ckeys("expression_nsfw")])
              or _uniq([(w, 0) for w in dkeys("expression_tags")])),
-            ("expression_status·SFW", _uniq([(w, 0) for w in (P.get("state_ok") or [])
-                if str(w).startswith("after_") and w not in (P.get("state_nsfw_only") or ())])),
-            ("expression_status·NSFW", _uniq([(w, 0) for w in (P.get("state_ok") or [])
-                if str(w).startswith("after_") and w in (P.get("state_nsfw_only") or ())])),
         ]),
         ("气体", "gas", _uniq([(w, 0) for w in dkeys("gas_tags")])),
         ("液体", "fluids", [
@@ -344,7 +358,12 @@ def build_gates():
             ("身体液体", _uniq([(w, 0) for w in dkeys("fluids_bodily_weights")])),
         ]),
         ("场景", "scene", []),
-        ("光", "light", [(k, pct(v)) for k, v in (P.get("light_positions") or {}).items()]),
+        ("光位", "light_pos", [(k, pct(v)) for k, v in (P.get("light_positions") or {}).items()]),
+        ("光", "light", _uniq([(w, 0) for w in (dkeys("light_sources") + dkeys("light_intensities")
+                                               + dkeys("light_qualities") + dkeys("light_directions")
+                                               + dkeys("light_occluders")
+                                               + ["overcast", "daylight", "god rays"])])),
+
         ("媒介", "media", [(str(k), 0) for k in ckeys("media_only_words")]),
         ("画质", "quality", [(str(p[0]), 0) for p in (P.get("style_pairs") or []) if isinstance(p, (list, tuple)) and p]),
         ("画师", "artist", artist_rows),
@@ -870,6 +889,12 @@ class App:
         self.state = {}      # (gkey, name) -> 'auto'|'req'|'forb'
         self.break_on = bool(TS.load_setting("break", True))
         A.set_break(self.break_on)
+        self.cap_on = bool(TS.load_setting("caption", False))  # ver0.60：衔接器（caption 渲染）
+        # ver0.60 r7：权重开关（默认开）/ 前置开关（默认关）
+        self.weights_on = bool(TS.load_setting("weights", True))
+        self.prepend_on = bool(TS.load_setting("prepend", False))
+        A.set_weights(self.weights_on)
+        A.set_prepend(self.prepend_on)
         # 默认一键 furry（人类关）。老配置只迁移一次，
         # 迁移后手动改的开关照旧保存、不被覆盖。
         if TS.load_setting("defaults_v051", None) != 1:
@@ -1095,6 +1120,21 @@ class App:
                        bg=t["panel"], fg=t["txt"], selectcolor=t["panel2"],
                        activebackground=t["panel"], activeforeground=t["txt"],
                        font=("Microsoft YaHei", 9)).pack(side="left", padx=(0, 10))
+        self.cap_var = tk.BooleanVar(value=self.cap_on)
+        tk.Checkbutton(row2, text=self.T("caption_mode"), variable=self.cap_var, command=self._on_caption,
+                       bg=t["panel"], fg=t["txt"], selectcolor=t["panel2"],
+                       activebackground=t["panel"], activeforeground=t["txt"],
+                       font=("Microsoft YaHei", 9)).pack(side="left", padx=(0, 10))
+        self.weight_var = tk.BooleanVar(value=self.weights_on)
+        tk.Checkbutton(row2, text=self.T("weights_mode"), variable=self.weight_var, command=self._on_weights,
+                       bg=t["panel"], fg=t["txt"], selectcolor=t["panel2"],
+                       activebackground=t["panel"], activeforeground=t["txt"],
+                       font=("Microsoft YaHei", 9)).pack(side="left", padx=(0, 10))
+        self.prepend_var = tk.BooleanVar(value=self.prepend_on)
+        tk.Checkbutton(row2, text=self.T("prepend_mode"), variable=self.prepend_var, command=self._on_prepend,
+                       bg=t["panel"], fg=t["txt"], selectcolor=t["panel2"],
+                       activebackground=t["panel"], activeforeground=t["txt"],
+                       font=("Microsoft YaHei", 9)).pack(side="left", padx=(0, 10))
 
         body = tk.Frame(self.root, bg=t["bg"])
         body.pack(side="top", fill="both", expand=True)
@@ -1316,6 +1356,7 @@ class App:
             self._bind_wheel_tree(self.cards)
             return
         for i, (s, _spec, prompt) in enumerate(self.results):
+            prompt = self._card_text(i)
             card = tk.Frame(self.cards, bg=t["card"], highlightthickness=1,
                             highlightbackground=t["border"], highlightcolor=t["accent"])
             card.pack(fill="x", padx=6, pady=5)
@@ -2070,6 +2111,35 @@ class App:
         TS.save_setting("human", self.human_on)
         self.status.configure(text=self.T("human_on" if self.human_on else "human_off"))
 
+    def _on_caption(self):
+        self.cap_on = bool(self.cap_var.get())
+        TS.save_setting("caption", self.cap_on)
+        self._render_results()
+        self.status.configure(text=self.T("caption_on" if self.cap_on else "caption_off"))
+
+    def _on_weights(self):
+        self.weights_on = bool(self.weight_var.get())
+        A.set_weights(self.weights_on)
+        TS.save_setting("weights", self.weights_on)
+        self.status.configure(text=self.T("weights_on" if self.weights_on else "weights_off"))
+
+    def _on_prepend(self):
+        self.prepend_on = bool(self.prepend_var.get())
+        A.set_prepend(self.prepend_on)
+        TS.save_setting("prepend", self.prepend_on)
+        self.status.configure(text=self.T("prepend_on" if self.prepend_on else "prepend_off"))
+
+    def _card_text(self, i):
+        """结果卡片/复制/保存的文本：衔接器开 → caption；否则 tag 提示词。"""
+        s, spec, prompt = self.results[i]
+        if getattr(self, "cap_on", False):
+            try:
+                nsfw = bool(self.nsfw_var.get()) if getattr(self, "nsfw_var", None) is not None else False
+                return CAP.render_caption(spec or {}, nsfw=nsfw)
+            except Exception:
+                return prompt
+        return prompt
+
     def _open_guide(self):
         """原「免责声明」按钮改为打开使用说明。
 
@@ -2264,7 +2334,9 @@ class App:
                     d = A.design(s, verbose=False, nsfw=nsfw, constraints=cons, params=po)
                 d = TS.apply_result(d, s, mode=self.mode, states=self.state,
                                     break_enabled=self.break_on,
-                                    human_enabled=self.human_on)
+                                    human_enabled=self.human_on,
+                                    weights_enabled=self.weights_on,
+                                    prepend_quality=self.prepend_on)
                 out.append((s, d.get("spec") or {}, d.get("prompt") or ""))
                 c = d.get("constraint") or {}
                 modes.append(c.get("mode") or "")
@@ -2289,7 +2361,7 @@ class App:
         if not self.results:
             self.status.configure(text=self.T("no_results"))
             return
-        txt = "\n\n".join(p for _s, _sp, p in self.results)
+        txt = "\n\n".join(self._card_text(i) for i in range(len(self.results)))
         self.root.clipboard_clear()
         self.root.clipboard_append(txt)
         self.status.configure(text=self.T("copied") % len(self.results))
@@ -2298,7 +2370,7 @@ class App:
         if not (0 <= i < len(self.results)):
             return
         self.root.clipboard_clear()
-        self.root.clipboard_append(self.results[i][2])
+        self.root.clipboard_append(self._card_text(i))
         self.status.configure(text=self.T("copied_one"))
 
     def save_jsonl(self):
@@ -2307,9 +2379,15 @@ class App:
         p = filedialog.asksaveasfilename(defaultextension=".jsonl", filetypes=[("JSONL", "*.jsonl")])
         if not p:
             return
+        _nf = bool(self.nsfw_var.get()) if getattr(self, "nsfw_var", None) is not None else False
         with open(p, "w", encoding="utf-8") as f:
             for s, spec, pr in self.results:
-                f.write(json.dumps({"seed": s, "mode": self.mode, "prompt": pr, "spec": spec}, ensure_ascii=False) + "\n")
+                rec = {"seed": s, "mode": self.mode, "prompt": pr, "spec": spec}
+                try:
+                    rec["caption"] = CAP.render_caption(spec or {}, nsfw=_nf)
+                except Exception:
+                    pass
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
         self.status.configure(text=self.T("saved") % p)
 
     def open_inspector(self):

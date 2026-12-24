@@ -1,34 +1,37 @@
-# DHZ 组装器 ver0.58 使用说明（发布档）
+# DHZ 组装器 ver0.60 使用说明
 
 DHZ 组装器是一个**离线**的 e621 风格提示词组装工具：本地读 `data\` 里的规则和词池，
 按左栏选择抽词、拼 prompt。不联网、不调用模型、不上传任何数据。
-
-发布档特点：**不内置任何画师标签**，画师门保留为空槽位；需要时由使用者自己添加。
-工具本身不包含图片、模型或画师作品。
 
 ---
 
 ## 1. 启动
 
-双击 `DHZ-ata-v0.58.exe`。首次启动会读 exe 同目录的 `data\`，不会自动联网。
+双击 `DHZ-ata-v0.60.exe`。首次启动会读 exe 同目录的 `data\`，不会自动联网。
 
 命令行（不弹窗）：
 
 ```text
-DHZ-ata-v0.58.exe --count 20 --seed 1
-DHZ-ata-v0.58.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-DHZ-ata-v0.58.exe --count 10 --mode duo --nsfw
-DHZ-ata-v0.58.exe --selftest
+DHZ-ata-v0.60.exe --count 20 --seed 1
+DHZ-ata-v0.60.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+DHZ-ata-v0.60.exe --count 10 --mode duo --nsfw
+DHZ-ata-v0.60.exe --count 2 --seed 1 --caption
+DHZ-ata-v0.60.exe --count 2 --seed 1 --no-weights --prepend
+DHZ-ata-v0.60.exe --selftest
 ```
 
 - `--seed -1` 表示随机起步；`--count` 默认 10；`--mode solo|duo`。
 - `--out` 是 JSONL 输出路径；不写就只打印。
+- `--caption` 给每条输出加一个 `caption` 字段（英文「衔接器」段落）。
+- `--no-weights` 去掉光位/限时的括号权重语法；`--prepend` 把 [质量][画师][画风] 三块按原顺序前置到主体行之前。
 - 整个文件夹一起搬，路径可以带空格/中文；不要只搬 exe，`_internal\` 和 `data\` 必须同行。
 
 ## 2. 界面
 
 - **顶栏**：单人 / 双人、种子、随机、条数、NSFW 分支、BREAK 分段、生成。
-  右侧：`furry`、`人类` 开关。
+  右侧：`furry`、`人类`、`caption 模式`、`权重`、`前置` 开关。
+- **权重 / 前置**：`权重` 关闭后光位/限时不再输出括号权重（`(shaded, x:0.55)` → `shaded, x`，`[a, b, ::0.35]` → `a, b`）；`前置` 开启后 [质量][画师][画风] 三块按原顺序移到主体行之前（默认关）。
+- **caption 模式**：勾选后每张结果卡片显示英文「衔接器」段落（把当前 spec 渲染成手写风格的完整英文句子），复制本条/复制全部/保存 JSONL 也用它（保存时多一个 `caption` 字段）；不勾则照旧是 tag 提示词。衔接器不输出质量串、权重、BREAK，同一 spec 输出恒定。
 - **左栏「类别门」**：主题 / 物种 / 人类 / 性别 / 体型 / 器官 / 服装 / 动作 / 机位 / 景别 / 辅助视角 /
   眼神 / 眼部 / 嘴部 / 表情 / 气体 / 液体 / 场景 / 光 / 媒介 / 画质 / 画师。
   门 → 分类 → 叶子；单击展开/收起，叶子可点选。
@@ -50,7 +53,7 @@ DHZ-ata-v0.58.exe --selftest
 
 启动时的「安全默认」会在主题 / 画质 / 画师三层上勾选禁止（画质门 4 词、画师门全部叶、主题门除 None 外全部叶含 POV 细支；左栏底部文字有汇总），这是默认安全边界，
 可以手动改；NSFW 分支默认关闭。`furry` 默认开，`人类` 默认关；顶栏两个开关的标签
-就是「一键 furry / 一键人类」，点一下即整套切换。内置预置档「安全预置档（ver0.58）」
+就是「一键 furry / 一键人类」，点一下即整套切换。内置预置档「安全预置档（ver0.57）」
 禁画质 4 词、9 个非 POV 主题与性别 gynomorph / futa（共 15 条；male/female 与 POV/None 主题默认），载入时关闭一键人类 / 一键 furry / BREAK 分段三个开关；载入预置档会先重置再套用。
 
 ## 4. 左栏编辑
@@ -85,6 +88,7 @@ DHZ-ata-v0.58.exe --selftest
 1. 选单人/双人，设种子（或勾随机）、条数、是否 NSFW。
 2. 左栏按需要设必须/禁止；不设就走默认。
 3. 点「生成」；结果卡片出现后，可点「检查」看结构，或「复制本条」。
+   勾选顶栏「caption 模式」后卡片显示英文衔接器段落，复制/保存也用该段落。
 4. 右栏「检查所选」检查当前卡片；「参数」页只改下一次生成的概率，不写回文件。
 
 > **双人只适合横屏**：双人的槽位与构图按横图 **1216 × 832** 设计；强行在竖屏
@@ -110,7 +114,7 @@ furry/分类桥接；手动写进左栏的 furry 词仍保留。
 ## 7. 数据与文件
 
 ```text
-DHZ-ata-v0.58.exe        启动器
+DHZ-ata-v0.60.exe        启动器
 _internal\              运行时（不要删、不要单独搬走）
 data\                   规则与词池，可直接编辑（改完不用重打）
   150_rules.json
@@ -143,36 +147,41 @@ corpus\lexicon\lexicon_states.txt
 
 ---
 
-# DHZ Assembler v0.58 — User Guide (English)
+# DHZ Assembler v0.60 — User Guide (English)
 
 DHZ Assembler is an offline e621-style prompt builder. It reads the local rules and tag
 pools in `data\` and assembles prompts from your left-tree choices. It does not connect to
 the internet, call a model, or upload data.
 
-This release ships **without any artist tags**. The artist gate remains as an empty slot;
-add your own if needed. The package contains no images, models, or artist works.
+The package contains no images or models.
 
 ## 1. Launch
 
-Double-click `DHZ-ata-v0.58.exe`. On first launch it reads `data\` next to the exe.
+Double-click `DHZ-ata-v0.60.exe`. On first launch it reads `data\` next to the exe.
 
 CLI examples:
 
 ```text
-DHZ-ata-v0.58.exe --count 20 --seed 1
-DHZ-ata-v0.58.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-DHZ-ata-v0.58.exe --count 10 --mode duo --nsfw
-DHZ-ata-v0.58.exe --selftest
+DHZ-ata-v0.60.exe --count 20 --seed 1
+DHZ-ata-v0.60.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+DHZ-ata-v0.60.exe --count 10 --mode duo --nsfw
+DHZ-ata-v0.60.exe --count 2 --seed 1 --caption
+DHZ-ata-v0.60.exe --count 2 --seed 1 --no-weights --prepend
+DHZ-ata-v0.60.exe --selftest
 ```
 
 `--seed -1` starts randomly; `--count` defaults to 10; `--mode solo|duo`.
+`--caption` adds a `caption` field (English caption-renderer paragraph) to each output.
+`--no-weights` drops bracket weight syntax for light position and timed effects; `--prepend` moves the [quality][artist][style] blocks (original order) before the subject line.
 `--out` writes JSONL; without it, results are printed. Keep the whole folder together:
 `_internal\` and `data\` must stay next to the exe.
 
 ## 2. Interface
 
 - **Top bar**: solo/duo, seed, random, count, NSFW branch, BREAK split, Generate.
-  Right side: `furry` and `Human` switches.
+  Right side: `furry`, `Human`, `caption mode`, `Weights`, `Prepend` switches.
+- **Weights / Prepend**: turning `Weights` off removes bracket weight syntax from light position and timed effects (`(shaded, x:0.55)` → `shaded, x`, `[a, b, ::0.35]` → `a, b`); turning `Prepend` on moves the [quality][artist][style] blocks (original order) before the subject line (off by default).
+- **Caption mode**: when on, each result card shows an English caption-renderer paragraph (the current spec rendered as full handwritten-style English sentences); Copy / Copy all / Save JSONL use it too (saved rows gain a `caption` field). When off, the original tag prompt is used. The renderer emits no quality tokens, weights, or BREAK, and is deterministic per spec.
 - **Left “category gates”**: theme / species / human / gender / body / genitals / clothing /
   action / camera / shot / auxiliary view / gaze / eyes / mouth / expression / gas / liquid /
   scene / light / medium / quality / artist.
@@ -198,7 +207,7 @@ leaf, and every Theme leaf except None including POV sub-branches; summarised ab
 buttons). This is a default safety boundary, editable by the user; the NSFW branch is off
 by default. `furry` is on by default, `Human` is off by default; the two top-bar switches
 are labelled “One-click furry / One-click human” and flip the whole mode in one click.
-The bundled preset “安全预置档（ver0.58）” forbids the 4 quality words, the 9 non-POV themes and
+The bundled preset “安全预置档（ver0.57）” forbids the 4 quality words, the 9 non-POV themes and
 genders gynomorph / futa (15 forbids; male / female and POV / None themes stay auto), and switches off the One-click human / One-click furry / BREAK segments toggles on load; loading a preset resets everything first.
 
 ## 4. Editing the left tree
@@ -237,7 +246,7 @@ applies the saved state and skips deleted/renamed tags.
 
 1. Choose solo/duo, seed (or random), count, and NSFW.
 2. Set Must/Forbid in the left tree as needed; otherwise use defaults.
-3. Click Generate; use Check or Copy on a result card.
+3. Click Generate; use Check or Copy on a result card. With `caption mode` on, the card shows the English caption-renderer paragraph and Copy/Save use it.
 4. “Check selected” inspects the current card; “Parameters” only changes probabilities
    for the next run and does not write back to files.
 
@@ -271,7 +280,7 @@ and no `furry`; human off gives normal `anthro,furry,dog,...`, with no `human` a
 ## 7. Files
 
 ```text
-DHZ-ata-v0.58.exe        launcher
+DHZ-ata-v0.60.exe        launcher
 _internal\              runtime (do not delete or move separately)
 data\                   rules and pools, editable without rebuilding
 corpus\lexicon\lexicon_states.txt
