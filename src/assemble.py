@@ -48,10 +48,10 @@ POOLS = [
 ]
 
 # 性别槽移到体型前（不再紧跟物种，避免性别词与物种特征打架）。
-# 视角拆为主朝向（机位）与辅助视角；主朝向后移到表情/视线之后，
-# 放在景别与辅助视角前（次级辅助视角词不再把主朝向冲掉）。
+# （2026-12-25）：机位与视角合并为单槽（角度词与主朝向互斥二选一），
+# 机位在表情/视线之后、景别前；最终每条只有 1 个机位词 + 至多 1 个景别词。
 SLOT_ORDER = ["数量", "物种", "特征", "发/眼", "性别", "年龄", "体型",
-              "服装", "器官", "POV", "动作", "表情", "视线", "机位", "景别", "辅助视角",
+              "服装", "器官", "POV", "动作", "表情", "视线", "机位", "景别",
               "状态", "气液"]
 
 QUALITY = "masterpiece,best quality,highres,very aesthetic"
@@ -59,7 +59,7 @@ QUALITY = "masterpiece,best quality,highres,very aesthetic"
 BREAK_ENABLED = True
 
 # ver0.60 r7：两项输出开关（默认与旧版一致）——
-# WEIGHTS_ENABLED=False：光位/限时不带权重语法，变成 "shaded, x" 与 "a, b"。
+# WEIGHTS_ENABLED=False：光位/限时不带权重语法，变成 "shaded,x" 与 "a,b"（逗号后不留空格）。
 # PREPEND_QUALITY=True：[质量][画师][画风] 三块按原顺序前置到主体槽（solo/duo）之前；
 # 尾部块（光位/限时/场景/光/前景）继续留在末尾（BREAK 之后）。
 WEIGHTS_ENABLED = True
@@ -209,7 +209,7 @@ def assemble(spec, idx):
             rest.append("(shaded, %s:0.55)" % tag)
             used.append(("光位", "shaded + %s:0.55" % tag))
         else:
-            rest.append("shaded, %s" % tag)
+            rest.append("shaded,%s" % tag)
             used.append(("光位", "shaded + %s" % tag))
 
     deco = spec.get("限时", [])
@@ -217,7 +217,7 @@ def assemble(spec, idx):
         if WEIGHTS_ENABLED:
             rest.append("[" + ", ".join(deco) + ",::0.35]")
         else:
-            rest.append(", ".join(deco))
+            rest.append(",".join(deco))
         for t in deco:
             used.append(("限时", t))
     for slot in ("场景", "光", "前景"):

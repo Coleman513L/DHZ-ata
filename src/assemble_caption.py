@@ -332,14 +332,13 @@ def _gaze(spec):
 def _camera_clause(spec):
     cam = [_w(t) for t in _tags(spec, "机位")]
     shot = [_w(t) for t in _tags(spec, "景别")]
-    aux = [_w(t) for t in _tags(spec, "辅助视角")]
+    # 兼容旧 spec：辅助视角已并入机位单槽（2026-12-25）
+    cam = cam + [_w(t) for t in _tags(spec, "辅助视角")]
     bits = []
     if cam:
         bits.append(_join(cam))
     if shot:
         bits.append("in " + _join(shot))
-    if aux:
-        bits.append("with " + _join(_VIEW_SPECIAL.get(a.lower(), a) for a in aux))
     return ("The view is " + " ".join(bits) + ".") if bits else ""
 
 
@@ -404,7 +403,7 @@ def _np_head(sp):
 
 def _solo_body(spec):
     sents = []
-    # 段序按手写样本：数量+物种 → 特征/发眼/体色 → 性别年龄/体型 → 服装/器官 → 气液/状态 → 动作/表情/视线 → 镜头 → 场景/光 → 画师
+    # 段序按用户手写样本：数量+物种 → 特征/发眼/体色 → 性别年龄/体型 → 服装/器官 → 气液/状态 → 动作/表情/视线 → 镜头 → 场景/光 → 画师
     # --- 第 1 句：数量 + 物种/形态 + 特征/发·眼（手写样本把发眼/体色接在物种后面） ---
     cnt_ts = _tags(spec, "数量")
     cnt = _w(cnt_ts[0]).lower() if cnt_ts else "solo"
@@ -463,7 +462,7 @@ def _solo_body(spec):
         sent += (", " if sent else "") + gz
     if sent:
         sents.append(_cap(sent) + ".")
-    # --- 第 5 句：POV + 机位/景别/辅助视角 ---
+    # --- 第 5 句：POV + 机位/景别 ---
     pov = _pov_clause(spec)
     if pov:
         sents.append(pov)

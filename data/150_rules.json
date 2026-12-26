@@ -365,19 +365,16 @@
     ],
     "extras_prob": 0.4,
     "camera": {
-      "front_view": 0.576,
-      "from_side": 0.192,
-      "rear_view": 0.232
-    },
-    "camera_aux_prob": 0.492,
-    "camera_aux": {
-      "low-angle_view": 0.088,
-      "high-angle_view": 0.118,
-      "worm's-eye_view": 0.044,
-      "bird's-eye_view": 0.035,
-      "dutch_angle": 0.07,
-      "foreshortening": 0.097,
-      "dynamic_angle": 0.04
+      "front_view": 0.3861,
+      "from_side": 0.1287,
+      "rear_view": 0.1554,
+      "low-angle_view": 0.059,
+      "high-angle_view": 0.0791,
+      "worm's-eye_view": 0.0295,
+      "bird's-eye_view": 0.0235,
+      "dutch_angle": 0.0469,
+      "foreshortening": 0.065,
+      "dynamic_angle": 0.0268
     },
     "shot": [
       "cowboy shot",
@@ -2182,6 +2179,12 @@
     },
     "light_prob": 0.75,
     "media_reroll_prob": 0.3,
+    "particle_fx_rate": 0.03,
+    "particle_fx_weights": {
+      "dust": 1.0,
+      "particles": 1.0,
+      "light particles": 1.0
+    },
     "foreground_prob": 0.25,
     "light_direction_prob": 0.55,
     "light_intensity_prob": 0.3,
@@ -2237,13 +2240,11 @@
     },
     "media_pools": {
       "sparse": [
-        "dust",
         "sparkles",
         "embers",
         "fireflies"
       ],
       "medium": [
-        "particles",
         "snowflake",
         "haze",
         "petals",
@@ -3559,7 +3560,6 @@
       "magic_wand",
       "improvised_sex_toy",
       "public_masturbation",
-      "group_masturbation",
       "caught_masturbating",
       "masturbating_while_penetrated",
       "two-handed_masturbation",
@@ -3615,7 +3615,6 @@
       "autorimming",
       "tail_masturbation",
       "public_masturbation",
-      "group_masturbation",
       "caught_masturbating",
       "masturbating_while_penetrated",
       "two-handed_masturbation",
@@ -4186,8 +4185,7 @@
         "looking back"
       ],
       "media": [
-        "fog",
-        "particles"
+        "fog"
       ]
     },
     "咖啡馆": {
@@ -4208,7 +4206,6 @@
         "sitting"
       ],
       "media": [
-        "particles",
         "steam"
       ]
     },
@@ -4229,9 +4226,7 @@
         "sitting",
         "smiling"
       ],
-      "media": [
-        "light particles"
-      ]
+      "media": []
     },
     "室内": {
       "scene": [
@@ -4250,9 +4245,7 @@
         "leaning",
         "smiling"
       ],
-      "media": [
-        "particles"
-      ]
+      "media": []
     },
     "雪山": {
       "scene": [
@@ -4274,8 +4267,7 @@
       ],
       "media": [
         "snowing",
-        "fog",
-        "particles"
+        "fog"
       ]
     }
   },
@@ -4406,7 +4398,7 @@
         "dof": "depth of field"
       },
       "msg_hdr": "写了 hdr，偏冷偏蓝，禁止",
-      "msg_dr": "与 depth of field 同用",
+      "msg_dr": "wide dynamic range 按当前写法（2026-12-12），与 depth of field 同用",
       "msg_dof": "depth of field 单独用，合规",
       "label": "⑧景深"
     },

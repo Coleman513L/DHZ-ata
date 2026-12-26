@@ -1,7 +1,7 @@
 DHZ-ata · Depth Hazard Zone 自动标签组装器 / automatic tag assembler
 =====================================================================
 
-版本 ver0.60（发布档，2026-12-25） / Version ver0.60 (release build, 2026-12-25)
+版本 ver0.61（发布档，2026-12-26） / Version ver0.61 (release build, 2026-12-26)
 
 离线提示词组装器：本地生成 e621 风格标签 prompt，不联网、不接 WebUI、不调用任何在线模型。
 Offline prompt assembler: builds e621-style tag prompts locally. No network, no WebUI, no online models.
@@ -11,20 +11,21 @@ Full guide in USAGE.md; boundaries and disclaimer in NOTICE.md (both Chinese + E
 
 启动 / Launch
 -------------
-中文：双击 DHZ-ata-v0.60.exe 打开图形界面。命令行（不弹窗）：
-English: Double-click DHZ-ata-v0.60.exe for the GUI. Command line (no window):
+中文：双击 DHZ-ata-v0.61.exe 打开图形界面。命令行（不弹窗）：
+English: Double-click DHZ-ata-v0.61.exe for the GUI. Command line (no window):
 
-  DHZ-ata-v0.60.exe --count 20 --seed 1
-  DHZ-ata-v0.60.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-  DHZ-ata-v0.60.exe --count 10 --mode duo --nsfw
-  DHZ-ata-v0.60.exe --count 2 --seed 1 --caption
-  DHZ-ata-v0.60.exe --count 2 --seed 1 --no-weights --prepend
-  DHZ-ata-v0.60.exe --selftest
+  DHZ-ata-v0.61.exe --count 20 --seed 1
+  DHZ-ata-v0.61.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+  DHZ-ata-v0.61.exe --count 10 --mode duo --nsfw
+  DHZ-ata-v0.61.exe --selftest
 
-ver0.60 更新摘要 / Highlights in ver0.60
+ver0.61 更新摘要 / Highlights in ver0.61
 ----------------------------------------
-- 自 ver0.58 起的累计更新：新增 caption 衔接器；新增权重/前置开关；光与光位分门；NSFW 逻辑修补；人类门颜色可选可禁；修复异常高出现率动作。详见 CHANGELOG_ver0.60.md。
-  Cumulative update since ver0.58: caption renderer; weights/prepend switches; light vs light-position gates split; NSFW logic fixes; selectable human colors; over-frequent actions fixed. See CHANGELOG_ver0.60.md.
+- GUI 大改，修复了一些小错误。 / Major GUI overhaul; fixed a few minor bugs.
+- 提示词组装：机位槽调整。 / Prompt assembly: camera slot adjustments.
+- 新增 HOT 热度加权（测试版）。 / Added HOT popularity weighting (beta).
+- 存档机制更新，更方便用户自定义样式。 / Style storage updated for easier custom styles.
+- 文件读写全链路显式使用 UTF-8。 / Explicit UTF-8 throughout file reads and writes.
 
 画幅建议 / Canvas suggestion
 ---------------------------
@@ -33,29 +34,29 @@ ver0.60 更新摘要 / Highlights in ver0.60
 
 边界 / Boundaries
 -----------------
-- 本组装器目前仅供文生图使用，尚未支持文生视频等导演句式的 prompt 组装。
-  Currently for text-to-image only; director-style prompt assembly such as text-to-video is not supported yet.
+- 发布档不内置画师标签；画师门默认为空，用户自行添加的标签由用户负责。
+  Release build ships no artist tags; the artist gate is empty by default; user-added tags are the user's responsibility.
+- 不内置任何预置样式；唯一总是存在的「安全默认（safe_default）」是虚拟受保护样式（只读、置顶）。
+  No preset styles are bundled; the only always-present "Safe default (safe_default)" is a protected virtual style (read-only, pinned first).
 - 新增词默认权重 25（0-100，100=每次出现）；按所在门进入对应槽位。
   New tags default weight 25 (0-100); they enter the slot of their gate.
 - 双人模式的新增词只进文本层改名/删除，不自动进双人随机池。
   In duo mode custom tags only affect text rename/delete, not the duo random pool.
-- 发布档不内置画师标签；用户自行添加的标签由用户负责。
-  Release build ships no artist tags; user-added tags are the user's responsibility.
-- LGBT 相关改动作了辅助性删减，依据本地经验、与词库/tag 数据无关。
-  The LGBT-related changes are auxiliary trimming based on local experience, unrelated to the tag data.
+- 本组装器生成的是提示词标签，不包含任何模型、图片或样本数据。
+  This assembler generates prompt tags only; it bundles no models, images or sample data.
 
 界面 / Interface
 ----------------
-- 顶栏：单人/双人、种子（随机勾选）、条数、NSFW 分支、BREAK 分段、生成、复制全部、保存、语言（中/EN）、字号 A-/A+。
-  Top bar: solo/duo, seed (random checkbox), count, NSFW branch, BREAK toggle, Generate, Copy all, Save, language (ZH/EN), font A-/A+.
-- 第二行：furry、人类、caption 模式、权重、前置 开关。
-  Second row: furry, Human, caption mode, Weights, Prepend switches.
-- 左栏：22 门类别树（主题 / 物种 / 人类 / 性别 / 体型 / 器官 / 服装 / 动作 / 机位 / 景别 / 辅助视角 / 眼神 / 眼部 / 嘴部 / 表情 / 气体 / 液体 / 场景 / 光 / 媒介 / 画质 / 画师），点词设 自动/必须/禁止。
-  Left: 22-gate category tree; click a tag to set Auto/Must/Forbid.
-- 中栏：结果卡片列表（第 N 条 · seed，检查/复制本条）。
-  Middle: result cards (seed, inspect, copy).
-- 右栏：结构检查 / 参数（Probability 项可调，只作用于下次生成）。
-  Right: structure check / parameters (session-only edits).
+- 顶栏：左上角齿轮（样式管理器 / 日间·夜间主题 / 界面颜色（RGB） / 背景与虚化 / 恢复安全默认 / 使用说明）；单人/双人、种子（随机勾选）、条数；第一行右侧「清除本次生成」「生成」。
+  Top bar: top-left gear (style manager / day-night theme / UI colors (RGB) / background & transparency / reset to safe defaults / guide); solo/duo, seed (random checkbox), count; right side Clear results / Generate.
+- 第二行：NSFW 分支、BREAK 分段、一键 furry、一键人类、Caption（衔接器）、权重、前置 开关。
+  Second row: NSFW branch, BREAK segments, One-click furry, One-click human, Caption, Weights, Prepend.
+- 左栏：22 门类别树（主题 / 物种 / 人类 / 性别 / 体型 / 器官 / 服装 / 动作 / 机位 / 景别 / 眼神 / 眼部 / 嘴部 / 表情 / 气体 / 液体 / 场景 / 光位 / 光 / 媒介 / 画质 / 画师）；底部：全选/默认/必须/禁止、安全默认、HOT、读取、保存。
+  Left: 22-gate category tree; bottom: Select all/Default/Must/Forbid, Safe default, HOT, Load, Save.
+- 中栏：结果卡片列表（第 N 条 · seed，检查/复制本条）；顶部 结果 N / 复制全部 / 保存。
+  Middle: result cards (seed, inspect, copy); header Results N / Copy all / Save.
+- 右栏：结构检查 / 参数（Probability 项可调，作用于下次生成）。
+  Right: structure check / parameters (apply to next generation).
 - 生成出的 prompt 始终是英文标签，不受界面语言影响。
   Generated prompts are always English tags.
 
@@ -65,15 +66,12 @@ ver0.60 更新摘要 / Highlights in ver0.60
   --seed N         起始 seed；-1 = 随机起步 / start seed; -1 = random
   --mode solo|duo  单人 / 双人 / solo or duo
   --nsfw           走 NSFW 分支 / NSFW branch
-  --out PATH       输出 JSONL 路径 / output JSONL path
-  --caption        附加英文 caption 字段 / add an English caption field
-  --no-weights     去掉光位/限时的括号权重语法 / drop bracket weight syntax
-  --prepend        [质量][画师][画风] 前置到主体之前 / prepend quality/artist/style blocks
+  --out PATH       输出 JSONL 路径（默认 ./dhz_prompts.jsonl） / output JSONL path (default ./dhz_prompts.jsonl)
   --selftest       自检，返回 0/1 / self-test, exit 0/1
 
 目录说明 / Files
 ----------------
-  DHZ-ata-v0.60.exe   启动器 / launcher
+  DHZ-ata-v0.61.exe   启动器 / launcher
   _internal\          运行时与打包代码（不要删、不要单独搬走） / runtime, keep together
   data\               规则与词库数据，可直接编辑（改完不用重打） / editable data:
                         150_rules.json               主规则表 / main rules
@@ -83,24 +81,29 @@ ver0.60 更新摘要 / Highlights in ver0.60
                         169_background_classes.json  背景物件室内/室外分类 / background classes
                         184_species_taxonomy.csv     物种分类 / taxonomy
                         185_species_blank_branches.json  空分支骨架 / blank branch skeletons
+                        186_hot_20261211.json        五门本地热度表（2026-12-11 快照）/ HOT heat table
                         61_artist_index.csv          画师索引 / artist index (header only)
                         171_artist_gender_pool_20261212.csv  画师按性别分池 / artist pool (header only)
   corpus\lexicon\lexicon_states.txt  词库状态 / lexicon state
 
 复制 / 移动 / Copy or move
---------------------------
+-------------------------
 整个文件夹一起搬即可，路径任意（含空格、中文都行），程序按 exe 所在目录找数据。
 不要只搬 exe——没有 _internal 起不来，没有 data\ 会缺规则。
 Move the whole folder; any path (spaces/CJK ok). Do not move the exe alone.
 不随文件夹复制（本机） / Not copied with the folder (local):
-  界面主题/字号/BREAK：%APPDATA%\DHZ\settings.json
+  界面主题/字号/窗口几何/开关：%APPDATA%\DHZ\settings.json
   左栏编辑叠加层 / overlay：%APPDATA%\DHZ\tag_tree.json
+  样式库 / style library：%APPDATA%\DHZ\presets\*.json
+  参数面板快照 / params snapshot：%APPDATA%\DHZ\gui_params.json
+  背景图副本 / background copy：%APPDATA%\DHZ\backgrounds\
   启动/崩溃日志 / logs：%LOCALAPPDATA%\DHZ\
   命令行记录 / cli log：本目录 cli.log
 
 版本 / Version
 --------------
-2026-12-25 · ver0.60（发布档 / release）—— 见 CHANGELOG_ver0.60.md
+2026-12-26 · ver0.61（发布档 / release）—— 见 CHANGELOG_ver0.61.md
+2026-12-25 · ver0.60（发布档 / release）
 2026-12-23 · ver0.58（发布档 / release）
 2026-12-20 · ver0.57（发布档 / release）
 2026-12-19 · ver0.56（发布档 / release）

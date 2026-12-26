@@ -12,6 +12,7 @@
 import argparse
 import csv
 import io
+import json
 import os
 import random
 import re
@@ -57,13 +58,94 @@ def set_human_enabled(enabled):
     global HUMAN_ENABLED
     HUMAN_ENABLED = bool(enabled)
 
+
+# ---- 61B HOT：五树热度加权开关 ----
+# 数据：data/186_hot_20261211.json（2026-12-11 e621-latest.csv 快照，五树各算 p25 低热门槛与 sqrt 权重）
+HOT_ENABLED = False
+_HOT_CACHE = None
+
+
+def set_hot_enabled(enabled):
+    global HOT_ENABLED
+    HOT_ENABLED = bool(enabled)
+
+
+def _hot_data():
+    global _HOT_CACHE
+    if _HOT_CACHE is None:
+        _HOT_CACHE = {}
+        path = os.path.join(ARCH, "186_hot_20261211.json")
+        try:
+            with io.open(path, encoding="utf-8") as f:
+                _HOT_CACHE = json.load(f) or {}
+        except (OSError, ValueError):
+            _HOT_CACHE = {}
+    return _HOT_CACHE
+
+
+def _hot_tree(name):
+    if not HOT_ENABLED:
+        return None
+    return (_hot_data().get("trees") or {}).get(name)
+
+
+def _hot_weight(tree, tag):
+    """HOT 开时返回热度权重；None = 不在候选 / 缺失热度 / 低热度（本树 p25 以下）。"""
+    t = _hot_tree(tree)
+    if not t:
+        return None
+    tag = str(tag)
+    p = (t.get("tags") or {}).get(tag)
+    if p is None:
+        return None
+    if p < int(t.get("threshold_posts") or 0):
+        return None
+    w = (t.get("weights") or {}).get(tag)
+    if w is None:
+        med = float(t.get("median_posts") or 0)
+        w = ((float(p) / med) ** 0.5) if med else 0.0
+    return float(w) if w > 0 else None
+
+
+def _hot_scaled(weights, tree):
+    """按 HOT 过滤 + 加权（w × sqrt(posts/median)）；全部落选时退回原权重，避免池空。"""
+    if not weights or not HOT_ENABLED:
+        return weights
+    out = {}
+    for k, w in weights.items():
+        hw = _hot_weight(tree, k)
+        if hw is None:
+            continue
+        out[k] = max(0.0, w) * hw
+    return out if out else weights
+
+
+def _hot_choice(rng, pool, tree):
+    """列表池的 HOT 加权抽取；池空返回 None，全部落选退回 rng.choice(pool)。"""
+    if not pool:
+        return None
+    if HOT_ENABLED:
+        got = [(x, _hot_weight(tree, x)) for x in pool]
+        got = [(x, w) for x, w in got if w is not None]
+        if got:
+            return rng.choices([x for x, _ in got], weights=[w for _, w in got])[0]
+    return rng.choice(pool)
+
+
+def _hot_filter_tags(tags, tree):
+    """HOT 开时把列表里属于该树候选、但低热/缺失的标签剔掉（不是候选的标签不动）。"""
+    if not HOT_ENABLED:
+        return tags
+    cand = ((_hot_data().get("trees") or {}).get(tree) or {}).get("tags") or {}
+    return [x for x in tags if (x not in cand) or (_hot_weight(tree, x) is not None)]
+
 THEMES = RULES["themes"]
 
 
 def _pick_theme(rng):
     """主题按 theme_weights 加权抽；缺省时退回均分（旧规则兼容）。
 
-    实测：街拍（alley/street/night/neon）在均分下占 1/6，
+    用户反馈：街拍（alley/street/night/neon）在均分下占 1/6，
     每 6 条就有一条赛博朋克底子，压到 0.08。
     """
     names = list(THEMES)
@@ -77,9 +159,9 @@ def _pick_theme(rng):
 _BAN_SCENE = set((P.get("media_only_words") or []) + (P.get("light_only_words") or []))
 # ---- 全部策略值来自 150_规则表_rules.json（改规则不改代码）----
 FEATURE_FORBID = set(P["feature_always_forbid"])
-# 特征槽强度门：只收「决定性外观」，不收部位名。
-# 发长类特征词偏弱：弱词在 139 里标 状态=弱词，全局过滤。
-# ---- 体色轴：body 下分 skin / fur，scales / feathers 另起一套 ----
+# 特征槽强度门（2026-12-11）：只收「决定性外观」，不收部位名。
+# 说明：「hair 这种只有发长没有发色的特征词偏弱」；弱词在 139 里标 状态=弱词，全局过滤。
+# ---- 体色轴（2026-12-11）：body 下分 skin / fur，scales / feathers 另起一套 ----
 SURFACE_HUES = list(P["surface_hues"])
 SURFACE_COLORS = {s: [f"{h}_{s}" for h in SURFACE_HUES] for s in P["surfaces"]}
 COLOR_SUFFIXES = tuple(P["color_suffixes"])
@@ -166,13 +248,14 @@ def _after_pool(by, nsfw=False, acts=None, cloaca=False):
             and (nsfw or v not in _no)
             and (cloaca or "cloaca" not in str(v).lower())
             and (not cloaca or not any(_k in str(v).lower() for _k in ("anus", "anal")))
+            and not _is_solo_multi_tag(v)
             and any(r["_v"] == v for r in by.get("状态", []))
             and _after_fits(v, _at)]
 BODY_FAT = set(P["body_fat"])
 BODY_MUSC = set(P["body_musc"])
 # 女性向体型词：雄性写它会画出「长着胸的男兽」，体型槽必须按性别过门
 FEMALE_BODY = set(P["female_body"])
-SPECIES_GROUPS = tuple(P["species_groups"])   # 鳞类三组
+SPECIES_GROUPS = tuple(P["species_groups"])   # 2026-12-11 放开鳞类三组
 # 青蛙/蝾螈/六角恐龙/蛞蝓/软体/环节动物从默认随机池移除；
 # 数据仍留在 131/184，需要的人在物种门右键自己加。
 SPECIES_EXCLUDE = {
@@ -191,10 +274,12 @@ _ALL_BUILD = (set(P["body_build_male"]) | set(P["body_build_female"])
                | set(P.get("fat_builds") or []))
 
 
-def _wchoice(rng, weights):
-    """按权重抽一个键；空表返回 ""。"""
+def _wchoice(rng, weights, hot_tree=None):
+    """按权重抽一个键；空表返回 ""。hot_tree 给出时走 HOT 过滤+加权（全部落选退回原表）。"""
     if not weights:
         return ""
+    if hot_tree:
+        weights = _hot_scaled(weights, hot_tree)
     r = rng.random()
     acc = 0.0
     last = ""
@@ -228,7 +313,7 @@ def rows(fn, key, allow_paren=False):
                 continue
             if any(ch in v for ch in "():[]"):
                 if allow_paren:
-                    # 物种表允许括号式消歧名（如 loona_(helluva_boss)）
+                    # 用户 2026-12-18：物种表允许括号式消歧名（如 loona_(helluva_boss)）
                     if not re.match(r"^[^()\[\]:]+_\([^()\[\]:]+\)$", v):
                         continue
                 elif not (v.endswith("_(species)") and not any(ch in v[:-10] for ch in "():[]")):
@@ -246,11 +331,29 @@ def num(r, *keys):
     return 0
 
 
-def _cloth_subcat(rng, subcats, weights, exclude=(), exclude_keys=()):
+def _cloth_subcat(rng, subcats, weights, exclude=(), exclude_keys=(), hot_tree=None):
     """服装子类抽取：先按子类权重选类，再在类内等概率取词；
-    exclude 命中的词整条跳过；exclude_keys 命中的整个子类不参与（男装排除女装子类）。"""
+    exclude 命中的词整条跳过；exclude_keys 命中的整个子类不参与（男装排除女装子类）。
+    hot_tree 给出时（61B HOT）：类内只留 HOT 合格词（类内按热度加权抽），
+    子类权重 × 合格词平均热度；全树无合格词时退回原逻辑。"""
     if not subcats or not weights:
         return None
+    if hot_tree and HOT_ENABLED:
+        cands = []
+        for k, w in weights.items():
+            if w <= 0 or k not in subcats or k in exclude_keys:
+                continue
+            got = [(_x, _hot_weight(hot_tree, _x)) for _x in subcats[k] if _x not in exclude]
+            got = [(x, hw) for x, hw in got if hw is not None]
+            if not got:
+                continue
+            avg = sum(hw for _, hw in got) / len(got)
+            cands.append((k, float(w) * avg, [x for x, _ in got], [hw for _, hw in got]))
+        if cands:
+            k = rng.choices([c[0] for c in cands], weights=[c[1] for c in cands])[0]
+            pool, hws = next((c[2], c[3]) for c in cands if c[0] == k)
+            return rng.choices(pool, weights=hws)[0]
+        return _cloth_subcat(rng, subcats, weights, exclude=exclude, exclude_keys=exclude_keys)
     keys, ws = [], []
     for k, w in weights.items():
         if w <= 0 or k not in subcats or k in exclude_keys:
@@ -298,23 +401,23 @@ def build_clothes(rng, gender, nsfw, species="", bdsm_banned=False, legless=Fals
         _femx = (gender == "male" and not allow_female)
         t = _cloth_subcat(rng, P.get("cloth_top_subcats") or {},
                           P.get("cloth_top_subcat_weights") or {}, exclude=exclude,
-                          exclude_keys=female_only if _femx else ())
+                          exclude_keys=female_only if _femx else (), hot_tree="clothes")
         if t:
             return t
         _fex = _female_words if _femx else set()
         pool = [x for x in P["clothes_top"] if x not in ex and x not in exclude and x not in _fex]
-        return rng.choice(pool or [x for x in P["clothes_top"] if x not in ex and x not in _fex])
+        return _hot_choice(rng, pool or [x for x in P["clothes_top"] if x not in ex and x not in _fex], "clothes")
 
     def bottom(exclude=()):
         sub = P.get("cloth_bottom_subcats") or {}
         w = P.get("cloth_bottom_subcat_weights") or {}
         if gender == "male":
             w = P.get("cloth_bottom_subcat_weights_male") or w
-        b = _cloth_subcat(rng, sub, w, exclude=exclude, exclude_keys=female_only)
+        b = _cloth_subcat(rng, sub, w, exclude=exclude, exclude_keys=female_only, hot_tree="clothes")
         if b:
             return b
         pool = [x for x in P["clothes_bottom"] if x not in _female_words and x not in exclude]
-        return rng.choice(pool or P["clothes_bottom"])
+        return _hot_choice(rng, pool or P["clothes_bottom"], "clothes")
 
     def _same_mat_words(*words):
         """与给定服装同材质的全部候选词（同材质不叠穿）。"""
@@ -334,41 +437,41 @@ def build_clothes(rng, gender, nsfw, species="", bdsm_banned=False, legless=Fals
     def fullbody():
         f = _cloth_subcat(rng, P.get("cloth_fullbody_subcats") or {},
                           P.get("cloth_fullbody_subcat_weights") or {},
-                          exclude_keys=female_only)
+                          exclude_keys=female_only, hot_tree="clothes")
         if f:
             return f
         pool = [x for x in P["clothes_onepiece"] if x not in _female_words]
-        return rng.choice(pool or P["clothes_onepiece"])
+        return _hot_choice(rng, pool or P["clothes_onepiece"], "clothes")
 
     def cross_outfit():
         """男向异装：连衣裙或「上装 + 短裙」，必须带 crossdressing 词。"""
         if rng.random() < 0.55:
-            c = [rng.choice((P.get("cloth_fullbody_subcats") or {}).get("dress") or P["clothes_onepiece"])]
+            c = [_hot_choice(rng, (P.get("cloth_fullbody_subcats") or {}).get("dress") or P["clothes_onepiece"], "clothes")]
         else:
             _t = top(allow_male_ex=True, allow_female=True)
             _sk = [x for x in ((P.get("cloth_bottom_subcats") or {}).get("skirt") or P["clothes_bottom"])
                    if x not in _same_mat_words(_t)]
-            c = [_t, rng.choice(_sk or ((P.get("cloth_bottom_subcats") or {}).get("skirt") or P["clothes_bottom"]))]
+            c = [_t, _hot_choice(rng, _sk or ((P.get("cloth_bottom_subcats") or {}).get("skirt") or P["clothes_bottom"]), "clothes")]
         c.append(P.get("crossdress_word") or "crossdressing")
         return c
 
     def outer():
         o = _cloth_subcat(rng, P.get("cloth_outer_subcats") or {},
-                          P.get("cloth_outer_subcat_weights") or {})
-        return o or rng.choice(P["clothes_outer"])
+                          P.get("cloth_outer_subcat_weights") or {}, hot_tree="clothes")
+        return o or _hot_choice(rng, P["clothes_outer"], "clothes")
 
     def accessory():
         # BDSM 主题被禁止（theme_ban 含 bdsm）时不再抽 harness 类配饰。
         a = _cloth_subcat(rng, P.get("cloth_accessory_subcats") or {},
                           P.get("cloth_accessory_weights") or {},
-                          exclude_keys=("harness",) if bdsm_banned else ())
+                          exclude_keys=("harness",) if bdsm_banned else (), hot_tree="clothes")
         # sash 出现率过高；抽到 sash 时 65% 换成腰带/背带。
         if a == "sash" and rng.random() < 0.65:
-            a = rng.choice(["belt", "suspenders"])
+            a = _hot_choice(rng, ["belt", "suspenders"], "clothes")
         return a
 
     def effect():
-        return _wpick(rng, P.get("cloth_effect_weights"))
+        return _wpick(rng, P.get("cloth_effect_weights"), "clothes")
 
     def dressed(onepiece_ok=True):
         if cross:
@@ -450,10 +553,12 @@ def build_clothes(rng, gender, nsfw, species="", bdsm_banned=False, legless=Fals
     return dressed(), "sfw"
 
 
-def _wpick(rng, weights):
-    """按权重取键；返回 None 表示「这档不写」。"""
+def _wpick(rng, weights, hot_tree=None):
+    """按权重取键；返回 None 表示「这档不写」。hot_tree 给出时走 HOT 过滤+加权（全部落选退回原表）。"""
     if not weights:
         return None
+    if hot_tree:
+        weights = _hot_scaled(weights, hot_tree)
     items = [(k, w) for k, w in weights.items() if k not in FORBIDDEN]
     total = sum(w for _, w in items)
     if total <= 0:
@@ -510,10 +615,9 @@ def _view_pick_priority(words, weights):
 
 def _view_slot_of(w):
     wl = _view_norm(w).lower()
-    if wl in set(_view_camera_keys()):
+    # 视角/机位合并为单一「机位」槽（含 dutch_angle 等角度词）
+    if wl in set(_view_camera_keys()) or wl in set(_view_aux_keys()):
         return "机位"
-    if wl in set(_view_aux_keys()):
-        return "辅助视角"
     if wl in {str(x).strip().lower() for x in (P.get("shot") or [])}:
         return "景别"
     return None
@@ -523,7 +627,7 @@ def _view_aux_ban_set(forbid):
     """辅助视角 forbid 族闭包：禁低角度基础词也禁同族极端词（e621: worm's-eye→low-angle 蕴含）。"""
     ban = set()
     ban_norm = {_view_norm(x) for x in (forbid or ())}
-    aux = set(_view_aux_keys())
+    aux = set(_view_aux_keys()) | set(_view_camera_keys())
     for t in ban_norm:
         if t in aux:
             ban.add(t)
@@ -582,7 +686,7 @@ def _load_bg_classes():
 
 
 def _bg_ok(w, indoor):
-    """背景词与室内/室外场景的兼容性；review（待复核）与未收录项先放行。"""
+    """背景词与室内/室外场景的兼容性；未复核项（review）与未收录项先放行。"""
     if indoor is None:
         return True
     cl = _load_bg_classes().get(w, "both")
@@ -737,6 +841,33 @@ def _build_media(rng):
     return [_wpick(rng, weights) or pool[0]]
 
 
+def _build_particle_fx(rng):
+    """ver0.61 批 14（61A）：粒子族独立门。
+
+    主题默认 media 与 media_pools 已剔除 dust / particles / light particles；
+    这里用 `particle_fx_rate`（缺省 0.03）统一门控，三者合计约 3% 的最终 prompt
+    出现率，每次最多 1 个；`particle_fx_weights` 决定族内分布（缺省等权）。
+    """
+    try:
+        rate = float(P.get("particle_fx_rate", 0.03))
+    except (TypeError, ValueError):
+        rate = 0.03
+    if rate <= 0 or rng.random() >= rate:
+        return []
+    ww = P.get("particle_fx_weights") or {
+        "dust": 1.0, "particles": 1.0, "light particles": 1.0}
+    weights = {}
+    for w, x in ww.items():
+        try:
+            x = float(x)
+        except (TypeError, ValueError):
+            continue
+        if x > 0 and str(w).strip():
+            weights[str(w)] = x
+    pick = _wpick(rng, weights)
+    return [pick] if pick else []
+
+
 def _is_furry_species(r):
     sp = (r.get("物种") or r.get("_v") or "").strip().lower()
     if sp in ("taur", "prehistoric_species"):
@@ -787,8 +918,8 @@ def _species_pool():
             continue
         if (r.get("物种") or "").strip().lower() in SPECIES_EXCLUDE:
             continue
-        # 184 门=上位词的伞形物种不在物种树里、
-        # 无法逐项禁用，却会进自动池（demon_humanoid 等）；自动池一律不收。
+        # 用户 2026-12-18（ver0.56 E）：184 门=上位词的伞形物种不在 GUI 物种树里、
+        # 用户禁不到，却会进自动池（demon_humanoid 等）；自动池一律不收。
         if (_species_meta(r.get("物种")) or {}).get("门") == "上位词":
             continue
         if _min_posts > 0:
@@ -909,6 +1040,13 @@ def _species_weight(r):
 def _pick_species(rng, pool):
     if not pool:
         return None
+    if HOT_ENABLED:
+        # 61B HOT：物种只从 HOT 合格表里抽（human 属 人类 门，不归物种树，放行）；
+        # 原 _species_weight 本身已按 posts^0.5 加权，这里不再叠乘热度权重。
+        _hp = [r for r in pool
+               if _species_name(r) == "human" or _hot_weight("species", _species_name(r)) is not None]
+        if _hp:
+            pool = _hp
     ws = [_species_weight(r) for r in pool]
     if sum(ws) <= 0:
         return rng.choice(pool)
@@ -1330,7 +1468,10 @@ def _cloth_material(w):
 
 
 _SOLO_NSFW_ACT_PENIS = {"penile_masturbation", "autofellatio", "presenting_penis",
-                        "presenting_balls"}
+                        "presenting_balls",
+                        # auto 族按解剖门——autofootjob/autotitfuck/autopenetration
+                        # 都需要阴茎（strap-on 不行），女性不得随机抽到。
+                        "autofootjob", "autotitfuck", "autopenetration"}
 _SOLO_NSFW_ACT_VULVA = {"vaginal_masturbation", "clitoral_masturbation", "autocunnilingus",
                         "spread_vulva", "presenting_vulva"}
 _SOLO_NSFW_ACT_CLOACA = {"cloacal_masturbation", "slit_masturbation", "spread_slit",
@@ -1339,6 +1480,16 @@ _SOLO_NSFW_ACT_BREAST = {"autotitfuck", "presenting_breasts"}
 _SOLO_NSFW_ACT_TAIL = {"tail_masturbation", "raised_tail", "tail_aside"}
 _SOLO_NSFW_ACT_NO_LEGLESS = {"spread_legs", "spread_butt", "bent_over", "ass_up", "legs_up",
                              "presenting_hindquarters", "autofootjob", "spread_slit"}
+
+# ver0.61 批4：solo 单人画面不得出现多人类标签（e.g. group_masturbation）；
+# 139 词表/动作池随时可能补词，这里做代码层统一门，不只依赖删数据。
+_SOLO_MULTI_TAGS = {"gangbang", "threesome", "orgy", "group_sex",
+                    "after_gangbang", "after_threesome"}
+
+
+def _is_solo_multi_tag(w):
+    s = str(w or "").strip().lower()
+    return s.startswith("group_") or s in _SOLO_MULTI_TAGS
 
 
 def _solo_nsfw_act_pick(rng, P, gender, fem_present, cloaca, legless, has_tail):
@@ -1350,6 +1501,9 @@ def _solo_nsfw_act_pick(rng, P, gender, fem_present, cloaca, legless, has_tail):
     _kmap = {"masturbation": "action_solo_masturbation", "present": "action_solo_present",
              "toy": "action_solo_toy"}
     _has_penis = gender in ("male", "gynomorph", "futa")
+    # gynomorph 没有外阴（e621：penis/balls/breasts, no vulva），
+    # auto* 等外阴类动作只能给 female / futa（herm 有 vulva）。
+    _has_vulva = gender in ("female", "futa")
     _cats = []
     for _cat, _wt in _w.items():
         try:
@@ -1365,9 +1519,11 @@ def _solo_nsfw_act_pick(rng, P, gender, fem_present, cloaca, legless, has_tail):
             _x = str(_raw).strip().lower()
             if not _x:
                 continue
+            if _is_solo_multi_tag(_x):
+                continue
             if _x in _SOLO_NSFW_ACT_PENIS and not _has_penis:
                 continue
-            if _x in _SOLO_NSFW_ACT_VULVA and (cloaca or not fem_present):
+            if _x in _SOLO_NSFW_ACT_VULVA and (cloaca or not _has_vulva):
                 continue
             if _x in _SOLO_NSFW_ACT_CLOACA and not cloaca:
                 continue
@@ -1379,7 +1535,7 @@ def _solo_nsfw_act_pick(rng, P, gender, fem_present, cloaca, legless, has_tail):
                 continue
             _list.append(_x)
         if _list:
-            return rng.choice(_list)
+            return _hot_choice(rng, _list, "action")
         _cats = [(k, v) for k, v in _cats if k != _cat]
     return ""
 
@@ -1856,7 +2012,7 @@ def build_organs(rng, gender, grp, rear=False, scale="", form="anthro", sp="", a
             fam = "hybrid"
         elif _kg == "animal_genitalia":
             _kind_tag = _sub.get("penis") or _akind or "animal_penis"
-            # cloaca 物种的「阴茎」词条就是 cloaca，挂在男性身上会被模型
+            # ver0.54：cloaca 物种的「阴茎」词条就是 cloaca，挂在男性身上会被模型
             # 读成有泄殖腔/阴道（male/male 场景直接 herm 化），男性一律改 humanoid_penis。
             if _kind_tag == "cloaca" and gender == "male":
                 _kind_tag = "humanoid_penis"
@@ -2011,7 +2167,7 @@ def _fluid_pool(rng, gender=None, site=None, has_penis=False, has_vulva=False,
     生殖液体（genital）55% / 身体液体（bodily）45%，来自拆轴后的两张权重表；
     再按角色能力与场景过滤：无阴茎不写 cum/precum 族，无外阴不写 vaginal 族，
     口部场景只留唾液，肛交场景保留 anal_fluids。过滤后为空回落旧 fluids 五词。
-    cum_in_vagina 这类以 cum 开头的词也要求外阴；breast 族要求胸在场。
+    ver0.54：cum_in_vagina 这类以 cum 开头的词也要求外阴；breast 族要求胸在场。
     """
     gw = P.get("fluids_genital_weights") or {}
     bw = P.get("fluids_bodily_weights") or {}
@@ -2123,8 +2279,8 @@ def _pov_penetration_site(rng, P, role, subject_gender, viewer_gender, cloth_mod
     w_other = P.get("pov_site_weights_no_vulva") or {
         "oral_penetration": 0.25, "anal_penetration": 0.75}
     if role == "receiving_pov":
-        # receiving 时主体（画面里那位）是贯穿方，部位词会落在主体身上。
-        # 男主体写 vaginal 会被模型画成有阴道（herm 化），排除 vaginal。
+        # ver0.54 P0-B：receiving 时主体（画面里那位）是贯穿方，部位词会落在主体身上。
+        # 男主体写 vaginal 会被模型画成有阴道（herm 化，男主体实测），排除 vaginal。
         if subject_gender == "male":
             return _wpick(rng, w_other) or "anal_penetration"
         receiver = "female" if viewer_gender == "female_pov" else "male"
@@ -2144,7 +2300,7 @@ def _pov_penetration_site(rng, P, role, subject_gender, viewer_gender, cloth_mod
 
 
 def _pov_pair_tag(role, subject_gender, viewer_gender):
-    """配对标签矩阵（方向 × 主体性别 × 观者性别）；两头性别不明就不写。"""
+    """ver0.54 P0-B：配对标签矩阵（方向 × 主体性别 × 观者性别）；两头性别不明就不写。"""
     vg = ("female" if str(viewer_gender).startswith("female")
           else "male" if str(viewer_gender).startswith("male") else "")
     sg = {"male": "male", "female": "female",
@@ -2327,8 +2483,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
                  style_allow=None, style_must=None, pov_force=None,
                  pov_must=None, pov_forbid=None, species_must=None,
                  species_forbid=None, eye_roll_force=False,
-                 cam_force=None, cam_ban=None, cam_aux_force=None,
-                 cam_aux_ban=None):
+                 cam_force=None, cam_ban=None):
     rng = random.Random(seed)
     theme_name = _pick_theme(rng)
     th = THEMES[theme_name]
@@ -2410,7 +2565,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
 
     gw = P["solo_gender_weights"]
     if gender_allow:
-        # 性别门在抽签前就生效，而不是抽完再被 40 种子碰运气筛掉。
+        # ver0.54 P0-A：性别门在抽签前就生效，而不是抽完再被 40 种子碰运气筛掉。
         _gw = {k: v for k, v in gw.items() if k in set(gender_allow)}
         if _gw:
             gw = _gw
@@ -2427,6 +2582,15 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         _gw_nf = {k: v for k, v in gw.items() if k != "futa"}
         if _gw_nf:
             gw = _gw_nf
+    if HOT_ENABLED:
+        # 61B HOT：性别树=低热度（p25 以下）不进 HOT；其余按 sqrt(posts/median) 热力加权。
+        _gw_hot = {}
+        for _gk, _gv in gw.items():
+            _hw = _hot_weight("gender", _gk)
+            if _hw is not None:
+                _gw_hot[_gk] = max(0.0, float(_gv)) * _hw
+        if _gw_hot:
+            gw = _gw_hot
     gender = rng.choices(list(gw), weights=[gw[k] for k in gw])[0]
     sp_row = _pick_species(rng, species)
     sp = sp_row["_v"] if sp_row else "anthro"
@@ -2458,6 +2622,13 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
             hint = {k: v for k, v in hint.items() if k in ("male", "female")}
         if _pov_force_ok and "futa" in hint:
             hint = {k: v for k, v in hint.items() if k != "futa"}
+        if HOT_ENABLED and hint:
+            _hh = {}
+            for _hk, _hv in hint.items():
+                _hw = _hot_weight("gender", _hk)
+                if _hw is not None:
+                    _hh[_hk] = max(0.0, float(_hv)) * _hw
+            hint = _hh
         if hint:
             gender = rng.choices(list(hint), weights=[hint[k] for k in hint])[0]
     fem_present = gender in P["female_present_genders"]   # gynomorph/futa 呈现 female
@@ -2481,7 +2652,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
             pass
         else:
             forbid.add(P["mane_word"])
-        # 特征槽收窄：只留决定性外观（体色 / 花纹 / 结构）。
+        # 特征槽 2026-12-11 收窄：只留决定性外观（体色 / 花纹 / 结构）。
         # 体色轴：body 是总称，下分 skin / fur，scales / feathers 另起一套——
         # 物种池带「默认体色」时以物种为准（北极熊要白、臭鼬要黑白条纹），没标就按
         # 「体表」取同族随机色（蛇拿 green_scales，不会拿到 green_fur）。
@@ -2620,7 +2791,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     if (fem_present or build in ("slim", "skinny", "athletic")) and rng.random() < P.get("small_waist_prob", 0.0):
         body.append("small_waist")
     body = [w for w in body if w]
-    # 身份词：himbo/bimbo/daddy/mommy 在 e621 是无效词/消歧页，
+    # 身份词：用户要 himbo/bimbo/daddy/mommy，但它们在 e621 是无效词/消歧页，
     # 只能写视觉等价真词（himbo→barazoku、mommy→older_female…）；性别门不过就不出。
     ident = _wchoice(rng, P.get("identity_weights") or {})
     if ident and gender not in (P.get("identity_gender") or {}).get(ident, []):
@@ -2634,10 +2805,10 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
                 continue
             if t not in body and t not in features:
                 body.append(t)
-    # 自带 body 时仍要过 fat/abs 互斥
+    # 用户卡自带 body 时仍要过 fat/abs 互斥
     if body and any(b in BODY_FAT for b in body) and any(b in BODY_MUSC for b in body):
         body = [b for b in body if b in BODY_FAT][:1]
-    # 体量档：gigantic 为本地实测（词库 cat=3，属有意例外）；
+    # 体量档（批次二）：gigantic 为本地实测规则（词库 cat=3，属有意例外）；
     # overweight 已由 fat/plump 别名归一产出，这里不重复造词。
     sw = P.get("body_scale_weights") or {}
     if sw:
@@ -2676,7 +2847,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     # mb06111：表情与性格从「视线」拆出各占一槽
     expr = []
     if rng.random() < P.get("expression_prob", 0.0):
-        _e = _wpick(rng, P.get("expression_tags") or {})
+        _e = _wpick(rng, P.get("expression_tags") or {}, "expression")
         if _e:
             expr = [_e]
     # 眼部抽取：eye_tags 不再只做面板门，按权重进「表情」槽
@@ -2688,7 +2859,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     # 都属动作词，统一走动作槽；不再有单独的「性格」槽。
     _trait_act = ""
     if rng.random() < P.get("action_trait_prob", 0.0):
-        _trait_act = _wpick(rng, P.get("action_trait_tags") or {}) or ""
+        _trait_act = _wpick(rng, P.get("action_trait_tags") or {}, "action") or ""
     # 口部三分（+）：open 35% / closed 30% / licking lips 35%；
     # tongue out、blep 是可选捆绑，不是强制——open 不必然带 tongue out。
     # 主题 act 里若含视线词（如 街拍 looking at viewer / 森林 looking back），
@@ -2737,7 +2908,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     shot = rng.choice(SHOT)
     if shot in P.get("close_shots", []):
         acts = [a for a in acts if a not in P.get("movement_actions", [])] or acts
-    # ⑥动作：有 pose 就必须有一个「真动作」ing 词（与机审 C07 相同规则）
+    # ⑥动作：有 pose 就必须有一个「真动作」ing 词（compose/noise 规则同机审 C07）
     _compose = set(P.get("compose") or [])
     _noise = set(P.get("noise_suffix") or [])
     def _is_action(t):
@@ -2748,7 +2919,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         # ver0.58：ing 兜底动作按权重取；stretching 刻意降权（默认 1.0）
         _iw = P.get("ing_action_weights") or {}
         _w = {w: max(0.0, float(_iw.get(w, 1.0))) for w in pool}
-        return _wpick(rng, _w)
+        return _wpick(rng, _w, "action")
 
     def _ing_fallback_pool():
         # ver0.60 r5：补位池不再只从 ing_actions(6) 采样（那会把池限制成 2 个词），
@@ -2763,6 +2934,8 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         _out = []
         for _w in _cands:
             if _w in _mv or _w in _tr or not _is_action(_w):
+                continue
+            if _is_solo_multi_tag(_w):
                 continue
             if _w not in _out:
                 _out.append(_w)
@@ -2897,14 +3070,11 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     if _ev and _ev not in acts:
         acts.append(_ev)
     _cam_force = _view_norm(cam_force) if cam_force else None
-    _aux_force = _view_norm(cam_aux_force) if cam_aux_force else None
     _cam_bans = {_view_norm(x) for x in (cam_ban or ()) if str(x).strip()}
-    _aux_bans = {_view_norm(x) for x in (cam_aux_ban or ()) if str(x).strip()}
     _cam_pool = ({k: v for k, v in (P.get("camera") or {}).items()
                   if str(k).lower() not in _cam_bans}
                  if isinstance(P.get("camera"), dict) else {})
     cam = (_wpick(rng, _cam_pool) if _cam_pool else rng.choice(CAMERA))
-    cam_aux = ""
     pov = False
     _pov_ok = bool(nsfw or not P.get("pov_requires_nsfw", True))
     if gender == "futa":
@@ -2917,26 +3087,17 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
             _want_pov = False
         else:
             _want_pov = bool(_pov_ok and _pov_roll < P.get("pov_prob", 0.0))
-        # ver0.56 补丁 5：明确指定视角词时不让自动 POV 吞掉视角槽
-        if (_cam_force or _aux_force) and pov_force is not True and not pov_must:
+        # 2026-12-25：机位/视角合并单槽；明确指定视角词时不让自动 POV 吞掉
+        if _cam_force and pov_force is not True and not pov_must:
             _want_pov = False
         if _want_pov:
             cam = P["pov_camera"]       # POV：观者是人类，跨种标签写 human on anthro；只在 NSFW 分支
             pov = True
-    # C 档靠「布下证据」成立，rear_view 看不到正面/侧面轮廓 → 换机位
+    # C 档靠「布下证据」成立，rear_view 看不到正面/侧面轮廓 → 换机位（规则）
     if cloth_mode == "clothed" and cam == "rear_view":
         cam = rng.choice(["front_view", "from_side"])
     if _cam_force and not pov and gender != "futa":
         cam = _cam_force
-    # 辅助视角独立于主朝向抽取；POV 有 first_person_view，不写辅助视角。
-    if not pov:
-        if _aux_force and _aux_force not in _aux_bans:
-            cam_aux = _aux_force
-        else:
-            _aux_pool = {k: v for k, v in (P.get("camera_aux") or {}).items()
-                         if str(k).lower() not in _aux_bans}
-            if _aux_pool and rng.random() < P.get("camera_aux_prob", 0.0):
-                cam_aux = _wpick(rng, _aux_pool) or ""
     # POV 下的 looking_down/up 会被读成俯/仰机位——
     # 第一人称机位没有写 high-angle/low-angle 时，模型会拿它们自动补 from below，
     # 机位被「无效化」。竖直类视线词一律剔除，回落到平视。
@@ -3032,12 +3193,13 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
             # 人类不吃触手主题的解剖附加；否则 human 会带 back_tentacles 之类。
             ekey = ""
         if ekey == "tentacles":
-            # NSFW 走统一细节包（类型/动作/部位/缠绕/束缚），不再固定 goo_tentacles
+            # 2026-12-15 修：NSFW 走统一细节包（类型/动作/部位/缠绕/束缚），不再固定 goo_tentacles
             if nsfw:
                 _has_p_pack = any("penis" in w for w in organs)
                 _pack_breast = ("busty_feral" in organs) or (
                     form != "feral" and gender in P.get("female_present_genders", []))
-                for _tx in _tentacle_nsfw_pack(rng, has_vulva=fem_present,
+                _pack_vulva = gender in (P.get("pov_vulva_genders") or ["female", "futa"])
+                for _tx in _tentacle_nsfw_pack(rng, has_vulva=_pack_vulva,
                                                has_breast=_pack_breast,
                                                has_penis=_has_p_pack, cloaca=_cloaca,
                                                legless=_legless):
@@ -3117,7 +3279,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
                             organs.append("balls")
                             organs.append("huge_balls")
         elif ekey == "bdsm":
-            # BDSM 主题——配件以 collar 为主，加束缚/姿态词；
+            # BDSM 主题——配件以已记录的 collar 为主，加束缚/姿态词；
             # 只做少量扩充（wiki：sub 常见戴 collar；支配/臣服靠权力差成立，不堆梗）。
             if rng.random() < P.get("solo_bdsm_accessory_prob", 0.9):
                 _acc = _wpick(rng, P.get("solo_bdsm_accessories") or {})
@@ -3209,6 +3371,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     # 部位/深度词归动作槽末尾（动作/体位词之后）。
     pov_front, pov_view = [], []
     pov_head = []
+    pov_cam_extra = []
     pick1 = ""
     if pov:
         _pm = set(pov_must or ())
@@ -3239,15 +3402,8 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
                        else rng.choice(CAMERA)) or "front_view"
                 if _cam_force and gender != "futa":
                     cam = _cam_force
-                if _aux_force and _aux_force not in _aux_bans:
-                    cam_aux = _aux_force
-                else:
-                    _aux_pool2 = {k: v for k, v in (P.get("camera_aux") or {}).items()
-                                  if str(k).lower() not in _aux_bans}
-                    if _aux_pool2 and rng.random() < P.get("camera_aux_prob", 0.0):
-                        cam_aux = _wpick(rng, _aux_pool2) or ""
         else:
-            # 配对方向跟着角色走：receiving = 主体进入观者，主体在语境上是
+            # 配对方向跟着角色走（ver0.54 P0-B）：receiving = 主体进入观者，主体在语境上是
             # 主动方，配对写 anthro_penetrating_human；penetrating 才是 human_on_anthro。
             # legless（serpentine / naga 等蛇形）不写 human_on_anthro /
             # anthro_penetrating_human 这类配对定性——SDXL 会据此补出双腿，导致 legless 失效。
@@ -3325,12 +3481,14 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
             _pov_oral_sub = ""
             _pov_oral_seq = []
             _pov_av_seq = []
+            _pov_nonoral_pen = False
             # ver0.57：POV 一律要有贯穿部位（oral/anal/vaginal 三选一；cloaca 角色 cloacal）；
             # taur POV 不豁免；不再依赖深度抽签（深度仍按 pov_depth_prob 抽）。
             if (nsfw
                     and not any(a in _POV_SITE_SKIP for a in acts)):
                 _site = _pov_penetration_site(rng, P, role, gender, _vg, cloth_mode, cloaca=_cloaca)
                 _ptag = _pov_pair_tag(role, gender, _vg)
+                _pov_nonoral_pen = (str(_site) != "oral_penetration")
                 if _pov_lesbian:
                     # 女/女 POV 的贯穿方（主体）补 strapon 道具前置，
                     # 部位词改用 strapon_in_*（与 duo 女/女同源）。
@@ -3360,7 +3518,19 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
                     else:
                         _ostage = _wpick(rng, P.get("pov_oral_stage_weights") or {}) or "prodding"
                     _pov_depth_tag = ""
-                    if _ostage == "prodding":
+                    if _pov_lesbian:
+                        # 用户 item 10 femalepov：女/女 strapon POV 的口交动作不得用
+                        # fellatio / deep_throat / irrumatio 等「阴茎专属」词；改用 strapon_fellatio。
+                        _st_oral_tag = P.get("pov_strapon_oral_tag") or "strapon_fellatio"
+                        if _ostage == "prodding":
+                            _pov_oral_seq = [_um, _st_oral_tag]
+                        elif _ostage == "shallow":
+                            _pov_oral_seq = [_um, "oral_penetration", _st_oral_tag, "shallow_penetration"]
+                        else:
+                            _pov_oral_seq = [_um, "oral_penetration", _st_oral_tag]
+                            if not _has_depth(acts):
+                                _pov_oral_seq.append("deep_penetration")
+                    elif _ostage == "prodding":
                         _ps = _wpick(rng, P.get("pov_oral_prodding_weights") or {}) or "penis_lick"
                         _pov_oral_seq = [_um, _ps]
                     elif _ostage == "shallow":
@@ -3436,6 +3606,23 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
                 _pov_kinks.append(_kt)
         # cam=first_person_view 属 POV 视角词：放在前置串之后、观者/角色词之前。
         pov_head = list(pov_front) + ([cam] if cam else []) + list(pov_view) + _pov_kinks
+    if pov and form == "taur" and _pov_nonoral_pen and nsfw:
+        # taur 身型在正面且无低角度时会被画布画成双足 anthro。
+        # POV 的非 oral 贯穿只允许：rear_view + from_behind_position，或 front_view + low-angle_view。
+        _tp_rear_ok = ("rear_view" not in _cam_bans)
+        _tp_front_ok = ("front_view" not in _cam_bans and "low-angle_view" not in _cam_bans)
+        if _tp_rear_ok or _tp_front_ok:
+            if _tp_rear_ok and _tp_front_ok:
+                _tp_front = rng.random() < P.get("taur_pov_front_prob", 0.5)
+            else:
+                _tp_front = bool(_tp_front_ok)
+            if _tp_front:
+                pov_cam_extra = list(P.get("taur_pov_front_views") or ["front_view", "low-angle_view"])
+            else:
+                pov_cam_extra = list(P.get("taur_pov_rear_views") or ["rear_view"])
+                _tp = P.get("taur_pov_rear_position") or "from_behind_position"
+                if _tp and _tp not in acts:
+                    acts.append(_tp)
     # legless 的 POV 配对兜底清理（包括约束里带进来的配对词）。
     if _legless and pov_head:
         pov_head = [t for t in pov_head if t not in POV_PAIR_TAGS]
@@ -3446,6 +3633,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         acts = [w for w in (_to_cloaca_tag(a) for a in acts) if w]
         organs = [w for w in (_to_cloaca_tag(o) for o in organs) if w]
         fluids = [w for w in (_to_cloaca_tag(f) for f in fluids) if w]
+    acts = _hot_filter_tags(acts, "action")
     # serpentine/legless 不写腿部动作（standing/kneeling/…），
     # 否则 SDXL 会按动作词补出两条腿，出现「蛇尾 + 双脚」的解剖错误。
     if _legless:
@@ -3462,6 +3650,8 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     if _mk:
         acts = [a for a in acts if a not in _MOODS or a == _mk]
         expr = [e for e in expr if e not in _MOODS or e == _mk]
+    # ver0.61 批4：solo 最终动作清扫（主题/兜底/约束修补来源都收口，多人类标签不进单人图）
+    acts = [a for a in acts if not _is_solo_multi_tag(a)]
     if form == "feral" and not acts:
         # 回归兜底：feral 主题动作被 feral_forbid 清空、或兜底 smiling 被情绪互斥删掉时，补一个非情绪 ing 动作
         _fpool = [w for w in (P.get("feral_ing_fallback_actions") or ["smiling", "stretching"])
@@ -3518,7 +3708,24 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     if rng.random() < P["state_prob"]:
         pool_state = _state_pool(by, nsfw, acts, cloaca=_cloaca)
         pool_state = list(pool_state) + _after_pool(by, nsfw, acts, cloaca=_cloaca)
-        pick = rng.choice(pool_state) if pool_state else None
+        if HOT_ENABLED and pool_state:
+            # 61B HOT：after_* 属动作树「行为之后」分支——低热不进、合格按热度加权；
+            # 普通状态词（blush/sweat…）不属于五树，保持等权不动。
+            _atags = ((_hot_data().get("trees") or {}).get("action") or {}).get("tags") or {}
+            _hp, _hw = [], []
+            for _ps in pool_state:
+                if _ps in _atags:
+                    _ww = _hot_weight("action", _ps)
+                    if _ww is None:
+                        continue
+                    _hp.append(_ps)
+                    _hw.append(_ww)
+                else:
+                    _hp.append(_ps)
+                    _hw.append(1.0)
+            pick = rng.choices(_hp, weights=_hw)[0] if _hp else rng.choice(pool_state)
+        else:
+            pick = rng.choice(pool_state) if pool_state else None
         if pick == "glistening":
             pick = _glisten_word(rng, gender, organs, body, features, form=form)
         if pick and str(pick).startswith("after_"):
@@ -3539,6 +3746,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         state = [pick] if pick else []
     if _cloaca and state:
         state = [w for w in (_to_cloaca_tag(s) for s in state) if w]
+    state = _hot_filter_tags(state, "action")
     # 总体液体通名：只进气液，绝不进媒介
     if nsfw and cloth_mode != "clothed" and rng.random() < P.get("fluid_umbrella_prob", 0.0):
         _kept_slither = "slithering" in fluids
@@ -3576,9 +3784,10 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         light = [w for w in light if (w not in _loc) or (w in scene_fg)]
     light = _filter_indoor(light, scene_indoor)
     media = list(th.get("media") or [])
-    if (not media) or rng.random() < P.get("media_reroll_prob", 0.30):
+    if rng.random() < P.get("media_reroll_prob", 0.30):
         media = _build_media(rng)
     media = _season_filter(scene, media)
+    media = media + _build_particle_fx(rng)
     # ver0.57：室内且场景/媒介无水源时不出 wet 状态
     _w_indoor = (scene_indoor is True) or (_scene_is_indoor(scene) is True)
     if state == ["wet"] and _w_indoor:
@@ -3624,7 +3833,9 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         else:
             light = ["sunlight"]
 
-    fg, fg_occl = list(optics), False
+    # 前景遮挡物（curtains 等）是内容词，必须排在景深/动态范围这类光学效果词之前，
+    # 不允许出现 `depth of field,curtains` 这种遮挡物落在景深后面的错位。
+    fg_occl_words, fg_occl = [], False
     if rng.random() < P.get("foreground_prob", 0.25):
         _pool = P.get("foreground_occluders") or {}
         if scene_fg is not None:
@@ -3632,9 +3843,10 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         if scene_indoor is not None:
             _pool = {w: c for w, c in _pool.items() if _bg_ok(w, scene_indoor)}
         _oc = _wpick(rng, _pool)
-        if _oc and _oc not in fg:
-            fg.append(_oc)
+        if _oc and _oc not in fg_occl_words:
+            fg_occl_words.append(_oc)
             fg_occl = True
+    fg = fg_occl_words + list(optics)
     # 气体：等场景/光/前景都定下来再抽，且火源或户外直接禁用。
     # 火、火把、营火、余烬会与 fog/steam/cloud 打架；户外背景同理。
     # 气体只保留配件词，fart/gas 已移到动作槽。
@@ -3719,6 +3931,91 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
                 shot = "wide shot"
             else:
                 shot = rng.choice([x for x in SHOT if x != "close up"])
+    # 2026-12-25：机位/景别/口型/状态冲突收口
+    def _is_front_organ(w):
+        x = str(w).strip().lower()
+        return ("vulva" in x) or ("clitoris" in x) or ("camel_toe" in x)
+
+    def _is_lower_body(w):
+        x = str(w).strip().lower()
+        if not x:
+            return False
+        if _is_front_organ(x):
+            return True
+        toks = set(re.split(r"[^a-z0-9]+", x))
+        if toks & {"penis", "balls", "ball", "testicle", "testicles", "scrotum",
+                   "anus", "anal", "butt", "asshole", "vagina", "genital", "genitalia",
+                   "erection", "cum", "precum", "pussy"}:
+            return True
+        return x in {"genital_outline", "erection_under_clothing", "presenting",
+                     "spread_legs", "spread_butt", "spread_anus", "bent_over", "ass_up",
+                     "legs_up", "spread_slit", "presenting_anus", "presenting_hindquarters",
+                     "arse", "buttplug", "anal_beads"}
+
+    _front_act = [a for a in acts if str(a).strip().lower() in _SOLO_NSFW_ACT_VULVA
+                  or _is_front_organ(a)]
+    _front_org = [o for o in organs if _is_front_organ(o)]
+    if cam == "rear_view" and not pov and (_front_act or _front_org):
+        _can_switch = (not _cam_force) and (gender != "futa")
+        if _can_switch:
+            _newcam = "front_view"
+            if _newcam in _cam_bans:
+                _newcam = "from_side" if "from_side" not in _cam_bans else _newcam
+            cam = _newcam
+            if cam in ("front_view", "from_side"):
+                _bk2 = {"looking back", "looking_back_at_viewer", "glancing_back"}
+                gaze = [g for g in gaze if g not in _bk2] or ["looking at viewer"]
+        else:
+            acts = [a for a in acts if a not in _front_act]
+            organs = [o for o in organs if not _is_front_organ(o)]
+            if nsfw and not acts:
+                acts.append("presenting")
+    # upper body 看不到下半身：有下半身器官/动作时改中景
+    _nsfw_lb_acts = set()
+    for _k in ("action_solo_masturbation", "action_solo_present", "action_solo_toy"):
+        _nsfw_lb_acts |= {str(x).strip().lower() for x in (P.get(_k) or ())}
+    _nsfw_lb_acts -= {"presenting_breasts", "autotitfuck"}
+    _has_lb = any(_is_lower_body(w) for w in list(organs) + list(acts) + list(cloth)) \
+        or any(str(a).strip().lower() in _nsfw_lb_acts for a in acts)
+    if shot == "upper body" and _has_lb and not pov:
+        shot = "cowboy shot" if "cowboy shot" in SHOT else "wide shot"
+    # 口腔动作与 mouth closed 互斥（autocunnilingus + mouth closed；
+    # 用户 item 10 femalepov：POV/fellatio/deep_throat/oral_penetration 下也不得留 mouth closed / blep）
+    _oral_self = {"autofellatio", "autocunnilingus", "autocloacalingus", "oral_masturbation"}
+    _oral_any = _oral_self | {"oral", "fellatio", "deep_throat", "irrumatio", "cunnilingus",
+                              "rimming", "oral_penetration", "strapon_fellatio", "sucking",
+                              "penis_lick", "kissing_penis", "holding_in_mouth", "mouth_play",
+                              "suckling", "tentacle_fellatio", "tentacle_in_mouth",
+                              "oral_vore", "imminent_oral_vore", "mouth_shot", "penis_in_mouth"}
+    _acts_l = {str(a).strip().lower() for a in acts}
+    _has_self_oral = bool(_acts_l & _oral_self)
+    if _acts_l & _oral_any:
+        _ne = []
+        for _e in expr:
+            _le = str(_e).strip().lower()
+            if _le == "mouth closed":
+                if _has_self_oral and "open mouth" not in _ne and "open mouth" not in expr:
+                    _ne.append("open mouth")
+                continue
+            if _le == "blep":
+                continue
+            _ne.append(_e)
+        expr = _ne
+    # 自慰/自口交不是「sex 之后」
+    if "after_sex" in acts and any(
+            ("masturbat" in str(a).lower()) or (str(a).strip().lower() in _oral_self)
+            or (str(a).strip().lower() in _SOLO_NSFW_ACT_VULVA)
+            or ("self" in str(a).lower()) for a in acts):
+        acts = [a for a in acts if a != "after_sex"]
+    # 双手自慰需要双手；被触手缠臂/束缚时不得并存（种子 71476203）
+    _arm_restrain = {"restrained_by_tentacles", "tentacle_around_arm", "hands_behind_back",
+                     "bound_wrists", "bound_arms", "arms_behind_back", "straitjacket"}
+    _hand_need = {"two-handed_masturbation", "fingering_self", "autofisting", "spread_vulva",
+                  "spread_anus", "spreading", "toying_self", "sex_toy_insertion", "dildo",
+                  "vibrator", "buttplug", "anal_beads", "magic_wand", "improvised_sex_toy"}
+    _acts_l2 = {str(a).strip().lower() for a in acts}
+    if _acts_l2 & _arm_restrain:
+        acts = [a for a in acts if str(a).strip().lower() not in _hand_need]
     spec = {
         "数量": ["solo"],
         "物种": _species_tags,
@@ -3736,10 +4033,9 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         "动作": [a for a in acts if a],
         # POV 时 first_person_view 放在 POV 段最前，机位槽留空；
         # 非 POV 保持原有机位槽。
-        "机位": [] if pov else [cam],
+        "机位": (list(pov_cam_extra) if pov_cam_extra else ([] if pov else [cam])),
         "POV": pov_head if pov else [],
         "景别": [shot] if shot else [],
-        "辅助视角": [] if (pov or not cam_aux) else [cam_aux],
         "表情": expr,
         "状态": state,
         "画风": [style_key] if style_key else [],
@@ -3830,7 +4126,9 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     corpus = A.load_corpus_index()
     prompt, used = A.assemble(spec, idx)
     _p0 = prompt
-    prompt, spec = _cap_super(prompt, spec)
+    _sv_acts = {str(a).strip().lower() for a in (spec.get("动作") or [])}
+    prompt, spec = _cap_super(prompt, spec,
+                              prefer=("gigantic_penis",) if "cock_vore" in _sv_acts else None)
     if prompt != _p0:
         prompt, used = A.assemble(spec, idx)
     prov = A.provenance(used, idx, corpus)
@@ -3863,11 +4161,11 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
 
 
 def _effect_ok(word, has_breast=False, has_vulva=False, has_penis=False, has_tail=True):
-    """动作词必须落在场上的解剖上——男性在场不写 breast/pussy 族。
+    """ver0.54：动作词必须落在场上的解剖上——男性在场不写 breast/pussy 族。
 
-    female/female 双人：场上没有阴茎时不写 penis/balls 族动作词
+    2026-12-15 修（female/female 双人）：场上没有阴茎时不写 penis/balls 族动作词
     （touching_balls / touching_penis / holding_balls 等）。
-    没有尾巴的物种不写 tail 族效果词。
+    2026-12-16：没有尾巴的物种不写 tail 族效果词。
     """
     w = str(word).lower()
     if "breast" in w and not has_breast:
@@ -3927,7 +4225,7 @@ def _effect_word(rng, P, nsfw, has_breast=False, has_vulva=False, has_penis=Fals
 
 
 def _wrap_pool(has_breast=False, has_penis=True):
-    """触手缠绕池：没有胸/阴茎在场就剔掉对应部位词（feral）。"""
+    """触手缠绕池：没有胸/阴茎在场就剔掉对应部位词（ver0.54； feral）。"""
     pool = P.get("tentacle_nsfw_wrap") or {}
     return {k: v for k, v in pool.items()
             if (has_breast or ("breast" not in k.lower() and "nipple" not in k.lower()))
@@ -3936,7 +4234,7 @@ def _wrap_pool(has_breast=False, has_penis=True):
 
 def _tentacle_nsfw_pack(rng, has_vulva=False, has_breast=False, has_penis=True, cloaca=False,
                         legless=False):
-    """触手 NSFW 细节包——类型不再固定 goo_tentacles，且必带具体部位词。
+    """2026-12-15 修：触手 NSFW 细节包——类型不再固定 goo_tentacles，且必带具体部位词。
 
     类型：goo_tentacles / penis_tentacles / tentacle_ovipositor（带 oviposition）。
     动作后按动作补 tentacle_in_*；缠绕按概率抽，既没部位也没缠绕时兜底给一个缠绕，
@@ -3963,7 +4261,11 @@ def _tentacle_nsfw_pack(rng, has_vulva=False, has_breast=False, has_penis=True, 
         for ot in (P.get("tentacle_ovipositor_tags") or ["oviposition"]):
             if ot and ot not in out:
                 out.append(ot)
-    _act = _wpick(rng, P.get("tentacle_nsfw_actions") or {})
+    _taw = dict(P.get("tentacle_nsfw_actions") or {})
+    if not has_penis:
+        # tentaclejob / tentacle_fellatio 依 e621 wiki 都作用于阴茎，无阴茎角色不得出
+        _taw = {k: v for k, v in _taw.items() if k not in ("tentaclejob", "tentacle_fellatio")}
+    _act = _wpick(rng, _taw)
     if _act:
         out.append(_act)
     _site = ""
@@ -4023,7 +4325,7 @@ def _artist_pool(pool=None):
 def _artist_anchor(rng, P, style="", gender="", forbid=None):
     # 3D/写实不启用画师；仅 2D/厚涂启用。
     # 内置画师一律等概率，取消性别池分流（发布版自定义画师走 overlay 触发率）。
-    # 画师禁项在抽样阶段就过滤（此前 `by X` 塞进 prompt 后整词匹配不到
+    # 2026-12-15 修：画师禁项在抽样阶段就过滤（此前 `by X` 塞进 prompt 后整词匹配不到
     # 裸名 X，禁了画师仍会出；且树里只列前 30 个，池里其余画师根本禁不掉）。
     if style not in ("2D", "厚涂"):
         return ""
@@ -4053,7 +4355,7 @@ def _species_color(row, rng=None):
 
 
 def duo_relation_keys():
-    """双人可用配对：双方性别都在 duo_genders 内（herm 不进双人）。"""
+    """双人可用配对：双方性别都在 duo_genders 内（herm 不进双人，用户 2026-12-11 定）。"""
     allowed = set(P["duo_genders"])
     return [k for k in P["duo_relation_weights"]
             if all(g in allowed for g in k.split("_", 1))]
@@ -4109,7 +4411,7 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
             pool_rows = _pr
 
     rel_keys = duo_relation_keys()
-    # LGBT 主题只配非直配（男女之外的关系）；主题被禁止时双人只留男女。
+    # 2026-12-15：LGBT 主题只配非直配（男女之外的关系）；主题被禁止时双人只留男女。
     _lgbt_ban = bool(theme_ban and "lgbt" in theme_ban)
     if _lgbt_ban:
         _rk = [k for k in rel_keys if k == "male_female"]
@@ -4121,7 +4423,7 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
         if _rk:
             rel_keys = _rk
     if gender_allow:
-        # 禁止的性别不进配对池（禁三性别 → 只剩 male/male）。
+        # ver0.54 P0-A：禁止的性别不进配对池（禁三性别 → 只剩 male/male）。
         _rk = [k for k in rel_keys if all(g in set(gender_allow) for g in k.split("_", 1))]
         if _rk:
             rel_keys = _rk
@@ -4185,12 +4487,14 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
     _fem_only = set(P.get("duo_female_bottom_positions") or [])
     _fem_bottom = gb in P.get("female_present_genders", [])
     _pos_pool = {k: w for k, w in _pw.items() if not (k in _fem_only and not _fem_bottom)}
+    if HOT_ENABLED:
+        _pos_pool = _hot_scaled(_pos_pool, "action")
     position = rng.choices(list(_pos_pool), weights=list(_pos_pool.values()))[0]
     # rimming 只用背向体位：正面/倒立类插入姿势会把舔肛读成性交
     if site == P.get("duo_rimming_tag", "rimming"):
         _rp = P.get("duo_rimming_positions") or {}
         if _rp:
-            position = _wchoice(rng, _rp)
+            position = _wchoice(rng, _rp, "action")
     # 体量先验：A 块写 "larger ..."、B 块写 "smaller ..."，所以 A 的物种必须真的不比 B 小；
     # 男体（male/gynomorph）× female 时严格更大，否则 07 实例的「狼×兔」那种体型关系会被物种先验反转
     # （seed 4 熊当 smaller female、犬当 larger male，模型把体型词按视觉体量错绑）。
@@ -4198,7 +4502,7 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
     bulk = lambda r: _ov.get(r["_v"], P["species_bulk"].get((r.get("类群") or "").strip(), 1))
     # 一律严格：A 的物种体量必须大于 B（B 不取最高档），否则 "larger/smaller" 会被物种先验压回去
     # 体色要求「主要颜色不同」：同一主色（如 equine/shark 都是 brown）会被模型并成一个身体
-    # 褐 vs 浅褐、橙 vs 红这种同族不同色可以。
+    # ；褐 vs 浅褐、橙 vs 红这种同族不同色可以（18:45 放宽）。
     main = lambda c: c.split("_")[0]
     # 一律严格：A 物种体量必须大于 B（B 不取最高档）；且两人体色必须不同色系——
     # 同色（如 equine/shark 都是 brown）会被模型并成一个身体。
@@ -4302,7 +4606,7 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
         _pen_word = "big_penis"
     # 阴茎/外阴词不再写死：按前置门 + 类群细支出（-12-12 双人接门）
     _anus_word = (P.get("duo_organ_tags") or {}).get("anus") or "anus"
-    # 计数词只用 duo：1girl/1boy/2boys/2girls 会把画面拉向人类
+    # 计数词只用 duo：1girl/1boy/2boys/2girls 会把画面拉向人类（用户 2026-12-11 17:47）
     counts = P["duo_count_tag"]
 
     # serpentine 只对蛇系物种（snake/cobra/naga）物种启用（蛇形只落在 A 侧）。
@@ -4377,17 +4681,17 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
         _special_pos = (P.get("duo_positions_taur_feral")
                         or {"mounting": 0.4, "belly_riding": 0.3, "doggystyle": 0.3})
     if _special_pos:
-        _p2 = _wpick(rng, _special_pos)
+        _p2 = _wpick(rng, _special_pos, "action")
         if _p2:
             position = _p2
     _fl = []  # 气液，仅 NSFW 分支填
-    # 场上有没有胸/外阴，决定动作词与液体词能不能谈这两个部位。
+    # ver0.54 P0-B：场上有没有胸/外阴，决定动作词与液体词能不能谈这两个部位。
     # 旧逻辑只按角色性别抽词，male/male 会拼出 touching_breast / cum_on_breasts。
     _fem_g = P.get("female_present_genders") or ["female", "gynomorph", "futa"]
     _any_breast = ((_a_form != "feral" and ga in _fem_g)
                    or (_b_form != "feral" and gb in _fem_g))
     _any_vulva = receiver in _fem_g
-    # 「关系块」= 配对词 + 跨物种词 + size difference + 角色关系词。
+    # ver0.56 A：「关系块」= 配对词 + 跨物种词 + size difference + 角色关系词。
     # 从表头后移到互动段：深度/abdominal_bulge 之后，<gender>_penetrated / _racts / incest / kink 之前。
     # bestiality 时配对关系词换成「anthro on feral / feral on taur / feral on feral」。
     _inter_tag = P["duo_interspecies_tag"]
@@ -4464,7 +4768,7 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
                 _bblk.append(_bdd)
         # ④ imminent sex：只写「即将插入/抵着」的 prodding 状态，不写深度
         # ⑤ 器官词：贯穿方给 penis，受体按部位给 vulva / anus（批次五）
-        # 前置门：按贯穿方/受体的性别与类群出
+        # 2026-12-12 接前置门：按贯穿方/受体的性别与类群出
         # humanoid_* / canine_penis / canine_vulva / AC 等；鳞类与鸟类只有单一泄殖腔，
         # 写 cloaca + cloacal_penetration（关系词 penis_in_cloaca）。
         _giver_penis = giver in (P.get("duo_organ_penis_genders") or ["male", "gynomorph"])
@@ -4502,7 +4806,7 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
                     for _vw, _vpr in (P.get("vulva_branch_probs") or {}).items():
                         if rng.random() < _vpr:
                             _vulva_words.append(_vw)
-        # female/female 双人：贯穿方没有阴茎时，插入动作必须有道具前置。
+        # 2026-12-15 修（female/female 双人）：贯穿方没有阴茎时，插入动作必须有道具前置。
         # 默认场景下给贯穿方加 strapon / strapon_harness，互动词用 strapon_in_vagina / strapon_in_ass；
         # vore 会整体改写互动词、tentacles 自带触手贯穿，这两种不叠 strapon。
         _strapon = (not _giver_penis
@@ -4526,7 +4830,7 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
             if _rcv_cloaca:
                 ex = [w for w in (_to_cloaca_tag(x) for x in ex) if w]
             if ex and rng.random() < P.get("duo_imminent_extra_prob", 0.0):
-                inter.append(rng.choice(ex))
+                inter.append(_hot_choice(rng, ex, "action"))
             if _giver_penis:
                 _add(_pen_words)
             elif _strapon:
@@ -4598,11 +4902,14 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
         # bestiality 为双人专用，B 侧 feral（wiki feral.md 的 anthro_on_feral 谱系）。
         if _tw:
             if _ek == "tentacles":
-                # 与单人共用细节包；两方任意一方有外阴即可用阴道部位
-                _has_v = (ga in _fem_g) or (gb in _fem_g) or bool(_vulva_words)
+                # 2026-12-15 修：与单人共用细节包；两方任意一方有外阴即可用阴道部位
+                _tp_vg = P.get("pov_vulva_genders") or ["female", "futa"]
+                _tp_pg = set(P.get("duo_organ_penis_genders") or ["male", "gynomorph"]) | {"futa"}
+                _tp_genders = (giver, receiver, ga, gb)
+                _has_v = any((g in _tp_vg) for g in _tp_genders) or bool(_vulva_words)
                 for _tx in _tentacle_nsfw_pack(rng, has_vulva=_has_v,
                                                has_breast=_any_breast,
-                                               has_penis=bool(nsfw and _giver_penis),
+                                               has_penis=bool(nsfw and any((g in _tp_pg) for g in _tp_genders)),
                                                cloaca=_a_cloaca or _b_cloaca,
                                                legless=_a_legless or _b_legless):
                     if _tx and _tx not in inter:
@@ -4762,9 +5069,10 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
         else:
             light = ["sunlight"]
     media = list(th.get("media") or [])
-    if (not media) or rng.random() < P.get("media_reroll_prob", 0.30):
+    if rng.random() < P.get("media_reroll_prob", 0.30):
         media = _build_media(rng)
     media = _season_filter(scene, media)
+    media = media + _build_particle_fx(rng)
     # 双人气体同样等场景定完再抽；火源/户外/雾汽云禁用。
     _gas = []
     if (nsfw and rng.random() < P.get("gas_prob", 0.0)
@@ -4777,10 +5085,13 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
     # cloaca 侧/受体互动槽不允许残留 anus/anal 相关标签（含主题与触手追加）。
     if _rcv_cloaca:
         inter = [w for w in (_to_cloaca_tag(x) for x in inter) if w]
+    inter = _hot_filter_tags(inter, "action")
     if _a_cloaca:
         a_block = [w for w in (_to_cloaca_tag(x) for x in a_block) if w]
+    a_block = _hot_filter_tags(a_block, "action")
     if _b_cloaca:
         b_block = [w for w in (_to_cloaca_tag(x) for x in b_block) if w]
+    b_block = _hot_filter_tags(b_block, "action")
     # legless 侧禁 butt 类器官/动作/道具残留（含互动槽兜底）
     if _legless_any:
         inter = [w for w in inter if not _is_butt_tag(w)]
@@ -4808,13 +5119,16 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
         a_block = [w for w in a_block if str(w).strip().lower() not in _sweep]
         b_block = [w for w in b_block if str(w).strip().lower() not in _sweep]
         inter = [w for w in inter if str(w).strip().lower() not in _sweep]
-    # 表头只留 duo / duo focus（+ 数量词）；关系块已移入 BREAK 后的互动段
+    # ver0.56 A：表头只留 duo / duo focus（+ 数量词）；关系块已移入 BREAK 后的互动段
     head = ",".join([counts, "duo focus"])
     seg1 = head + ",\n" + ",".join(a_block) + ",\n" + ",".join(b_block)
-    seg3 = [A.QUALITY]
+    # ver0.61 批4：双人 prompt 手写装配也必须吃两枚输出开关——
+    # 权重大关（WEIGHTS_ENABLED）去光位/限时括号权重语法；前置开（PREPEND_QUALITY）
+    # 把 [质量][画师][画风] 三块按原顺序移到主体前，尾部块留在末尾（BREAK 之后）。
+    _lead = [A.QUALITY]
     _ar = _artist_anchor(rng, P, style_key, ga, art_forbid)
     if _ar:
-        seg3.append(_ar)
+        _lead.append(_ar)
     # 双人关系向的 LGBT/骄傲标签：放在既有随机抽取之后，避免改变旧种子的其余输出
     _prp = P.get("duo_pride_prob") or {}
     _pp = _prp.get(rel, _prp.get("default", 0.0))
@@ -4826,21 +5140,39 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
             inter.append(_ptag)
     seg2 = ",".join(inter)
     if style_pair:
-        seg3.append(",".join(style_pair))
-    seg3.append(A.LIGHT_POSITION)
+        _lead.append(",".join(style_pair))
+    _w_on = getattr(A, "WEIGHTS_ENABLED", True)
+    _rest = [A.LIGHT_POSITION if _w_on
+             else "shaded,%s" % getattr(A, "LIGHT_POSITION_TAG", "backlighting")]
     if media:
-        seg3.append("[" + ", ".join(media) + ",::0.35]")
+        _rest.append("[" + ", ".join(media) + ",::0.35]" if _w_on else ",".join(media))
     tail, seen = [], set()
     for t in scene + light + ["blurred background"]:
         if t in seen:
             continue
         seen.add(t)
         tail.append(t)
-    seg3.append(",".join(tail))
+    _rest.append(",".join(tail))
     _fl_line = (",\n" + ",".join(_fl)) if _fl else ""
-    _bp = "BREAK,\n" if getattr(A, "BREAK_ENABLED", True) else ""
-    prompt = (seg1 + ",\n" + _bp + seg2 + _fl_line
-              + ",\n" + _bp + ",\n".join(seg3) + ",")
+    _break_on = getattr(A, "BREAK_ENABLED", True)
+    _bp = "BREAK,\n" if _break_on else ""
+    if getattr(A, "PREPEND_QUALITY", False):
+        _seq = [b for b in _lead if b] + [seg1]
+        if _break_on:
+            _seq.append("BREAK")
+        _inter_block = seg2 + _fl_line
+        if _inter_block:
+            _seq.append(_inter_block)
+        if _break_on:
+            _seq.append("BREAK")
+        _tail_block = ",\n".join(_rest)
+        if _tail_block:
+            _seq.append(_tail_block)
+        prompt = ",\n".join(_seq) + ","
+    else:
+        seg3 = _lead + _rest
+        prompt = (seg1 + ",\n" + _bp + seg2 + _fl_line
+                  + ",\n" + _bp + ",\n".join(seg3) + ",")
 
     spec = {
         "数量": [counts, "duo focus"],
@@ -4859,6 +5191,7 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
         "贯穿方": giver if nsfw else None,
         "受体": receiver if nsfw else None,
         "画风": [style_key] if style_key else [],
+        "画师": [_ar] if _ar else [],
         "场景": scene,
         "光": light,
         "限时": media,
@@ -5040,9 +5373,9 @@ def _cap_super(prompt, spec=None, prefer=None):
     return prompt2, spec
 
 
-# ---- 性别禁项分类 ----
+# ---- 性别禁项分类（ver0.54 P0-A，用户 2026-12-14）----
 # 整词精确匹配只认得出 `female`；同一性别还有 1girl / mature_female / muscular_female /
-# woman 这些写法，禁三性别仍会漏（禁了 female 照样出 female 内容）。
+# woman 这些写法，禁三性别仍会漏（测试记录：禁了 female 照样出 female 内容）。
 # 女性专属解剖词（breast/pussy/vaginal…）在没有女性在场时出现就是 herm 化，单列成解剖类，
 # 只在「整个池子已经没有任何 female 呈现性别」时生效，避免误伤仍允许 gynomorph 的配置。
 _FEMALE_ID_STEMS = frozenset({
@@ -5088,7 +5421,7 @@ def _forbid_hit(chunk, forbid, forbid_tokens, anatomy_ban=False):
     if c in forbid:
         return True
     # 画师锚以 `by <name>` 进 prompt；forbid 里是裸画师名（树叶子），
-    # 不做前缀剥离的话禁了画师也命中不了。
+    # 不做前缀剥离的话禁了画师也命中不了（2026-12-15 修）。
     if c[:3].lower() == "by " and c[3:].strip() in forbid:
         return True
     if forbid_tokens and (_toksel(c) & forbid_tokens):
@@ -5204,7 +5537,6 @@ def _word_slot_map():
          P.get("penis_feats_feline"), P.get("penis_feats_humanoid"), P.get("organ_state"))
     _add("机位", P.get("camera"))
     _add("景别", P.get("shot"))
-    _add("辅助视角", P.get("camera_aux"))
     _add("限时", P.get("media_only_words"), P.get("decor"), P.get("media_word_weights"))
     _add("前景", P.get("foreground_occluders"), ["depth of field", "wide dynamic range", "bokeh"])
     _add("画风", P.get("style_pairs"))
@@ -5379,7 +5711,7 @@ def _repair_prompt(prompt, must, forbid, forbid_tokens=(), anatomy_ban=False, sp
                 if _w_on:
                     lines[_le] = _lt + ",(shaded, %s:0.55)," % _lpn
                 else:
-                    lines[_le] = _lt + ",shaded, %s," % _lpn
+                    lines[_le] = _lt + ",shaded,%s," % _lpn
             if spec is not None and isinstance(spec, dict) and "光位" in spec:
                 spec["光位"] = [_lpn]
             injected.append(w)
@@ -5593,37 +5925,29 @@ def _constrain(fn, seed, verbose, nsfw, constraints):
     must -= _pov_tokens
     forbid -= _pov_tokens
     ft -= _pov_tokens
-    # ver0.56 补丁 5：视角词族互斥 + 别名归一（机位三选一；辅助视角单槽）。
-    _cam_keys = set(_view_camera_keys())
-    _aux_keys = set(_view_aux_keys())
-    if _cam_keys or _aux_keys:
+    # 2026-12-25：机位/视角合并为单槽（dutch_angle 等角度词与主朝向互斥二选一）。
+    _cam_keys = set(_view_camera_keys()) | set(_view_aux_keys())
+    if _cam_keys:
         must = {_view_norm(t) if _view_slot_of(t) else t for t in must}
         forbid = {_view_norm(t) if _view_slot_of(t) else t for t in forbid}
     _cam_must = {t for t in must if str(t).strip().lower() in _cam_keys}
-    _aux_must = {t for t in must if str(t).strip().lower() in _aux_keys}
     _cam_ban = {str(t).strip().lower() for t in forbid
                 if str(t).strip().lower() in _cam_keys}
-    _aux_ban = _view_aux_ban_set(forbid)
+    _cam_ban |= _view_aux_ban_set(forbid)
     _cam_one = _view_pick_priority(_cam_must, P.get("camera") or {})
-    _aux_one = _view_pick_priority(_aux_must, P.get("camera_aux") or {})
-    must -= (_cam_must | _aux_must)
-    _cam_force, _aux_force = None, None
+    must -= _cam_must
+    _cam_force = None
     if _cam_one and _cam_one not in _cam_ban:
         _cam_force = _cam_one
         must.add(_cam_one)
-    if _aux_one and _aux_one not in _aux_ban:
-        _aux_force = _aux_one
-        must.add(_aux_one)
-    # POV 明确必须时 POV 优先：视角词强制作废并从必须项移除（机位/辅助槽为空）
+    # POV 明确必须时 POV 优先：视角词强制作废并从必须项移除（机位槽为空）
     if _pov_force is True or _pov_req:
-        _cam_force, _aux_force = None, None
+        _cam_force = None
         if _cam_one:
             must.discard(_cam_one)
-        if _aux_one:
-            must.discard(_aux_one)
-    # 画风约束走选档阶段（树标签与 prompt token 不同名，整词匹配够不着）。
+    # 画风约束走选档阶段（树标签与 prompt token 不同名，整词匹配够不着）；2026-12-15 修。
     must, forbid, _style_allow, _style_must = _style_plan(must, forbid)
-    # 先把「还能出现哪些性别」算出来再下发——只做整词检查的话，
+    # ver0.54 P0-A：先把「还能出现哪些性别」算出来再下发——只做整词检查的话，
     # female 被禁了 futa/gynomorph 仍可能在抽签里胜出，输出里就带 herm 内容。
     _g_all = [g for g in (P.get("solo_gender_weights") or {}) if g]
     _allow = [g for g in _g_all if g not in forbid]
@@ -5707,8 +6031,7 @@ def _constrain(fn, seed, verbose, nsfw, constraints):
                    pov_must=_pov_must, pov_forbid=_pov_forbid,
                    eye_roll_force=_eyr_force,
                    species_must=_sp_must or None, species_forbid=_sp_forbid or None,
-                   cam_force=_cam_force, cam_ban=_cam_ban,
-                   cam_aux_force=_aux_force, cam_aux_ban=_aux_ban)
+                   cam_force=_cam_force, cam_ban=_cam_ban)
         else:
             d = fn(s, verbose=verbose, nsfw=nsfw,
                    form_deny=_fd, form_must=_fm,
