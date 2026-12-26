@@ -1905,9 +1905,51 @@ def _strip_legless_acts(rng, acts, pov=False, fluids=None):
     return out
 
 
+def _body_lower_sizes(rng, form="anthro", legless=False, rear=False, scale=""):
+    """hips → butt → thighs 是通用体型尺寸（SFW/NSFW 都抽，进「体型」槽）。
+    顺序固定 hips → butt → thighs；feral 无 hips、legless 无 butt、feral/taur/legless 无大腿。
+    概率/尺寸/细节沿用原 build_organs 的 bsize_prob / hips_*_weights / butt_*_weights 规则。"""
+    out = []
+    bp = dict(P.get("bsize_prob") or {})
+    if scale == "gigantic":
+        for _k, _v in ((P.get("scale_up") or {}).get("bsize_prob") or {}).items():
+            bp[_k] = max(bp.get(_k, 0.0), _v)
+    if form != "feral" and rng.random() < bp.get("hips", 0.0):
+        _hs = _scale_up(rng, _wpick(rng, P.get("hips_size_weights") or {}) or "", scale)
+        if _hs:
+            out.append(_hs)
+        _hd = _wpick(rng, P.get("hips_detail_weights") or {})
+        if _hd:
+            out.append(_hd)
+    if not legless:              # ：legless 禁 butt（否则模型补尾巴 / legless 失效）
+        if rear:
+            out.append("butt")
+            if rng.random() < 0.4:
+                _bs = _scale_up(rng, _wpick(rng, P.get("butt_size_weights") or {}) or "", scale)
+                if _bs:
+                    out.append(_bs)
+                _bd = _wpick(rng, P.get("butt_detail_weights") or {})
+                if _bd:
+                    out.append(_bd)
+        elif rng.random() < bp.get("butt", 0.0):
+            _bs = _scale_up(rng, _wpick(rng, P.get("butt_size_weights") or {}) or "", scale)
+            if _bs:
+                out.append(_bs)
+            _bd = _wpick(rng, P.get("butt_detail_weights") or {})
+            if _bd:
+                out.append(_bd)
+    # 大腿：紧跟 butt，没抽到 butt 也照抽；只抽一档尺寸；feral/taur/legless 无大腿组。
+    if not legless and form not in ("feral", "taur"):
+        _ts = _wpick(rng, P.get("thighs_size_weights") or {})
+        if _ts:
+            out.append(_ts)
+    return out
+
+
 def build_organs(rng, gender, grp, rear=False, scale="", form="anthro", sp="", anus_ok=True,
                  legless=False):
-    """器官槽顺序：breasts → belly → hips → butt → 阴茎/balls → vulva → anus。
+    """器官槽顺序：breasts → belly → 阴茎/balls → vulva → anus。
+    hips → butt → 大腿尺寸 是通用体型尺寸（，见 _body_lower_sizes），SFW/NSFW 都抽，归「体型」槽。
 
     尺寸五档 small/big/huge/gigantic/hyper：gigantic_* 在词库是别名或 0 帖，
     但按本地实测（gigantic 生效、hyper 单独不生效）保留，属有意例外。
@@ -1955,7 +1997,7 @@ def build_organs(rng, gender, grp, rear=False, scale="", form="anthro", sp="", a
             if rng.random() < P.get("male_areola_prob", 0.0):
                 org.append("areola")
 
-    # 2) 腰腹胯：belly → hips → butt
+    # 2) 腰腹：belly 仍属器官槽（NSFW 分支）；hips → butt → 大腿 已改为通用体型（_body_lower_sizes），这里不再出。
     bp = dict(P.get("bsize_prob") or {})
     if scale == "gigantic":
         for _k, _v in ((P.get("scale_up") or {}).get("bsize_prob") or {}).items():
@@ -1965,24 +2007,6 @@ def build_organs(rng, gender, grp, rear=False, scale="", form="anthro", sp="", a
         _det = _wpick(rng, P.get("belly_detail_weights") or {})
         if _det:
             org.append(_det)
-    if form != "feral" and rng.random() < bp.get("hips", 0.0):
-        org.append(_scale_up(rng, _wpick(rng, P["hips_size_weights"]) or "", scale))
-        _det = _wpick(rng, P.get("hips_detail_weights") or {})
-        if _det:
-            org.append(_det)
-    if not legless:              # ：legless 禁 butt（否则模型补尾巴 / legless 失效）
-        if rear:
-            org.append("butt")
-            if rng.random() < 0.4:
-                org.append(_scale_up(rng, _wpick(rng, P["butt_size_weights"]) or "", scale))
-                _det = _wpick(rng, P.get("butt_detail_weights") or {})
-                if _det:
-                    org.append(_det)
-        elif rng.random() < bp.get("butt", 0.0):
-            org.append(_scale_up(rng, _wpick(rng, P["butt_size_weights"]) or "", scale))
-            _det = _wpick(rng, P.get("butt_detail_weights") or {})
-            if _det:
-                org.append(_det)
 
     # 3) 生殖器（前置门 animal/humanoid/anatomically_correct → 科属细分）
     _sub = {}
@@ -2750,9 +2774,6 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         _fg = _wchoice(rng, P.get("fat_grades") or {})
         if _fg:
             body = [_fg + ("male" if build_key == "male" else ("female" if build_key == "female" else "intersex"))]
-    shape = _wchoice(rng, P.get("body_shape_weights") or {})
-    if shape and (fem_present or shape not in (P.get("body_shape_female_only") or [])):
-        body.append(shape)
     # 肌肉分级 / musclegut / 胸肌 / 腹肌变种 / 腰胯（wiki: 肌肉尺 athletic→big→huge→hyper）
     _mg = ""
     if build in (P.get("muscle_builds") or []) and rng.random() < P.get("muscle_grade_prob", 0.0):
@@ -3154,6 +3175,10 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         shot = rng.choice(["cowboy shot", "full body"])
     _legless = _is_legless(sp, sp_row, form)
     _cloaca = _is_cloaca(sp, grp)
+    # hips → butt → thighs 是通用体型尺寸（SFW/NSFW 都抽，归「体型」槽，不是器官）。
+    body = body + _body_lower_sizes(rng, form=form, legless=_legless,
+                                    rear=(cam == "rear_view"),
+                                    scale=("gigantic" if "gigantic" in body else ""))
     organs, fluids = (build_nsfw(rng, gender, grp, cloth_mode, rear=(cam == "rear_view"),
                                 anus_ok=(cam == "rear_view" and not _cloaca),
                                 scale=("gigantic" if "gigantic" in body else ""), form=form, sp=sp,
@@ -3612,17 +3637,30 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         _tp_rear_ok = ("rear_view" not in _cam_bans)
         _tp_front_ok = ("front_view" not in _cam_bans and "low-angle_view" not in _cam_bans)
         if _tp_rear_ok or _tp_front_ok:
+            # ver0.61：rear_view 不得与前器官词同框（regress.view_conflict）——
+            # 有 vulva/clitoris/camel_toe 时优先走正面机位；若正面被禁只能走后视角，则清掉前器官词。
+            _tp_vulva = any(("vulva" in str(o).lower()) or ("clitoris" in str(o).lower())
+                            or ("camel_toe" in str(o).lower()) for o in organs)
             if _tp_rear_ok and _tp_front_ok:
                 _tp_front = rng.random() < P.get("taur_pov_front_prob", 0.5)
             else:
                 _tp_front = bool(_tp_front_ok)
+            if _tp_vulva and _tp_front_ok:
+                _tp_front = True
             if _tp_front:
                 pov_cam_extra = list(P.get("taur_pov_front_views") or ["front_view", "low-angle_view"])
             else:
                 pov_cam_extra = list(P.get("taur_pov_rear_views") or ["rear_view"])
+                organs = [o for o in organs if not (("vulva" in str(o).lower())
+                          or ("clitoris" in str(o).lower()) or ("camel_toe" in str(o).lower()))]
                 _tp = P.get("taur_pov_rear_position") or "from_behind_position"
                 if _tp and _tp not in acts:
                     acts.append(_tp)
+        # ver0.61：POV taur 正面机位（front_view/from_side）与回望族视线互斥——
+        # 机位 3144 处冲突清理发生在 pov_cam_extra 选定之前，这里补一次。
+        if pov_cam_extra and set(pov_cam_extra) & {"front_view", "from_side"}:
+            _bk_p = {"looking back", "looking_back_at_viewer", "glancing_back"}
+            gaze = [g for g in gaze if g not in _bk_p] or ["looking at viewer"]
     # legless 的 POV 配对兜底清理（包括约束里带进来的配对词）。
     if _legless and pov_head:
         pov_head = [t for t in pov_head if t not in POV_PAIR_TAGS]
@@ -3924,11 +3962,20 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         organs = [w for w in organs if not _is_butt_tag(w)]
     # ver0.57：close up 与下半身/腹部强调词联动——有则改景别
     if shot == "close up":
-        _lbw = {"huge_butt", "big_butt", "hyper_butt", "thick_thighs", "wide_hips",
-                "huge_hips", "hyper_hips", "hip_dips", "abdominal_bulge"}
+        _lbw = {"huge_butt", "big_butt", "hyper_butt", "thick_thighs", "huge_thighs",
+                "hyper_thighs", "thin_thighs", "wide_hips",
+                "huge_hips", "hyper_hips", "narrow_hips", "hip_dips", "abdominal_bulge"}
+        # 大腿是体型强调词（起归体型槽，SFW/NSFW 通用），POV 特写里直接去词而不是改广角，保住 close up 占比下限
+        _pov_emp = {"thick_thighs", "huge_thighs", "hyper_thighs", "thin_thighs"}
         if any(w in _lbw for w in list(organs) + list(body)):
             if pov:
-                shot = "wide shot"
+                # ver0.61：POV 景别只允许 close up / wide shot，且 close up 占比有下限；
+                # 体型强调词（大腿/胯）在特写里本就看不到，直接去掉即可，只有器官类强调才改广角。
+                if any(w in _lbw and w not in _pov_emp for w in organs):
+                    shot = "wide shot"
+                else:
+                    body = [w for w in body if w not in _lbw]
+                    organs = [w for w in organs if w not in _pov_emp]
             else:
                 shot = rng.choice([x for x in SHOT if x != "close up"])
     # 2026-12-25：机位/景别/口型/状态冲突收口
@@ -3945,7 +3992,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         toks = set(re.split(r"[^a-z0-9]+", x))
         if toks & {"penis", "balls", "ball", "testicle", "testicles", "scrotum",
                    "anus", "anal", "butt", "asshole", "vagina", "genital", "genitalia",
-                   "erection", "cum", "precum", "pussy"}:
+                   "erection", "cum", "precum", "pussy", "thigh", "thighs"}:
             return True
         return x in {"genital_outline", "erection_under_clothing", "presenting",
                      "spread_legs", "spread_butt", "spread_anus", "bent_over", "ass_up",
@@ -3975,7 +4022,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
     for _k in ("action_solo_masturbation", "action_solo_present", "action_solo_toy"):
         _nsfw_lb_acts |= {str(x).strip().lower() for x in (P.get(_k) or ())}
     _nsfw_lb_acts -= {"presenting_breasts", "autotitfuck"}
-    _has_lb = any(_is_lower_body(w) for w in list(organs) + list(acts) + list(cloth)) \
+    _has_lb = any(_is_lower_body(w) for w in list(organs) + list(acts) + list(cloth) + list(body)) \
         or any(str(a).strip().lower() in _nsfw_lb_acts for a in acts)
     if shot == "upper body" and _has_lb and not pov:
         shot = "cowboy shot" if "cowboy shot" in SHOT else "wide shot"
@@ -4072,6 +4119,13 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
             spec[_k] = [w for w in spec[_k] if not _is_legless_bad_word(w, _ldrop_s)]
         if not spec.get("视线"):
             spec["视线"] = ["looking at viewer"]
+    if form in ("feral", "taur") or _legless:
+        # feral / taur / legless 不出大腿组（任何槽位都不留；防 must/repair 回灌）
+        _tdrop = {"thin_thighs", "thick_thighs", "huge_thighs", "hyper_thighs"}
+        for _k in list(spec):
+            if _k in ("物种", "形态") or not isinstance(spec.get(_k), list):
+                continue
+            spec[_k] = [w for w in spec[_k] if w not in _tdrop]
 
     # 去重：同一词不跨槽重复（sunset 既当场景又当光会加重）
     # 形态是「标记槽」不是画面词——feral/anthro/taur 与物种槽同值，
@@ -4703,6 +4757,42 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
         else:
             _inter_tag = P.get("duo_bestiality_relation_tag") or "anthro on feral"
     _rel_block = [P["duo_pair_tags"][rel], _inter_tag, "size difference"] + list(_role_tail)
+    # hips → butt → thighs 是通用体型尺寸（SFW/NSFW 都抽，A 侧 larger），顺序 hips → butt → thighs。
+    # 全局只允许一个 gigantic：primary 已是 gigantic 时其余最多 big；后续也不允许再出 gigantic。
+    _big_size = ("gigantic", "hyper")
+    _extra_giant = nsfw and (_pen_word.startswith(_big_size) or _br_word.startswith(_big_size))
+
+    def _extra_word(pool_key):
+        nonlocal _extra_giant
+        pool = {k: v for k, v in (P.get(pool_key) or {}).items() if k}
+        if _extra_giant:
+            pool = {k: v for k, v in pool.items()
+                    if not k.startswith(("gigantic_", "hyper_"))}
+        if not pool:
+            return ""
+        w = _wpick(rng, pool)
+        if w and w.startswith("gigantic_"):
+            _extra_giant = True
+        return w
+
+    for _pk, _pp in (
+        ("hips_size_weights", "duo_extra_size_hips_prob"),
+        ("butt_size_weights", "duo_extra_size_butt_prob"),
+        ("thighs_size_weights", "duo_extra_size_thighs_prob"),
+    ):
+        if _pk == "hips_size_weights" and _a_form == "feral":
+            continue
+        if _pk == "butt_size_weights" and _a_legless:
+            # legless 禁 butt 部件（否则模型补尾巴 / 多一条尾巴 / legless 失效）
+            continue
+        if _pk == "thighs_size_weights" and (_a_legless or _a_form in ("feral", "taur")):
+            # 大腿词：legless 无腿、feral/taur 形态都不出大腿组
+            continue
+        if rng.random() < P.get(_pp, 0.0):
+            _w = _extra_word(_pk)
+            if _w:
+                a_block.append(_w)
+
     if nsfw:
         # 器官尺寸：乳房词挂在有胸那位的块上（A 恒 larger，先给 A；B 若也有胸则共用同一档）
         _fem_present = _fem_g
@@ -4717,46 +4807,21 @@ def _design_duo_once(seed, verbose=True, nsfw=False, form_deny=None,
             _brd = _wpick(rng, P.get("breast_detail_weights") or {})
             if _brd:
                 b_block.append(_brd)
-        # ① 额外部位尺寸（清单）：belly/hips/butt 给 larger 侧，balls 给贯穿方。
-        # 全局只允许一个 gigantic：primary 已是 gigantic 时其余最多 big；后续也不允许再出 gigantic。
-        _big_size = ("gigantic", "hyper")
-        _extra_giant = _pen_word.startswith(_big_size) or _br_word.startswith(_big_size)
-
-        def _extra_word(pool_key):
-            nonlocal _extra_giant
-            pool = {k: v for k, v in (P.get(pool_key) or {}).items() if k}
-            if _extra_giant:
-                pool = {k: v for k, v in pool.items()
-                        if not k.startswith(("gigantic_", "hyper_"))}
-            if not pool:
-                return ""
-            w = _wpick(rng, pool)
-            if w and w.startswith("gigantic_"):
-                _extra_giant = True
-            return w
-
-        for _pk, _pp, _blk in (
-            ("belly_size_weights", "duo_extra_size_belly_prob", a_block),
-            ("hips_size_weights", "duo_extra_size_hips_prob", a_block),
-            ("butt_size_weights", "duo_extra_size_butt_prob", a_block),
-        ):
-            if _pk == "butt_size_weights" and _a_legless:
-                # legless 禁 butt 部件（否则模型补尾巴 / 多一条尾巴 / legless 失效）
-                continue
-            # belly 与 muscular 同框会互相抵消（实测 15.5%）：写腹部尺寸时把 A 的体型换成
-            # overweight_*（比 slim/muscular 更贴合大肚子），避免两个词打架
-            if _pk == "belly_size_weights":
-                _bw = rng.random()
-                if _bw < P.get(_pp, 0.0):
-                    _w = _extra_word(_pk)
-                    if _w:
-                        # muscular + 大肚 = musclegut，不再把体型换掉
-                        a_block.append(_w)
-                continue
-            if rng.random() < P.get(_pp, 0.0):
-                _w = _extra_word(_pk)
-                if _w:
-                    _blk.append(_w)
+        # ① 额外部位尺寸：belly 仍属 NSFW 器官（hips/butt/大腿 见上方通用段），balls 给贯穿方。
+        # belly 与 muscular 同框会互相抵消（实测 15.5%）：写腹部尺寸时把 A 的体型换成
+        # overweight_*（比 slim/muscular 更贴合大肚子），避免两个词打架
+        if rng.random() < P.get("duo_extra_size_belly_prob", 0.0):
+            _w = _extra_word("belly_size_weights")
+            if _w:
+                # muscular + 大肚 = musclegut，不再把体型换掉
+                a_block.append(_w)
+        if _a_legless or _a_form in ("feral", "taur"):
+            # feral / taur / legless 不出大腿组
+            _tdrop = {"thin_thighs", "thick_thighs", "huge_thighs", "hyper_thighs"}
+            a_block = [w for w in a_block if w not in _tdrop]
+        if _b_legless or _b_form in ("feral", "taur"):
+            _tdrop = {"thin_thighs", "thick_thighs", "huge_thighs", "hyper_thighs"}
+            b_block = [w for w in b_block if w not in _tdrop]
         if giver in (P.get("duo_organ_penis_genders") or ["male", "gynomorph"]):
             _bblk = a_block if giver_side == "a" else b_block
             if rng.random() < P.get("duo_extra_size_balls_prob", 0.0):
@@ -5519,16 +5584,17 @@ def _word_slot_map():
          P.get("mouth_sfw"), P.get("mouth_nsfw"), P.get("mouth_weights"),
          P.get("mouth_sfw_extra_weights"), P.get("eye_expression_weights"))
     _add("体型", P.get("body_build_male"), P.get("body_build_female"), P.get("body_build_intersex"),
-         P.get("body_shape_weights"), P.get("body_shape_female_only"), P.get("body_silhouette_weights"),
+         P.get("body_silhouette_weights"),
          P.get("body_silhouette_female_only"), P.get("body_scale_weights"), P.get("muscle_builds"),
          P.get("muscle_grades"), P.get("muscle_detail_weights"), P.get("fat_grades"),
          P.get("fat_builds"), P.get("fat_detail_weights"), P.get("abs_variants"),
          P.get("pecs_weights"), P.get("moobs_weights"), P.get("butt_size_weights"),
          P.get("butt_detail_weights"), P.get("hips_size_weights"), P.get("hips_detail_weights"),
-         P.get("belly_size_weights"), P.get("belly_detail_weights"),
+         P.get("thighs_size_weights"), P.get("belly_size_weights"), P.get("belly_detail_weights"),
          ["body_musc", "body_fat", "love_handles", "musclegut",
           "obese", "morbidly_obese", "slightly_chubby"])
-    _add("器官", P.get("organs_male"), P.get("organs_female"), P.get("breast_size_weights"),
+    _add("器官",
+         P.get("organs_male"), P.get("organs_female"), P.get("breast_size_weights"),
          P.get("breast_detail_weights"), P.get("areola_words"), P.get("nipple_size_words"),
          P.get("penis_size_weights"), P.get("balls_size_weights"), P.get("balls_detail_weights"),
          P.get("cloaca_vulva_weights"), P.get("anus_state_weights"), P.get("anus_shape_weights"),

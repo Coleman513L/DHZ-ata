@@ -211,9 +211,7 @@
       "curvy_figure",
       "voluptuous",
       "ass",
-      "butt",
       "hips",
-      "wide_hips",
       "plump_thighs",
       "hourglass_figure",
       "slightly_chubby_female",
@@ -1583,8 +1581,16 @@
     "hips_size_weights": {
       "": 0.45,
       "wide_hips": 0.28,
-      "huge_hips": 0.17,
-      "hyper_hips": 0.1
+      "huge_hips": 0.16,
+      "hyper_hips": 0.08,
+      "narrow_hips": 0.03
+    },
+    "thighs_size_weights": {
+      "": 0.52,
+      "thin_thighs": 0.05,
+      "thick_thighs": 0.28,
+      "huge_thighs": 0.11,
+      "hyper_thighs": 0.04
     },
     "balls_size_weights": {
       "": 0.32,
@@ -1803,15 +1809,6 @@
       "slightly_chubby_intersex": 0.1026,
       "skinny": 0.1282
     },
-    "body_shape_weights": {
-      "": 0.63,
-      "wide_hips": 0.2,
-      "thick_thighs": 0.14,
-      "narrow_hips": 0.03
-    },
-    "body_shape_female_only": [
-      "wide_hips"
-    ],
     "identity_weights": {
       "": 0.6,
       "himbo": 0.08,
@@ -1968,6 +1965,7 @@
     "duo_extra_size_hips_prob": 0.3,
     "duo_extra_size_butt_prob": 0.25,
     "duo_extra_size_balls_prob": 0.3,
+    "duo_extra_size_thighs_prob": 0.3,
     "duo_theme_weights": {
       "": 0.34,
       "tentacles": 0.2,
@@ -2837,6 +2835,9 @@
       "soft_abs",
       "muscle_tone",
       "thick_thighs",
+      "huge_thighs",
+      "hyper_thighs",
+      "thin_thighs",
       "narrow_hips",
       "top_heavy",
       "broad_shoulders",
