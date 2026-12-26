@@ -29,9 +29,9 @@ An offline prompt assembler: a local gate/tag lottery that builds e621-style Eng
 
 | 文件 / File | SHA-256 | 大小 / Size |
 |---|---|---:|
-| `DHZ-ata-ver0.61-win64.zip` | `2A728FEA46D78B594DAEA508F802A3C2711EFCFF317F20174E230A0FE9A00910` | 18,455,274 B |
+| `DHZ-ata-ver0.61-win64.zip` | `D2BA5142DAF4B8B8C8B0D0FF52A8264168B3B59637D216A9D385DD6B6229C3CB` | 18,455,504 B |
 | `DHZ-ata-v0.61.exe`（包内 / inside zip） | `04493F6B01A8553005ABA16179EBC0B59772DFEFA4E53F057A6099EF5190B9F8` | 1,613,256 B |
-| `DHZ-ata-v0.61-source.zip` | `2EDC150C11C651D9940D85E44FDF0485B90DE3619EAA7C1ACAABB5815C3D0DE9` | 7,845,270 B |
+| `DHZ-ata-v0.61-source.zip` | `4F1E6DCAB6437AE5ECED45FC1A38F20B03CCDAB25B0ACD99B9C49E6F6A02AB98` | 7,845,500 B |
 
 解压 `DHZ-ata-ver0.61-win64.zip` 后双击 `DHZ-ata-v0.61.exe`；整个文件夹一起移动，不要只搬 exe。
 
@@ -75,7 +75,7 @@ DHZ-ata-ver0.61/
 | `data/171_artist_gender_pool_20261212.csv`（仅表头 / header only） | `B40FCA4882E1C9A95B3B2EEA073E64F99B94F81B76D21C98CBD2BAB8B7C6A891` | 27 B |
 | `corpus/lexicon/lexicon_states.txt` | `C800CE5A1E907CECE377592A73463D736811E6B641EA5906A24B51CDAB82B38A` | 17,410,584 B |
 
-**Package total**：package = 998 files / 41,920,630 B（压缩包 18,455,274 B）；source = 33 files / 18,529,744 B（压缩包 7,845,270 B）。
+**Package total**：package = 998 files / 41,921,378 B（压缩包 18,455,504 B）；source = 33 files / 18,530,492 B（压缩包 7,845,500 B）。
 
 ## 构建 / Build
 

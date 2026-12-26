@@ -134,9 +134,11 @@ DHZ-ata-v0.61.exe --selftest
 - 左栏底部「保存」：打开保存样式对话框。
 - 齿轮菜单「样式管理器…」：完整列表，支持读取样式 / 保存样式 / 另存样式… / 重命名 / 删除 / 导入… / 导出… / 刷新 / 撤销读取 / 关闭；在空白处右键还能「新建样式（保存当前）…」。
 
-读取样式时会弹出确认：可以勾选要读取的内容（启用状态必含；自定义标签 / 生成开关 / 应用偏好 / 参数面板可选），并选择 **替换（默认）** 或 **合并（不清空现有）**。如果样式里有当前词树中不存在的条目，会提示跳过多少项。样式文件里不认识的旧字段会保留。
+在左栏底部点「读取」时，先选中样式，再选 **替换（默认）** 或 **合并（不清空现有）**，按该样式里保存的内容节整体套用。
 
-保存样式时：名称必填，可填英文名 / 备注 / 英文备注，并勾选要包含的内容节。
+在样式管理器里点「读取样式」会弹出确认框，列出该样式包含的内容节，可勾选要套用的节（启用状态必含；自定义标签 / 生成开关 / 应用偏好 / 参数面板可选），再选替换或合并。如果样式里有当前词树中不存在的条目，会提示跳过多少项。样式文件里不认识的旧字段会保留。
+
+保存样式时：名称必填，备注可选；目标可选新建样式或已有用户样式（覆盖保存）；勾选要包含的内容节（启用状态必含；自定义标签 / 生成开关 / 应用偏好默认勾选；参数面板默认不勾）。
 
 ```text
 %APPDATA%\DHZ\presets\*.json    样式库（用户样式；虚拟 safe_default 只读）
@@ -394,9 +396,11 @@ There are three entry points:
 - `Save` at the bottom left: opens the save-style dialog.
 - `Style manager…` in the gear menu: the full list with Load style / Save style / Save style as… / Rename / Delete / Import… / Export… / Refresh / Undo load / Close; right-click the blank area to “New style (save current)…”.
 
-Loading a style opens a confirmation where you choose which sections to take (enabled states are required; custom tags / generation switches / app preferences / Parameters are optional) and pick **Replace (default)** or **Merge (keep current)**. Entries not present in the current tree are reported as skipped. Unknown legacy fields in style files are preserved.
+Clicking **Load** at the bottom left opens a list of styles: pick a style, then choose **Replace (default)** or **Merge (keep current)**; the sections stored in that style are applied as a whole.
 
-When saving: name is required; English name, note, and English note are optional; tick the sections to include.
+Clicking **Load style** in the Style manager opens a confirmation that lists the sections the style contains, lets you tick which sections to apply (enabled states are required; custom tags / generation switches / app preferences / Parameters are optional), and asks for Replace or Merge. Entries not present in the current tree are reported as skipped. Unknown legacy fields in style files are preserved.
+
+When saving: Name is required and Note is optional; choose a target (New style… or an existing user style to overwrite) and tick the sections to include (enabled states are required; custom tags, generation switches and app preferences are on by default; Parameters is off by default).
 
 ```text
 %APPDATA%\DHZ\presets\*.json     style library (user styles; virtual safe_default is read-only)
