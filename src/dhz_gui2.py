@@ -34,7 +34,7 @@ import dhz_widgets as W  # noqa: E402
 from dhz_i18n import tr, gate_label, sub_label, cat_label, param_label, spec_label, LANG_DEFAULT  # noqa: E402
 
 APP = "DHZ 组装器"
-VER = "ver0.61"
+VER = "ver0.62"
 FONT_UI = "Microsoft YaHei"
 FONT_MONO = "Consolas"
 
@@ -351,6 +351,30 @@ def build_gates():
                 out.extend(x for x in v if isinstance(x, str))
         return out
 
+    def _vals(name):
+        """递归取池里的字符串值（dict 只取 value，不取 key）。"""
+        out = []
+
+        def _w(x):
+            if isinstance(x, dict):
+                for _vv in x.values():
+                    _w(_vv)
+            elif isinstance(x, (list, tuple, set)):
+                for _vv in x:
+                    _w(_vv)
+            elif isinstance(x, str):
+                out.append(x)
+
+        _w(P.get(name))
+        return out
+
+    def th_words(field):
+        out = []
+        for _t in (getattr(A, "THEMES", {}) or {}).values():
+            if isinstance(_t, dict):
+                out.extend(str(x) for x in (_t.get(field) or []) if isinstance(x, str))
+        return out
+
     def _axis_words(new_name, legacy_name):
         out = []
         v = P.get(new_name) or {}
@@ -362,6 +386,29 @@ def build_gates():
             out = [x for x in (P.get(legacy_name) or []) if isinstance(x, str)]
         return _uniq([(x, 0) for x in out])
 
+    def _uniq_names(names):
+        out, seen = [], set()
+        for nm in names:
+            x = str(nm).strip()
+            if x and x not in seen:
+                seen.add(x)
+                out.append((x, 0))
+        return out
+
+    species_gate = list(species_gate) + [
+        ("形态", _uniq_names(
+            _vals("form_extra_tags")
+            + ["anthro", "furry", "legless", "naga", "pokemon", "scalie", "avian",
+               "draconcopode", "bipedal_feral"]
+            + sorted(set((getattr(A, "_TAUR_BRIDGE", {}) or {}).values())))),
+        ("特征", _uniq_names(
+            _vals("struct_feat") + _vals("pattern_feat") + _vals("mane_word")
+            + ["horn", "antlers", "wings", "hooves"]
+            + list((P.get("tentacle_sfw_features") or {}).keys())
+            + list((P.get("tentacle_colors") or {}).keys())
+            + _vals("non_fur_features"))),
+    ]
+
     cloth_gate = [
         ("上装", _axis_words("cloth_top_subcats", "clothes_top")),
         ("下装", _axis_words("cloth_bottom_subcats", "clothes_bottom")),
@@ -370,6 +417,12 @@ def build_gates():
         ("配饰", _axis_words("cloth_accessory_subcats", "")),
         ("效果", _uniq([(k, 0) for k in dkeys("cloth_effect_weights") if k])),
         ("状态", _uniq([(k, 0) for k in list(dkeys("nsfw_cloth_weights")) + ["crossdressing"]])),
+        ("主题·服装", _uniq([(w, 0) for w in th_words("cloth")])),
+        ("衣着状态", _uniq([(w, 0) for w in (
+            _vals("clothed_cues") + ["partially_clothed"] + _vals("nsfw_clothed_cues_female")
+            + _vals("nsfw_clothed_cues_male_base") + ["nipple_outline", "bulge"])])),
+        ("束缚配饰", _uniq([(w, 0) for w in (
+            list((P.get("solo_bdsm_accessories") or {}).keys()) + ["strapon", "strapon_harness"])])),
     ]
 
     # 角色相关槽（BREAK 前）：动作池来自 139_基础词池.csv 的「动作」行；其余参数直接读 150。
@@ -418,6 +471,15 @@ def build_gates():
             ("鳞色", _uniq([(f"{h}_scales", 0) for h in (P.get("surface_hues") or [])])),
             ("羽色", _uniq([(f"{h}_feathers", 0) for h in (P.get("surface_hues") or [])])),
             ("毛发状态", _uniq([(k, 0) for k in (P.get("body_hair_status_tags") or [])])),
+            ("年龄", _uniq([(w, 0) for w in (
+                _vals("age_words") + _vals("age_word_by_gender")
+                + ["younger_male", "older_gynomorph", "older_male", "older_female"])])),
+            ("性别身份", _uniq([(w, 0) for w in (
+                _vals("gender_words")
+                + [x for _sub in (P.get("lgbt_solo_tags") or {}).values()
+                   for x in (_sub.keys() if isinstance(_sub, dict) else (_sub or []))]
+                + ["barazoku", "femboy", "lesbian"])])),
+            ("人数词", _uniq([(k, 0) for k in ("solo", "duo", "duo focus")])),
         ]),
         ("性别", "gender", [(k, pct(v)) for k, v in (P.get("solo_gender_weights") or {}).items()]),
         ("体型", "body", [
@@ -434,6 +496,16 @@ def build_gates():
             ("胯", _uniq([(k, 0) for k in (dkeys("hips_size_weights") + dkeys("hips_detail_weights"))])),
             ("臀", _uniq([(k, 0) for k in (dkeys("butt_size_weights") + dkeys("butt_detail_weights"))])),
             ("大腿", _uniq([(k, 0) for k in dkeys("thighs_size_weights")])),
+            ("身份", _uniq([(k, 0) for k in _vals("identity_tags")])),
+            ("兽化体型", _uniq([(k, 0) for k in (_vals("feral_build_map") + _vals("taur_build_map"))])),
+            ("体型差", _uniq([(w, 0) for w in (
+                ["larger " + str(v) for v in (P.get("duo_size_words") or {}).values()]
+                + ["smaller " + str(v) for v in (P.get("duo_size_words") or {}).values()]
+                + [P.get("duo_taur_size_word"), P.get("duo_feral_size_word"),
+                   P.get("duo_bestiality_size_word")]
+                + _vals("duo_force_age"))])),
+            ("体量补充", _uniq([(w, 0) for w in
+                              ("small_waist", "butt", "abs", "soft_abs", "muscle_tone")])),
         ]),
         ("器官", "organs", [
             ("人形生殖器", _uniq([("humanoid_genitalia", 0), ("humanoid_penis", 0), ("humanoid_vulva", 0)])),
@@ -453,6 +525,24 @@ def build_gates():
             ("肛", _uniq([(k, 0) for k in (dkeys("anus_size_weights")
                                         + dkeys("anus_shape_weights")
                                         + dkeys("anus_state_weights"))])),
+            ("器官泛词", _uniq([(w, 0) for w in (
+                _vals("organ_noun") + _vals("organs_male") + _vals("organs_female")
+                + ["breasts", "balls", "nipples", "anus"])])),
+            ("器官状态", _uniq([(w, 0) for w in (
+                _vals("organ_state")
+                + sorted(getattr(A, "GLISTEN_W", {}) or {})
+                + ["erect_nipples", "erection_under_clothing", "genital_outline", "bulge",
+                   "abdominal_bulge", "camel_toe", "vulva_outline", "tenting",
+                   "featureless_crotch", "crotch_tuft", "genital_slit", "horizontal_cloaca",
+                   "vertical_cloaca", "hybrid_penis", "marsupial_penis", "flared_glans",
+                   "spiked_penis"])])),
+            ("杂交特征", _uniq([(w, 0) for w in (
+                _vals("hybrid_feature_pool") + _vals("penis_animal_by_group")
+                + ["hybrid_penis", "marsupial_penis", "flared_glans", "spiked_penis",
+                   "knot", "sheath", "glans"])])),
+            ("泄殖腔", _uniq([(w, 0) for w in (
+                ["cloaca", "cloacal"]
+                + sorted(set((getattr(A, "_CLOACA_TAG_MAP", None) or {}).values())))])),
         ]),
         ("服装", "clothes", cloth_gate),
         ("动作", "action", [
@@ -466,6 +556,71 @@ def build_gates():
                               + [(w, 0) for w in ckeys("duo_oral_tag", "duo_rimming_tag",
                                       "duo_imminent_tags", "duo_imminent_extras")])),
             ("行为/状态", _uniq([(k, 0) for k in dkeys("action_trait_tags")])),
+            ("单人·通用NSFW", _uniq([(w, 0) for w in ckeys("action_solo_nsfw")])),
+            ("单人·贯穿", _uniq([(w, 0) for w in ckeys("solo_penetration_acts") + dkeys("penetration_depths")])),
+            ("单人·束缚", _uniq([(w, 0) for w in dkeys("solo_bdsm_tags") + dkeys("solo_bdsm_posture_tags")])),
+            ("触手·黏液", _uniq([(w, 0) for w in (
+                dkeys("tentacle_nsfw_actions") + dkeys("tentacle_nsfw_wrap")
+                + ckeys("tentacle_ovipositor_tags") + ckeys("solo_tentacle_tags")
+                + ckeys("solo_tentacle_nsfw_tags") + ckeys("solo_goo_tags")
+                + ckeys("solo_goo_nsfw_tags") + dkeys("tentacle_type_weights")
+                + ckeys("tentacle_restrain_tag")
+                + ["tentacle_in_anus", "tentacle_in_mouth", "tentacle_in_vagina",
+                   "tentacle_in_cloaca"])])),
+            ("吞食", _uniq([(w, 0) for w in (
+                ckeys("solo_vore_tags") + ckeys("solo_vore_sub_tags")
+                + ckeys("vore_belly_tag", "vore_after_tag", "vore_imminent_tag",
+                        "vore_imminent_oral_tag", "vore_mouth_shot_tag", "duo_vore_tag",
+                        "duo_vore_head_tag", "duo_vore_mawplay_tag", "duo_vore_shot_tag")
+                + ckeys("duo_vore_predator_tags") + dkeys("duo_vore_flavor_tags")
+                + ["trembling"])])),
+            ("主题·动作", _uniq([(w, 0) for w in th_words("act")])),
+            ("双人·互动补充", _uniq([(w, 0) for w in ckeys("duo_interaction_nsfw")])),
+            ("双人·关系", _uniq([(w, 0) for w in (
+                _vals("duo_pair_tags") + _vals("duo_interspecies_tag") + ["size difference"]
+                + [x for _r in (P.get("duo_roles") or {}).values()
+                   for _k in ("tail", "acts") for x in (_r.get(_k) or [])]
+                + _vals("duo_bestiality_core_tags") + _vals("duo_bestiality_relation_tag")
+                + _vals("duo_bestiality_taur_relation_tag") + _vals("duo_bestiality_feral_relation_tag")
+                + _vals("duo_bestiality_focus_tag") + _vals("duo_bestiality_penetrated_tag")
+                + _vals("duo_bestiality_penetrating_tag")
+                + [x for _sub in (P.get("duo_lgbt_tags") or {}).values()
+                   for x in (_sub.keys() if isinstance(_sub, dict) else (_sub or []))])])),
+            ("乱伦·亲属", _uniq([(w, 0) for w in (
+                dkeys("solo_incest_kink_tags") + dkeys("duo_incest_kink_tags")
+                + _vals("solo_incest_fantasy_tag") + dkeys("duo_incest_tags")
+                + dkeys("duo_incest_relation_tags"))])),
+            ("持物·触碰", _uniq([(w, 0) for w in (
+                ckeys("holding_sfw") + ckeys("holding_nsfw")
+                + [x for _g in (P.get("effect_verbs") or {}).values()
+                   for _p in (_g or {}).values() for x in (_p or []) if isinstance(x, str)])])),
+            ("状态词", _uniq([(w, 0) for w in (
+                [x for x in (P.get("state_ok") or []) if not str(x).startswith("after_")]
+                + [x for x in (P.get("state_nsfw_only") or []) if not str(x).startswith("after_")]
+                + sorted(getattr(A, "GLISTEN_W", {}) or {}))])),
+            ("双人·体位补充", _uniq([(w, 0) for w in (
+                dkeys("duo_positions_legless") + dkeys("duo_positions_taur_feral")
+                + ckeys("duo_oral_tag", "duo_rimming_tag"))])),
+            ("配对·体量", _uniq([(w, 0) for w in (
+                ["larger_" + g for g in ("male", "female", "gynomorph", "herm")]
+                + ["smaller_" + g for g in ("male", "female", "gynomorph", "herm")]
+                + [a + "_penetrating_" + b for a in ("male", "female", "gynomorph")
+                   for b in ("male", "female", "gynomorph")]
+                + [str(v) + "_penetrated" for v in (P.get("duo_size_words") or {}).values()])])),
+            ("贯穿·部位", _uniq([(w, 0) for w in (
+                [_v for _v in (
+                    P.get("duo_relation_anal_tag"), P.get("duo_relation_vaginal_tag"),
+                    P.get("duo_relation_cloacal_tag"), P.get("duo_cloacal_site_tag"),
+                    P.get("duo_cloacalingus_tag"), P.get("duo_strapon_act_tag"),
+                    P.get("pov_vaginal_prodding_tag"), P.get("pov_anal_prodding_tag"),
+                    P.get("pov_anal_knotting_tag"), "strapon_fellatio",
+                    "penis_on_cloaca", "from_behind_position") if isinstance(_v, str)]
+                + _vals("duo_strapon_site_tags") + dkeys("duo_strapon_site_tags")
+                + dkeys("pov_site_weights_no_vulva") + dkeys("pov_site_weights_vulva")
+                + dkeys("pov_vaginal_cervical_weights") + dkeys("pov_oral_prodding_weights")
+                + _vals("pov_extra_acts") + dkeys("duo_oral_penis_weights")
+                + sorted(set((getattr(A, "_CLOACA_TAG_MAP", None) or {}).values())))])),
+            ("无腿·动作", _uniq([(w, 0) for w in ckeys("legless_fallback_acts")])),
             ("行为之后·SFW", _uniq([(w, 0) for w in (P.get("state_ok") or [])
                 if str(w).startswith("after_") and w not in (P.get("state_nsfw_only") or ())])),
             ("行为之后·NSFW", _uniq([(w, 0) for w in (P.get("state_ok") or [])
@@ -475,13 +630,18 @@ def build_gates():
                                  + [(w, 0) for w in dkeys("camera_aux")])),
         ("景别", "shot", _uniq([(w, 0) for w in ckeys("shot")])),
         ("眼神", "gaze", _uniq([(w, 0) for w in dkeys("gaze_tags") if w != "eye_contact"])),
-        ("眼部", "eye", _uniq([(w, 0) for w in ckeys("eye_tags")])),
+        ("眼部", "eye", [
+            ("眼部词", _uniq([(w, 0) for w in ckeys("eye_tags")])),
+            ("瞳孔", _uniq([(w, 0) for w in (["slit_pupils"] + dkeys("eye_expression_weights"))])),
+        ]),
         ("嘴部", "mouth", [
             ("嘴部·SFW", _uniq([(w, 0) for w in ckeys("mouth_sfw")]) or _uniq([(w, 0) for w in mouth_words])),
             ("嘴部·NSFW", _uniq([(w, 0) for w in ckeys("mouth_nsfw")])),
+            ("口型", _uniq([(w, 0) for w in mouth_words])),
         ]),
         ("表情", "expression", [
-            ("表情·SFW", _uniq([(w, 0) for w in ckeys("expression_sfw")])),
+            ("表情·SFW", _uniq([(w, 0) for w in (ckeys("expression_sfw")
+                                                + ["pouting", "half-closed_eyes", "lidded_eyes"])])),
             ("表情·NSFW", _uniq([(w, 0) for w in ckeys("expression_nsfw")])
              or _uniq([(w, 0) for w in dkeys("expression_tags")])),
         ]),
@@ -490,15 +650,31 @@ def build_gates():
             ("生殖液体", _uniq([(w, 0) for w in dkeys("fluids_genital_weights")])
              or _uniq([(w, 0) for w in ckeys("fluids")])),
             ("身体液体", _uniq([(w, 0) for w in dkeys("fluids_bodily_weights")])),
+            ("其他液体", _uniq([(w, 0) for w in (
+                _vals("fluid_umbrellas") + _vals("excessive_fluid_map")
+                + ["slithering", "cloaca_juice", "cloacal_fluids", "excessive_cloaca_juice",
+                   "cum_in_cloaca", "fart"] + ckeys("legless_fallback_acts"))])),
         ]),
         ("场景", "scene", []),
         ("光位", "light_pos", [(k, pct(v)) for k, v in (P.get("light_positions") or {}).items()]),
         ("光", "light", _uniq([(w, 0) for w in (dkeys("light_sources") + dkeys("light_intensities")
                                                + dkeys("light_qualities") + dkeys("light_directions")
                                                + dkeys("light_occluders")
+                                               + ckeys("light_only_words", "night_light_words",
+                                                       "sun_only_words")
+                                               + th_words("light")
                                                + ["overcast", "daylight", "god rays"])])),
 
-        ("媒介", "media", [(str(k), 0) for k in ckeys("media_only_words")]),
+        ("媒介", "media", [
+            ("基本媒介", _uniq([(str(k), 0) for k in ckeys("media_only_words")])),
+            ("天气/媒介", _uniq([(w, 0) for w in (
+                _vals("wet_weather_tags") + _vals("media_pools")
+                + dkeys("media_word_weights") + th_words("media"))])),
+            ("粒子", _uniq([(w, 0) for w in (
+                dkeys("particle_fx_weights") + ckeys("decor"))])),
+            ("前景·光学", _uniq([(w, 0) for w in (
+                ckeys("optics") + dkeys("foreground_occluders"))])),
+        ]),
         ("画质", "quality", [(str(p[0]), 0) for p in (P.get("style_pairs") or []) if isinstance(p, (list, tuple)) and p]),
         ("画师", "artist", artist_rows),
     ]
@@ -507,8 +683,19 @@ def build_gates():
         cats = sc.get("categories") or {}
         scene_gate = []
         for cat, d in cats.items():
-            if isinstance(d, dict) and d.get("spaces"):
-                scene_gate.append((cat, [(t, 0) for t in d["spaces"][:14]]))
+            if isinstance(d, dict):
+                _sw = []
+                for _k2 in ("spaces", "grounds", "anchors", "fg"):
+                    _sw.extend(str(x) for x in (d.get(_k2) or []) if isinstance(x, str))
+                if _sw:
+                    scene_gate.append((cat, _uniq([(t, 0) for t in _sw])))
+        _env = sc.get("env")
+        if isinstance(_env, list):
+            scene_gate.append(("季节/环境", _uniq([(str(t), 0) for t in _env if isinstance(t, str)]
+                                                 + [("moon", 0)])))
+        _sc_theme = th_words("scene")
+        if _sc_theme:
+            scene_gate.append(("主题·场景", _uniq([(t, 0) for t in _sc_theme])))
         for i, (_gn, _gk, _gc) in enumerate(gates):
             if _gk == "scene":
                 gates[i] = ("场景", "scene", scene_gate)

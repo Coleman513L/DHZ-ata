@@ -1185,15 +1185,17 @@ def _form_deny_sweep_tags(form_deny):
 def _species_anchor(sp, grp, row, form, form_deny=None):
     """anthro 只写物种名不够，必须补类别锚。
 
-    - 宝可梦：pokemon + generation_N_pokemon（184 的科/属）
-    - naga：serpentine + legless（否则双足人形）
-    - 毛/羽/兽类：furry（鸟也不再被识别成背景）
+    - 宝可梦：pokemon（184 的科）
+    - naga/lamia：serpentine + legless（否则双足人形）
+    - 毛/羽/兽/皮肤类：furry（furry 是拟人兽类亚文化类别锚，不是「有毛」判定；
+      有毛/无毛由 hairy/hairless 表达；鸟也不再被识别成背景）
     - 鳞/爬行：scalie
-    - human/humanoid（skin）不补。
+    - human/humanoid 不补；其余 skin 物种（demon/cyborg 等）也要补 furry，
+      否则 anthro,<species> 会把模型拉成人形。
     """
     if form != "anthro":
         return []
-    if sp == "human":
+    if sp in ("human", "humanoid"):
         return []
     meta = _species_meta(sp)
     if (meta.get("科") or "").strip() == "宝可梦" or sp.startswith("pokemon"):
@@ -1210,9 +1212,9 @@ def _species_anchor(sp, grp, row, form, form_deny=None):
     surface = (row.get("体表") or "body").strip().lower() if row else "body"
     if surface == "scales":
         return ["scalie"]
-    if surface in ("fur", "feathers", "body"):
+    if surface in ("fur", "feathers", "body", "skin"):
         if not FURRY_ENABLED:
-            # 关 furry 时羽类退 avian 锚；毛/body 直接不加毛锚，避免一键禁用后又冒 furry。
+            # 关 furry 时羽类退 avian 锚；其余（含 non-human skin）直接不加毛锚，避免一键禁用后又冒 furry。
             return ["avian"] if surface == "feathers" else []
         return ["furry"]
     return []
@@ -3637,7 +3639,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         _tp_rear_ok = ("rear_view" not in _cam_bans)
         _tp_front_ok = ("front_view" not in _cam_bans and "low-angle_view" not in _cam_bans)
         if _tp_rear_ok or _tp_front_ok:
-            # ver0.61：rear_view 不得与前器官词同框（regress.view_conflict）——
+            # ver0.62：rear_view 不得与前器官词同框（regress.view_conflict）——
             # 有 vulva/clitoris/camel_toe 时优先走正面机位；若正面被禁只能走后视角，则清掉前器官词。
             _tp_vulva = any(("vulva" in str(o).lower()) or ("clitoris" in str(o).lower())
                             or ("camel_toe" in str(o).lower()) for o in organs)
@@ -3656,7 +3658,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
                 _tp = P.get("taur_pov_rear_position") or "from_behind_position"
                 if _tp and _tp not in acts:
                     acts.append(_tp)
-        # ver0.61：POV taur 正面机位（front_view/from_side）与回望族视线互斥——
+        # ver0.62：POV taur 正面机位（front_view/from_side）与回望族视线互斥——
         # 机位 3144 处冲突清理发生在 pov_cam_extra 选定之前，这里补一次。
         if pov_cam_extra and set(pov_cam_extra) & {"front_view", "from_side"}:
             _bk_p = {"looking back", "looking_back_at_viewer", "glancing_back"}
@@ -3969,7 +3971,7 @@ def _design_once(seed, verbose=True, nsfw=False, form_deny=None,
         _pov_emp = {"thick_thighs", "huge_thighs", "hyper_thighs", "thin_thighs"}
         if any(w in _lbw for w in list(organs) + list(body)):
             if pov:
-                # ver0.61：POV 景别只允许 close up / wide shot，且 close up 占比有下限；
+                # ver0.62：POV 景别只允许 close up / wide shot，且 close up 占比有下限；
                 # 体型强调词（大腿/胯）在特写里本就看不到，直接去掉即可，只有器官类强调才改广角。
                 if any(w in _lbw and w not in _pov_emp for w in organs):
                     shot = "wide shot"
@@ -5497,14 +5499,23 @@ def _forbid_hit(chunk, forbid, forbid_tokens, anatomy_ban=False):
 def _vocab_sets():
     light = set(P.get("light_positions") or {})
     media = set(P.get("media_only_words") or [])
+    for _pool in (P.get("media_pools") or {}).values():
+        media.update(_pool or [])
+    media.update((P.get("particle_fx_weights") or {}).keys())
+    media.update(P.get("decor") or [])
     scene = set()
     try:
         bank = _load_scene_bank() or {}
         for cat in (bank.get("categories") or {}).values():
-            for k in ("spaces", "ground", "anchors", "env"):
+            for k in ("spaces", "grounds", "anchors"):
                 scene.update(cat.get(k) or [])
+        scene.update(bank.get("env") or [])
     except Exception:
         pass
+    for _th in (THEMES or {}).values():
+        if isinstance(_th, dict):
+            scene.update(_th.get("scene") or [])
+            media.update(_th.get("media") or [])
     return light, media, scene
 
 
@@ -5564,10 +5575,16 @@ def _word_slot_map():
     try:
         _bank = _load_scene_bank() or {}
         for _cat in (_bank.get("categories") or {}).values():
-            for _kk in ("spaces", "ground", "anchors", "env"):
+            for _kk in ("spaces", "grounds", "anchors"):
                 _add("场景", _cat.get(_kk))
+        _add("前景", [_c.get("fg") for _c in (_bank.get("categories") or {}).values()])
+        _add("场景", _bank.get("env"))
     except Exception:
         pass
+    for _slot_t, _fld in (("动作", "act"), ("场景", "scene"), ("服装", "cloth"),
+                          ("光", "light"), ("限时", "media")):
+        _add(_slot_t, [x for _t in (THEMES or {}).values() if isinstance(_t, dict)
+                       for x in (_t.get(_fld) or [])])
     _add("状态", [w for w in (P.get("state_ok") or ()) if not str(w).startswith("after_")],
          [w for w in (P.get("state_nsfw_only") or ()) if not str(w).startswith("after_")])
     _add("气液", P.get("fluids_genital_weights"), P.get("fluids_bodily_weights"),
@@ -5591,9 +5608,12 @@ def _word_slot_map():
          P.get("pecs_weights"), P.get("moobs_weights"), P.get("butt_size_weights"),
          P.get("butt_detail_weights"), P.get("hips_size_weights"), P.get("hips_detail_weights"),
          P.get("thighs_size_weights"), P.get("belly_size_weights"), P.get("belly_detail_weights"),
+         [x for _v in (P.get("identity_tags") or {}).values()
+          for x in (_v if isinstance(_v, (list, tuple)) else [])],
          ["body_musc", "body_fat", "love_handles", "musclegut",
           "obese", "morbidly_obese", "slightly_chubby"])
     _add("器官",
+         P.get("organ_noun"),
          P.get("organs_male"), P.get("organs_female"), P.get("breast_size_weights"),
          P.get("breast_detail_weights"), P.get("areola_words"), P.get("nipple_size_words"),
          P.get("penis_size_weights"), P.get("balls_size_weights"), P.get("balls_detail_weights"),
@@ -5603,16 +5623,133 @@ def _word_slot_map():
          P.get("penis_feats_feline"), P.get("penis_feats_humanoid"), P.get("organ_state"))
     _add("机位", P.get("camera"))
     _add("景别", P.get("shot"))
-    _add("限时", P.get("media_only_words"), P.get("decor"), P.get("media_word_weights"))
+    _add("限时", P.get("media_only_words"), P.get("decor"), P.get("media_word_weights"),
+         list((P.get("media_pools") or {}).values()),
+         list((P.get("particle_fx_weights") or {}).keys()))
     _add("前景", P.get("foreground_occluders"), ["depth of field", "wide dynamic range", "bokeh"])
     _add("画风", P.get("style_pairs"))
-    _add("性别", P.get("gender_tags"))
+    _add("性别", P.get("gender_tags"), P.get("gender_words"))
     _add("年龄", P.get("age_words"))
-    _add("特征", P.get("pattern_feat"), P.get("non_fur_features"), P.get("form_extra_tags"),
-         P.get("extra_species"))
+    _add("物种", [x for _s in (P.get("form_extra_tags") or {}).values()
+                  for x in (_s if isinstance(_s, (list, tuple)) else [])],
+         [e.get("物种") for e in (P.get("extra_species") or []) if isinstance(e, dict)])
+    _add("特征", P.get("pattern_feat"), P.get("non_fur_features"))
     _add("发/眼", P.get("hair_colors"), P.get("eye_colors"), P.get("eye_tags"),
          P.get("hair_styles"), P.get("human_hair_styles"), P.get("hair_len_male"),
-         P.get("hair_len_female"), P.get("hair_style_short"), P.get("hair_style_medium"))
+         P.get("hair_len_female"), P.get("hair_style_short"), P.get("hair_style_medium"),
+         ["slit_pupils"])
+
+    # ver0.62：树补全后，把剩余有来源的池也归槽（survey 实测词）。
+    def _vals(v):
+        if isinstance(v, dict):
+            out = []
+            for vv in v.values():
+                out.extend(_vals(vv))
+            return out
+        if isinstance(v, (list, tuple, set)):
+            out = []
+            for x in v:
+                out.extend(_vals(x))
+            return out
+        if isinstance(v, str):
+            return [v]
+        return []
+
+    _add("关系", P.get("duo_pair_tags"), P.get("duo_roles"),
+         P.get("duo_interspecies_tag"), P.get("duo_bestiality_relation_tag"))
+    _add("互动",
+         P.get("duo_positions"), P.get("duo_positions_legless"), P.get("duo_positions_taur_feral"),
+         P.get("duo_female_bottom_positions"), P.get("duo_rimming_positions"),
+         P.get("duo_interaction_sfw"), P.get("duo_interaction_nsfw"),
+         P.get("duo_incest_relation_tags"), P.get("duo_incest_tags"), P.get("duo_incest_kink_tags"),
+         P.get("duo_penetration_sites"), P.get("duo_strapon_site_tags"),
+         P.get("duo_oral_penis_weights"), P.get("duo_oral_tag"), P.get("duo_rimming_tag"),
+         P.get("duo_imminent_tags"), P.get("duo_imminent_extras"),
+         P.get("duo_lgbt_tags"), P.get("duo_cloacal_site_tag"), P.get("duo_cloacalingus_tag"),
+         P.get("duo_strapon_act_tag"),
+         P.get("duo_relation_anal_tag"), P.get("duo_relation_vaginal_tag"), P.get("duo_relation_cloacal_tag"),
+         P.get("duo_vore_tag"), P.get("duo_vore_head_tag"), P.get("duo_vore_mawplay_tag"),
+         P.get("duo_vore_shot_tag"), P.get("duo_vore_predator_tags"),
+         P.get("duo_bestiality_core_tags"), P.get("duo_bestiality_penetrated_tag"),
+         P.get("duo_bestiality_penetrating_tag"), P.get("duo_bestiality_focus_tag"),
+         P.get("tentacle_nsfw_wrap"), ["trembling"])
+    _add("动作", P.get("action_trait_tags"), P.get("effect_verbs"),
+         list((P.get("duo_strapon_site_tags") or {}).keys()),
+         list((P.get("tentacle_type_weights") or {}).keys()),
+         P.get("tentacle_ovipositor_tags"), P.get("solo_goo_tags"), P.get("vore_imminent_tag"),
+         P.get("legless_fallback_acts"), P.get("legless_only_acts"), P.get("penetration_depths"),
+         P.get("pov_extra_acts"), P.get("pov_anal_prodding_tag"), P.get("pov_vaginal_prodding_tag"),
+         P.get("solo_vore_sub_tags"), P.get("tentacle_restrain_tag"), P.get("pov_oral_prodding_weights"),
+         P.get("pov_oral_stage_weights"), P.get("pov_vaginal_cervical_weights"),
+         ["anal_prodding", "vaginal_prodding", "cervical_penetration"])
+    _add("特征", P.get("struct_feat"), P.get("tentacle_sfw_features"), P.get("tentacle_colors"),
+         P.get("hybrid_feature_pool"))
+    _add("体色", P.get("body_color_fallback"), P.get("human_skin_tones"))
+    _add("器官", _vals(P.get("genitalia_subtype_by_group")),
+         _flat(P.get("vulva_branch_probs")), _flat(P.get("breast_branch_probs")),
+         _flat(P.get("nsfw_clothed_cue_weights")), P.get("nsfw_clothed_cues_male_base"),
+         P.get("foreskin_words"), _flat(P.get("penis_kind_weights")), P.get("vore_belly_tag"),
+         _flat(P.get("penis_animal_by_group")),
+         ["featureless_crotch", "crotch_tuft",
+          "anatomically_correct_genitalia", "anatomically_correct_penis",
+          "anatomically_correct_vulva", "animal_genitalia", "humanoid_genitalia"])
+    _add("体型", _vals(P.get("feral_build_map")), _vals(P.get("taur_build_map")), ["small_waist"])
+    _add("年龄", _vals(P.get("age_word_by_gender")), ["older_male", "older_female"])
+    _add("性别", _flat(P.get("lgbt_solo_tags")))
+    _add("表情", _vals(P.get("mouth_extra")), _vals(P.get("mouth_variants")))
+    _add("场景", ["moon"])
+    _add("数量", P.get("duo_count_tag"), ["duo focus", "solo"])
+    _add("服装", P.get("solo_bdsm_accessories"), P.get("duo_strapon_tags"))
+    _add("气液", _vals(P.get("excessive_fluid_map")), P.get("fluid_umbrellas"))
+    _add("状态", list(GLISTEN_W))
+    # ---- 第二波：代码拼出来的词 + 泄殖腔映射 + 剩余池 ----
+    _add("体色", ["%s_%s" % (_h, _s) for _s in (P.get("surfaces") or ())
+                  for _h in (P.get("surface_hues") or ())])
+    _add("特征", ["wings", "hooves"], P.get("body_hair_status_tags"),
+         P.get("optics"), P.get("human_races"))
+    _add("器官", ["humanoid_vulva", "erect_nipples", "areola", "tenting", "clitoris"],
+         _flat(list((P.get("genitalia_kind_by_form") or {}).values())))
+    _add("POV", P.get("pov_gate_subbranches"), P.get("pov_camera"),
+         P.get("pov_pair_by_role"), P.get("pov_pair_by_role_feral"),
+         P.get("pov_role_by_gender"), P.get("pov_viewer_gender"),
+         P.get("pov_age_weight"), P.get("pov_interspecies_tag"),
+         P.get("pov_pair_default"), P.get("pov_pair_anthro"),
+         P.get("pov_oral_umbrella_tag"), P.get("pov_extra_acts"),
+         P.get("pov_views"),
+         ["%s_penetrating_%s" % (_g, _v)
+          for _g in ("male", "female", "gynomorph", "herm")
+          for _v in ("male", "female", "gynomorph", "herm")])
+    _add("动作", ["tentacle_in_vagina", "tentacle_in_anus", "tentacle_in_mouth",
+                  "tentacle_in_cloaca", "spread_cloaca", "presenting_cloaca",
+                  "cloacal_masturbation", "cloacal_penetration", "cloacal_prodding"])
+    _add("互动", ["size difference", "feral on feral", "feral on taur"])
+    _add("状态", ["clothed"])
+    _add("物种", ["bipedal_feral", "quadruped"])
+    _add("体型", ["butt"])
+    _add("数量", P.get("count_tags_deprecated"))
+    _add("限时", P.get("wet_weather_tags"))
+    _sz = list((P.get("duo_size_words") or {}).values()) or ["male", "female", "gynomorph", "herm"]
+    _add("POV", ["larger_" + _s for _s in _sz], ["smaller_" + _s for _s in _sz])
+    _add("A", ["larger " + _s for _s in _sz],
+         [P.get("duo_taur_size_word") or "larger_taur",
+          P.get("duo_feral_size_word") or "larger_feral"])
+    _add("B", ["smaller " + _s for _s in _sz],
+         [P.get("duo_bestiality_size_word") or "smaller_feral"])
+    _add("互动", ["%s_penetrated" % _s for _s in _sz])
+    for _fa in (P.get("duo_force_age") or {}).values():
+        if isinstance(_fa, dict):
+            _add("A", [_fa["a"]] if _fa.get("a") else [])
+            _add("B", [_fa["b"]] if _fa.get("b") else [])
+    for _k, _v in (globals().get("_CLOACA_TAG_MAP") or {}).items():
+        _s = m.get(str(_k).lower())
+        if _s and str(_v).lower() not in m:
+            m[str(_v).lower()] = _s
+    # ---- 第三波：剩余硬编码词 ----
+    _add("动作", ["anal_knotting", "cloacal_knotting", "dildo_in_cloaca", "tail_in_cloaca",
+                  "strapon_fellatio", "from_behind_position", "oral_penetration"],
+         P.get("pov_strapon_oral_tag"))
+    _add("气液", ["cum_from_cloaca"])
+    _add("物种", ["anthro", "furry", "pokemon"], list(_TAUR_BRIDGE.values()))
     return m
 
 
@@ -5659,9 +5796,18 @@ def _sync_spec_repair(spec, injected, removed):
             _slot = _slotmap.get(_wl)
             if not _slot or _slot == "光位":
                 continue
-            if not isinstance(spec.get(_slot), list):
-                spec[_slot] = []
-            spec[_slot] = list(spec[_slot]) + [_w]
+            _tgt = _slot
+            if not isinstance(spec.get(_tgt), list):
+                for _alt in {"特征": ("体色",), "体色": ("特征",),
+                             "互动": ("动作",), "动作": ("互动",),
+                             "关系": ("互动", "动作"),
+                             "A": ("体型", "特征"), "B": ("体型", "特征")}.get(_slot, ()):
+                    if isinstance(spec.get(_alt), list):
+                        _tgt = _alt
+                        break
+            if not isinstance(spec.get(_tgt), list):
+                spec[_tgt] = []
+            spec[_tgt] = list(spec[_tgt]) + [_w]
     return spec
 
 

@@ -12,7 +12,7 @@ LANG_DEFAULT = "en"
 
 TEXT = {
     "zh": {
-        "app": "DHZ 组装器", "ver": "ver0.61",
+        "app": "DHZ 组装器", "ver": "ver0.62",
         "solo": "单人", "duo": "双人", "seeds": "种子", "rand": "随机",
         "count": "条数", "nsfw": "NSFW 分支", "generate": "生成",
         "copy_all": "复制全部", "save_jsonl": "保存",
@@ -56,7 +56,7 @@ TEXT = {
         "mode": "模式", "seed_label": "种子", "style": "文风", "none_theme": "无（不加特殊主题）",
     },
     "en": {
-        "app": "DHZ Assembler", "ver": "ver0.61",
+        "app": "DHZ Assembler", "ver": "ver0.62",
         "solo": "Solo", "duo": "Duo", "seeds": "Seed", "rand": "Random",
         "count": "Count", "nsfw": "NSFW", "generate": "Generate",
         "copy_all": "Copy all", "save_jsonl": "Save",
@@ -612,6 +612,30 @@ SUB_EN.update({
     "体色": "Body color", "毛色": "Fur color", "鳞色": "Scale color",
     "羽色": "Feather color", "毛发状态": "Body hair & fur",
     "2D 动画": "2D animation", "厚涂": "Impasto", "写实": "Realistic",
+})
+
+SUB_EN.update({
+    "主题·动作": "Theme · Action", "乱伦·亲属": "Incest · Kin",
+    "单人·束缚": "Solo · Bonds", "单人·贯穿": "Solo · Penetration",
+    "单人·通用NSFW": "Solo · General NSFW", "双人·互动补充": "Duo · Interaction extras",
+    "双人·体位补充": "Duo · Position extras", "双人·关系": "Duo · Relation",
+    "吞食": "Vore", "持物·触碰": "Holding · Touch",
+    "无腿·动作": "Legless · Action", "状态词": "State words",
+    "触手·黏液": "Tentacles · Goo", "贯穿·部位": "Penetration · Site",
+    "配对·体量": "Pairing · Size", "体型差": "Size difference",
+    "体量补充": "Size extras", "兽化体型": "Feral builds",
+    "身份": "Identity", "主题·服装": "Theme · Clothing",
+    "束缚配饰": "Bondage accessories", "衣着状态": "Clothing state",
+    "表情·其他": "Expression · Other", "眼部词": "Eye words",
+    "瞳孔": "Pupils", "其他液体": "Other fluids",
+    "人数词": "Count words", "性别身份": "Gender identity",
+    "前景·光学": "Foreground · Optics", "基本媒介": "Base media",
+    "天气/媒介": "Weather / Media", "粒子": "Particles",
+    "口型": "Mouth shape", "器官泛词": "Organ general",
+    "器官状态": "Organ state", "杂交特征": "Hybrid features",
+    "泄殖腔": "Cloaca", "主题·场景": "Theme · Scene",
+    "季节/环境": "Season / Environment", "形态": "Form",
+    "特征": "Features",
 })
 
 PARAM_EN.update({

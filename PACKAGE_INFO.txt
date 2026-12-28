@@ -1,7 +1,7 @@
 DHZ-ata · Depth Hazard Zone 自动标签组装器 / automatic tag assembler
 =====================================================================
 
-版本 ver0.61（发布档，2026-12-26） / Version ver0.61 (release build, 2026-12-26)
+版本 ver0.62（发布档，2026-12-28） / Version ver0.62 (release build, 2026-12-28)
 
 离线提示词组装器：本地生成 e621 风格标签 prompt，不联网、不接 WebUI、不调用任何在线模型。
 Offline prompt assembler: builds e621-style tag prompts locally. No network, no WebUI, no online models.
@@ -11,21 +11,19 @@ Full guide in USAGE.md; boundaries and disclaimer in NOTICE.md (both Chinese + E
 
 启动 / Launch
 -------------
-中文：双击 DHZ-ata-v0.61.exe 打开图形界面。命令行（不弹窗）：
-English: Double-click DHZ-ata-v0.61.exe for the GUI. Command line (no window):
+中文：双击 DHZ-ata-v0.62.exe 打开图形界面。命令行（不弹窗）：
+English: Double-click DHZ-ata-v0.62.exe for the GUI. Command line (no window):
 
-  DHZ-ata-v0.61.exe --count 20 --seed 1
-  DHZ-ata-v0.61.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-  DHZ-ata-v0.61.exe --count 10 --mode duo --nsfw
-  DHZ-ata-v0.61.exe --selftest
+  DHZ-ata-v0.62.exe --count 20 --seed 1
+  DHZ-ata-v0.62.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+  DHZ-ata-v0.62.exe --count 10 --mode duo --nsfw
+  DHZ-ata-v0.62.exe --selftest
 
-ver0.61 更新摘要 / Highlights in ver0.61
+ver0.62 更新摘要 / Highlights in ver0.62
 ----------------------------------------
-- GUI 大改，修复了一些小错误。 / Major GUI overhaul; fixed a few minor bugs.
-- 提示词组装：机位槽调整。 / Prompt assembly: camera slot adjustments.
-- 新增 HOT 热度加权（测试版）。 / Added HOT popularity weighting (beta).
-- 存档机制更新，更方便用户自定义样式。 / Style storage updated for easier custom styles.
-- 文件读写全链路显式使用 UTF-8。 / Explicit UTF-8 throughout file reads and writes.
+- 左栏门树补全（22 门 / 2024 叶全部可编辑，必须/禁止覆盖全部标签）。 / Completed the left gate tree (all 22 gates / 2024 leaves editable; Must/Forbid covers every tag).
+- 非人皮肤类物种在 anthro 形态补 `furry` 锚，避免被画成人类。 / Non-human skin species now get the `furry` anchor in anthro form instead of being drawn as humans.
+- 体型门重整：大腿独立子组（四档），臀/胯/大腿统一为通用体型（SFW/NSFW 都生效）。 / Body-shape gates reworked: a Thighs subgroup and universal hips/butt/thighs (SFW & NSFW).
 
 画幅建议 / Canvas suggestion
 ---------------------------
@@ -71,7 +69,7 @@ ver0.61 更新摘要 / Highlights in ver0.61
 
 目录说明 / Files
 ----------------
-  DHZ-ata-v0.61.exe   启动器 / launcher
+  DHZ-ata-v0.62.exe   启动器 / launcher
   _internal\          运行时与打包代码（不要删、不要单独搬走） / runtime, keep together
   data\               规则与词库数据，可直接编辑（改完不用重打） / editable data:
                         150_rules.json               主规则表 / main rules
@@ -102,7 +100,8 @@ Move the whole folder; any path (spaces/CJK ok). Do not move the exe alone.
 
 版本 / Version
 --------------
-2026-12-26 · ver0.61（发布档 / release）—— 见 CHANGELOG_ver0.61.md
+2026-12-28 · ver0.62（发布档 / release）—— 见 CHANGELOG_ver0.62.md
+2026-12-26 · ver0.61（发布档 / release）
 2026-12-25 · ver0.60（发布档 / release）
 2026-12-23 · ver0.58（发布档 / release）
 2026-12-20 · ver0.57（发布档 / release）

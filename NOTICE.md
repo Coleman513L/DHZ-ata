@@ -1,4 +1,4 @@
-# DHZ 组装器 ver0.61 注意事项
+# DHZ 组装器 ver0.62 注意事项
 
 本文件是发布档的边界与使用提醒，和 `USAGE.md` 配套。使用前请先读一遍。
 
@@ -58,10 +58,10 @@
 
 ## 6. 版本与备份
 
-- **ver0.61** 是发布档：画师清空、保留空槽位，附使用说明/注意事项。
+- **ver0.62** 是发布档：画师清空、保留空槽位，附使用说明/注意事项。
 - 本地备份不随发布包分发。
 - 不要把本地数据或 `%APPDATA%\DHZ` 状态混进发布包；发布前用干净目录重打包。
-- 版本号在标题栏和 `PACKAGE_INFO.txt` 里；出问题时先确认自己开的是 v0.61 而不是旧包。
+- 版本号在标题栏和 `PACKAGE_INFO.txt` 里；出问题时先确认自己开的是 v0.62 而不是旧包。
 
 ## 7. 出图边界
 
@@ -86,7 +86,7 @@
 
 ---
 
-# DHZ Assembler v0.61 — Notices (English)
+# DHZ Assembler v0.62 — Notices (English)
 
 This file states the release boundaries and reminders; read it with `USAGE.md`.
 
@@ -151,11 +151,11 @@ This file states the release boundaries and reminders; read it with `USAGE.md`.
 
 ## 6. Versions and backup
 
-- **ver0.61** is the release: artist tags cleared, empty slots kept, with these docs.
+- **ver0.62** is the release: artist tags cleared, empty slots kept, with these docs.
 - Local backups are not distributed with the release.
 - Do not mix local data or `%APPDATA%\DHZ` state into the release; rebuild from a
   clean directory before publishing.
-- The version is in the title bar and `PACKAGE_INFO.txt`; confirm you opened v0.61, not an old build.
+- The version is in the title bar and `PACKAGE_INFO.txt`; confirm you opened v0.62, not an old build.
 
 ## 7. Generation boundaries
 

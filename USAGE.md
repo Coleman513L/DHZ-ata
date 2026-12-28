@@ -1,4 +1,4 @@
-# DHZ 组装器 ver0.61 使用说明
+# DHZ 组装器 ver0.62 使用说明
 
 DHZ 组装器是一个**离线、本地运行**的 e621 风格提示词组装工具：读取 `data\` 里的规则和词池，按左栏的门状态随机抽取标签，拼成英文 prompt。
 
@@ -24,18 +24,18 @@ DHZ 组装器是一个**离线、本地运行**的 e621 风格提示词组装工
 
 ## 1. 启动与命令行
 
-双击同目录的 `DHZ-ata-v0.61.exe`。首次启动读取 exe 同目录的 `data\`，不会自动联网。
+双击同目录的 `DHZ-ata-v0.62.exe`。首次启动读取 exe 同目录的 `data\`，不会自动联网。
 
 把整个文件夹一起移动：`_internal\`、`data\`、`corpus\` 必须和 exe 放在同一目录，不要只拷 exe。路径可以带空格或中文。
 
 命令行（不弹窗）：
 
 ```text
-DHZ-ata-v0.61.exe --count 20 --seed 1
-DHZ-ata-v0.61.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-DHZ-ata-v0.61.exe --count 10 --mode duo --nsfw
-DHZ-ata-v0.61.exe --count 2 --seed 1 --out prompts.jsonl
-DHZ-ata-v0.61.exe --selftest
+DHZ-ata-v0.62.exe --count 20 --seed 1
+DHZ-ata-v0.62.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+DHZ-ata-v0.62.exe --count 10 --mode duo --nsfw
+DHZ-ata-v0.62.exe --count 2 --seed 1 --out prompts.jsonl
+DHZ-ata-v0.62.exe --selftest
 ```
 
 | 参数 | 说明 |
@@ -207,7 +207,7 @@ DHZ-ata-v0.61.exe --selftest
 ## 8. 数据、设置与文件
 
 ```text
-DHZ-ata-v0.61.exe              启动器
+DHZ-ata-v0.62.exe              启动器
 _internal\                     运行时（不要删、不要单独搬走）
 data\
   150_rules.json               概率、槽位与主题规则
@@ -222,7 +222,7 @@ data\
   171_artist_gender_pool_20261212.csv  发布档只保留表头
   gui_params.json              默认参数面板
 corpus\lexicon\lexicon_states.txt
-USAGE.md  NOTICE.md  LICENSE  CHANGELOG_ver0.61.md  PACKAGE_INFO.txt
+USAGE.md  NOTICE.md  LICENSE  CHANGELOG_ver0.62.md  PACKAGE_INFO.txt
 ```
 
 `data\` 可以直接改，改完重启程序即可生效，不需要重新打包。联动词库的规则请参考 `NOTICE.md`。
@@ -260,7 +260,7 @@ USAGE.md  NOTICE.md  LICENSE  CHANGELOG_ver0.61.md  PACKAGE_INFO.txt
 ---
 ---
 
-# DHZ Assembler v0.61 — User Guide
+# DHZ Assembler v0.62 — User Guide
 
 DHZ Assembler is a **local, offline prompt builder** for e621-style tags. It reads the rules and tag pools in `data\`, draws tags according to the gates you set on the left, and assembles an English prompt.
 
@@ -286,18 +286,18 @@ DHZ Assembler is a **local, offline prompt builder** for e621-style tags. It rea
 
 ## 1. Launch and CLI
 
-Double-click `DHZ-ata-v0.61.exe` in the same folder. On first launch it reads `data\` next to the exe; it never opens a network connection on its own.
+Double-click `DHZ-ata-v0.62.exe` in the same folder. On first launch it reads `data\` next to the exe; it never opens a network connection on its own.
 
 Move the whole folder together: `_internal\`, `data\`, and `corpus\` must stay next to the exe. Do not copy the exe alone. Spaces and non-ASCII characters in the path are fine.
 
 Command line (no window):
 
 ```text
-DHZ-ata-v0.61.exe --count 20 --seed 1
-DHZ-ata-v0.61.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
-DHZ-ata-v0.61.exe --count 10 --mode duo --nsfw
-DHZ-ata-v0.61.exe --count 2 --seed 1 --out prompts.jsonl
-DHZ-ata-v0.61.exe --selftest
+DHZ-ata-v0.62.exe --count 20 --seed 1
+DHZ-ata-v0.62.exe --count 50 --seed 1000 --nsfw --out prompts.jsonl
+DHZ-ata-v0.62.exe --count 10 --mode duo --nsfw
+DHZ-ata-v0.62.exe --count 2 --seed 1 --out prompts.jsonl
+DHZ-ata-v0.62.exe --selftest
 ```
 
 | Flag | Meaning |
@@ -469,7 +469,7 @@ Results also depend on the model, VAE, CLIP, upscaler, and platform. This tool o
 ## 8. Data, settings and files
 
 ```text
-DHZ-ata-v0.61.exe              launcher
+DHZ-ata-v0.62.exe              launcher
 _internal\                     runtime (do not delete or move separately)
 data\
   150_rules.json               probabilities, slots and themes
@@ -484,7 +484,7 @@ data\
   171_artist_gender_pool_20261212.csv  header row only in the release
   gui_params.json              default Parameters panel
 corpus\lexicon\lexicon_states.txt
-USAGE.md  NOTICE.md  LICENSE  CHANGELOG_ver0.61.md  PACKAGE_INFO.txt
+USAGE.md  NOTICE.md  LICENSE  CHANGELOG_ver0.62.md  PACKAGE_INFO.txt
 ```
 
 `data\` is editable: change a file and restart the program; no rebuild is needed. See `NOTICE.md` for corpus licensing.
